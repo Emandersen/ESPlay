@@ -10,7 +10,7 @@ Written in ESP-IDF ([F17](../decisions.md#made)).
 
 1. TWAI in **`TWAI_MODE_LISTEN_ONLY`**. No code path that calls `twai_transmit()`; no normal mode. A compile-time check (e.g. `static_assert`) or a build without transmit code.
 2. Bitrate **125 kbps** (the radio's MM-CAN, [CAN bus](../car/can-bus.md#buses-and-where-the-radio-sits)) (`TWAI_TIMING_CONFIG_125KBITS()`), accept-all filter, 11-bit and 29-bit IDs.
-3. Pins per the [Pin plan](pin-plan.md): RX GPIO4, TX GPIO27 configured but the wire is not connected.
+3. Pins per the [Pin plan](pin-plan.md#probing-wiring-sniffer): RX **GPIO33** (probe rig), TX GPIO27 configured (the driver needs one) but the wire is not connected.
 4. Large RX queue (e.g. 256+ frames); report dropped frames and RX overrun counts.
 5. Report TWAI state and error counters every second (bus-off should never happen in listen-only; if errors climb, the bitrate or wiring is wrong: stop).
 6. Print a banner at boot that states listen-only mode (checked in [step 1D](../steps/01d-can-listen.md#tasks)).

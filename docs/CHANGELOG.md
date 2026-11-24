@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-24 — Probing setup TWAI RX is GPIO33, since GPIO4 is not broken out on the desk boards (firmware/pin-plan.md, firmware/can-sniffer-spec.md)
 - 2026-11-24 — Recorded both ESP32 boards as identified on the desk (chip, flash, MACs, roles; GPIO4 not found, RX on GPIO33) and CAN module labels (hardware/esp32.md, hardware/inventory.md)
 - 2026-11-24 — Probe TX/CTX tied to 3V3 instead of "open or 3V3" (hardware/can-transceiver.md, firmware/pin-plan.md, steps/01d-can-listen.md)
 - 2026-11-24 — Added the ESP32 listen-only erratum and the required ESP-IDF workaround (safety.md, hardware/can-transceiver.md, firmware/can-sniffer-spec.md)
