@@ -71,7 +71,7 @@ Measured 2026-11-24 with esptool (`esptool.py flash_id`) and USB descriptors, tw
 
 Which MAC is the older board and which is the new ZAVE board is **unknown** (open item [Q34](../open-questions.md#questions)): plug in one board at a time and read its MAC, then label the board.
 
-The owner could not find a GPIO4 pin on either board (stated 2026-11-24); TWAI RX is wired to **GPIO33** on both. See [Pin plan](../firmware/pin-plan.md).
+The owner could not find a GPIO4 pin on either board (stated 2026-11-24); on the **probe/desk wiring only**, TWAI RX is wired to **GPIO33** on both. This is not the production board's CAN pin: the production pin assignment stays as in the [Pin plan](../firmware/pin-plan.md#proposed-assignment) (TWAI RX GPIO4). The probe wiring diagram is not polished yet (owner, 2026-11-24).
 
 Board notes: avoid "32U" variants (need an external antenna); "FT232" labels on some listings are likely wrong; 30-pin vs 38-pin is just which GPIOs are broken out.
 

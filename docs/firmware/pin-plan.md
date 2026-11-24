@@ -72,7 +72,7 @@ The full car-side wiring for the sniffer (including A9/A10 and ground) is in [st
 |---|---|
 | 3V3 | 3V3 |
 | GND | GND (and to car body ground) |
-| **GPIO33** | R / RXD (CRX). GPIO4 is not broken out on the desk boards (owner, 2026-11-24; [ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)). The final-build TWAI RX pin above is unchanged for now |
+| **GPIO33** | R / RXD (CRX). GPIO4 is not broken out on the desk boards (owner, 2026-11-24; [ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)). **Probe wiring only, not the production CAN pin** (owner, 2026-11-24): the production TWAI RX stays GPIO4 as above. The probe wiring diagram is not polished yet |
 | (nothing; GPIO27 unwired) | D / TXD → **tie to 3V3** (preferred; the chip's internal pull-up is only ~100 kΩ [S]) ([CAN transceiver](../hardware/can-transceiver.md#listen-only-guarantee-two-layers)) |
 | (nothing) | Rs → **3V3** if the module exposes it (listen-only standby, see [CAN transceiver](../hardware/can-transceiver.md#rs-pin-pin-8-modes)) |
 

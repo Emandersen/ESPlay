@@ -1,4 +1,4 @@
-# CAN sniffer firmware (spec; not written yet)
+# CAN sniffer firmware (spec; in progress in `probe/sniffer/`)
 
 [Index](../INDEX.md) · Needed for [step 1D](../steps/01d-can-listen.md) and [1E](../steps/01e-y-harness-capture.md) · See also: [CAN bus](../car/can-bus.md) · [CAN transceiver](../hardware/can-transceiver.md) · [Pin plan](pin-plan.md) · [CAN capture log](../logs/can-capture-log.md)
 

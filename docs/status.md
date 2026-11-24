@@ -8,7 +8,7 @@ This page is project progress (what was done on the car or bench). Changes to th
 
 - **Phase:** end of [step 0](steps/00-desk-prep.md). Parts for probing have arrived or are arriving. **Nothing has been measured on the car yet.**
 - **Doing now:** soldering headers onto the TXS0108E level shifters and SN65HVD230 CAN modules. The CAN modules got **pins pointing up**, for Dupont jumpers (prototype and probing modules only; the final PCB carries the chips directly).
-- **Next:** check whether the CAN modules have a 120 Ω terminator fitted and disable it for probing ([CAN transceiver](hardware/can-transceiver.md)); write the CAN sniffer firmware ([sniffer spec](firmware/can-sniffer-spec.md)); do [step 1A](steps/01a-look-and-remove.md) to [1D](steps/01d-can-listen.md).
+- **Next:** check whether the CAN modules have a 120 Ω terminator fitted and disable it for probing ([CAN transceiver](hardware/can-transceiver.md)); finish the CAN sniffer firmware, in progress in `probe/sniffer/` ([sniffer spec](firmware/can-sniffer-spec.md)); do [step 1A](steps/01a-look-and-remove.md) to [1D](steps/01d-can-listen.md).
 - **Blocked:** [step 1E](steps/01e-y-harness-capture.md) waits for a Y-harness (not ordered; a candidate, the ACV "T-Kabel Ford 40-pin Quadlock", is listed in the [Inventory](hardware/inventory.md#still-to-buy)).
 - **Open method question:** the faceplate protocol capture in [step 2](steps/02-bench-faceplate.md) was planned with a logic analyser; the owner decided not to buy one ([F16](decisions.md#made), [Q29](open-questions.md#questions)).
 
@@ -36,7 +36,7 @@ This page is project progress (what was done on the car or bench). Changes to th
 - Convers+ video recorded? (no)
 - Radio removed and label read? (no)
 - Any multimeter reading? (no)
-- CAN sniffer firmware (not written)
+- CAN sniffer firmware (in progress, `probe/sniffer/`)
 - Y-harness, bench supply (not bought)
 - Faceplate capture method without a logic analyser ([Q29](open-questions.md#questions))
 - DSP / audio chain choice (open, [D6](decisions.md#open))
