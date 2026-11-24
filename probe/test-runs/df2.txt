@@ -1,0 +1,6 @@
+128M	/home/apollo/projects/ESP32-hijack/probe/desk-sender/build
+128M	/home/apollo/projects/ESP32-hijack/probe/sniffer/build
+2.4M	/home/apollo/projects/ESP32-hijack/probe/test-runs
+du: cannot access '/home/apollo/.espressif': No such file or directory
+2.6G	/home/apollo/.cache
+42G	/nix/store

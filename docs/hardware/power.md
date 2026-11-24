@@ -1,0 +1,100 @@
+# Power
+
+[Index](../INDEX.md) · See also: [Radio variants and amp](../car/radio-variants-and-amp.md) (D1, fuses) · [Quadlock pinout](../car/quadlock-pinout.md) · [CAN bus](../car/can-bus.md#sleep-and-wake) · [Baseboard](baseboard-pcb.md) · [Safety](../safety.md#power) · [Pin plan](../firmware/pin-plan.md)
+
+> **Safety:** fuse every tap at its source; never put 12 V on the ESP32 or the breadboard; set a buck's output before connecting loads; LM2596-class bucks are not load-dump safe; never use a main-input TVS with breakdown below 35 V. Full rules: [Safety](../safety.md#power).
+
+## During probing
+
+No 12 V conversion at all: the ESP32 runs from the laptop over USB, laptop on battery, ESP32 GND tied to car body ground ([F5](../decisions.md#made)).
+
+## What the car provides at the radio plug
+
+| Item | Value | Label / source |
+|---|---|---|
+| Permanent feed | **A15, BN/RD, 1.5 mm²**, from **BCM fuse F21 15 A** ("AUDIO 30 FEED", BCM C1BP02-C pin 65), via splice SP558. **Shared with the BT/S&C module** (C2MM01 pin 18) | [S, W [BCM fuses FL](https://mk4-wiki.denkdose.de/artikel/bcm/sicherungen_fl), [BCM C3 FL](https://mk4-wiki.denkdose.de/artikel/bcm/pinbelegung_c3_fl), [S&C pinout](https://mk4-wiki.denkdose.de/artikel/sound_connect/pinout_srm)] |
+| Current budget on A15 | Wiki rule of thumb ≤ 5 A/mm² continuous, so 1.5 mm² ≈ 7.5 A continuous; the 15 A fuse is shared with the BT module. A few A for ESP32 + DSP + faceplate is fine [I]. **Aftermarket amps must not run from A15** (own fused battery feed) | [S, W [Leitungsquerschnitte](https://mk4-wiki.denkdose.de/artikel/leitungsquerschnitte/start)]; [I] |
+| Grounds | A12 load ground and A11 signal ground (both BK/BU), bridged with A13 inside the radio; harness ground to **G2D114 "IP bracket radio ground"** via SP197. C6 = audio/AUX shield ground | [S, W [S&C pinout](https://mk4-wiki.denkdose.de/artikel/sound_connect/pinout_srm), [quadlock](https://mk4-wiki.denkdose.de/artikel/audio_navigation/quadlock)] |
+| Ignition wire at the plug | **None** (A16 not populated on the Mk4) | [S, W] |
+| Illumination wire at the plug | **None** (A14 not populated) | [S, W] |
+| Switched output from the radio | **B2 SW A+**: 12 V while the radio is on, max 400 mA (limited at 1.2 A); probably powers the antenna amp. **The new PCB must reproduce it** ([Quadlock pinout](../car/quadlock-pinout.md#block-b-12-pins--xy-black)) | [S]; [I] |
+| Is A15 battery-saver switched? | **Open.** "AUDIO 30 FEED" suggests Kl.30 [I], but the wiki fears a BCM relay is involved [S, W [DAB funktion](https://mk4-wiki.denkdose.de/artikel/dab/funktion)]. Measure: does A15 still read 12 V hours after the car sleeps? ([Q33](../open-questions.md#questions), [K16](../open-questions.md#conflicts-between-sources)) | [U] |
+
+## Prototype and final power tree
+
+```
+ A15 perm 12 V (BCM F21 15 A, 1.5 mm², shared with the BT module)
+   --> inline fuse (2 A mini blade; size after load is measured)
+   --> reverse-polarity protection (LM74700-Q1 + N-MOSFET, or series Schottky)
+   --> TVS across the rail (SMBJ33A; SM8S33A if the alternator may be unclamped)
+   --> bulk cap + ferrite / LC --> 12V_PROT
+         |-- buck A (TPS54360, 60 V) --> 5V_DIG --Schottky--> ESP32 5V/VIN pin --> 3V3 (board LDO)
+         |-- buck B --> LC filter --> 5V_AUDIO (DSP board; needs unknown)
+         |-- spare output for the faceplate (rails unknown until step 2)
+         |-- high-side switch, current-limited well under 400 mA --> B2 SW A+ (antenna amp)
+         |-- high-side load switch --> AMP REMOTE (switched 12 V)
+         '-- optional ignition sense (C21 pin 17 tap): --68k--+--10k-- GND ; node --> Schottky clamp to 3V3 + 100 nF --> ADC1 (GPIO34)
+ A11/A12/A13 --> ground (A13 tied to ground like stock)
+ AMP(S): battery + own fuse near the battery, heavy wire, own ground (not via the baseboard)
+```
+
+## Automotive 12 V stress levels (design targets)
+
+| Event | Value | Label / source |
+|---|---|---|
+| Normal operating range (ISO 16750-2 code A…D) | min 6 / 8 / 9 / 10.5 V, max 16 V | [S] ISO 16750-2:2012 Table 1 ([iTeh preview](https://cdn.standards.iteh.ai/samples/61280/676c660306554d6eb0c0777499830e62/ISO-16750-2-2012.pdf)) |
+| Regulator failure | 18 V for 60 min | [S] ISO 16750-2 §4.3.1.1 |
+| Jump start | 24 V for 60 s | [S] ISO 16750-2 §4.3.1.2 |
+| Load dump, unclamped alternator (Test A) | up to ~100 V; Ri 0.5-4 Ω | [S] [ADI article](https://www.analog.com/en/resources/technical-articles/low-quiescent-current-surge-stopper-robust-automotive-supply-protection.html) |
+| Load dump, centrally clamped (Test B) | 35 V per ISO 16750-2 (OEMs may deviate) | [S] same ADI article |
+| Whether this Mondeo's alternator is internally clamped | unknown | [U] |
+| Reverse battery, cold-crank / starting profile values | not in the free preview | [U] |
+
+**Key rule [S, ADI]:** a TVS whose breakdown is **below** the 35 V alternator clamp absorbs the whole load-dump energy (Ri sits before the alternator's own clamp). Choose a TVS with VBR(min) ≥ 35 V, and a converter that survives the TVS clamp voltage.
+
+## Component rules
+
+| Topic | Rule | Label |
+|---|---|---|
+| TVS | **SMBJ33A** (Vishay): VRWM 33 V, VBR 36.7-40.6 V, **VC 53.3 V at IPP 11.3 A**, 600 W (10/1000 µs). Does not conduct at 24 V jump start; VBR ≥ 35 V clamp level | [S] [Vishay SMBJ](https://www.vishay.com/docs/88392/smbj.pdf) |
+| TVS if the alternator may be unclamped | **SM8S33A** (Vishay): same VBR/VC class (VC 53.3 V at 124 A), 6600 W 10/1000 µs, rated for ISO 7637-2 / load dump. Vishay marks SM8S…A "not for new designs" → SM8S33AHM3 | [S] [Vishay SM8S](https://www.vishay.com/docs/88387/sm8s.pdf) |
+| Do **not** use | SMBJ24A/26A/28A as the main input TVS: VBR min 26.7/28.9/31.1 V < 35 V → would take the clamped load-dump energy. **Never pick a TVS "so its clamp sits below a 40 V buck's max"** | [S] values + [I] conclusion |
+| Buck (permanent) | **TPS54360**: 4.5-60 V input, **65 V abs max** ("survives load dump pulses up to 65 V"), 3.5 A, 146 µA Iq, EN threshold 1.2 V (usable as ignition-controlled enable / adjustable UVLO). Clamp 53.3 V < 60 V ✔ | [S] [TI TPS54360](https://www.ti.com/lit/ds/symlink/tps54360.pdf) |
+| Bucks that are **not** OK on the car input | LM2596 (TI): 40 V operating, 45 V abs max, no HV variant in the TI datasheet [S] [TI LM2596](https://www.ti.com/lit/ds/symlink/lm2596.pdf) (third-party "LM2596HV" modules exist, rating not verified [U]); **LM2678: 8-40 V operating, 45 V abs max: not a 60 V part** [S] [TI LM2678](https://www.ti.com/lit/ds/symlink/lm2678.pdf); XL4015: 8-36 V [S]; DPS3005: 6-40 V [S, secondary: listing] | [S] |
+| Reverse polarity | LM74700-Q1 ideal-diode controller + N-MOSFET: 3.2-65 V input, ~20 mV forward drop, AEC-Q100. Alternative: series Schottky (simpler, ~0.4-0.5 V loss) [I] | [S] [TI LM74700-Q1](https://www.ti.com/lit/ds/symlink/lm74700-q1.pdf) |
+| Fuse (prototype feed from A15) | 2 A mini blade at the tap [I]: estimate 5 V × (ESP32 ≤ 0.5 A [S] + CAN 17 mA [S] + faceplate ?) ≈ 3 W → ≈ 0.3 A at 12 V; DSP board current unknown [U]. Re-size after measuring in step 4; wire gauge must be rated above the fuse [I] | [I]/[U] |
+| ESP32 feed | Buck → Schottky → dev-board 5V pin, so USB can't back-feed the buck; never two 3.3 V sources. Set the buck to ~5.2-5.3 V so the board LDO (AMS1117 class, ≤ 1.3 V dropout at 0.8 A [S]) still regulates after the Schottky drop [I]. ESP32 needs ≥ 0.5 A capability [S] | [S]/[I] |
+| Ignition divider (only if a wire tap is used) | **68k/10k** (or 100k/15k), not 47k/10k. 47k/10k gives 2.53 V at 14.4 V, already above the ESP32 ADC accurate range (150-2450 mV at 12 dB) [S]. 68k/10k (×0.128): 1.85 V at 14.4 V, 2.05 V at 16 V, 2.31 V at 18 V, 3.08 V at 24 V (jump start: needs the clamp). Add a **Schottky clamp to 3V3** at the ADC side plus **100 nF to GND**; use ADC1 only (ADC2 fails while Wi-Fi is running) [S]. Clamp part (e.g. BAT54S) not datasheet-checked [U] | [I] arithmetic, [S] ADC limits |
+| Pin injection | The ESP32 datasheet gives no allowed injection current into a GPIO protection diode [U]. Rely on the external clamp, not the pin | [U] |
+| B2 output | High-side switch from 12V_PROT, current-limited well under 400 mA (the stock rating) [S/I]; part not chosen [U] | [I] |
+| Audio rail | Separate buck + LC for the DSP, star ground, no ESP32/amp return current through audio ground | [I] |
+| Buck setup | Set output with a multimeter before connecting loads | |
+| Cranking dip | TPS54360 needs VIN > ~VOUT + dropout; the ESP32 will brown out when VIN falls well below ~6 V [I]. Accept a clean reboot, or add hold-up capacitance. ISO 16750-2 starting profile numbers [U] | [I]/[U] |
+
+## Wake and sleep
+
+What the car does [S, community]:
+- **Ignition is a CAN frame:** MM-CAN **0x285** from the IPC, every 125 ms, DLC 3, `60 00 00` = ignition on (mask bit 5 of D0 = "radio on") [S, W [zuendplus_erzeugen](https://mk4-wiki.denkdose.de/artikel/zubehoer_radio_einbauen/zuendplus_erzeugen); lead, ACC value unpublished].
+- **Illumination is CAN:** MM **0x287** (display) and **0x289** (keys), every 200 ms, 16-bit, 0x0000 / 0x0002-0x03FF [S, W [brightness](https://mk4-wiki.denkdose.de/artikel/can-bus/kommunikationen/radio_satnav_brightness); byte position conflict [K12](../open-questions.md#conflicts-between-sources)]. A wire alternative exists at the BCM: C1BP02-C pin 54 BN "SW ILLUMINATION" [S, W [BCM C3 FL](https://mk4-wiki.denkdose.de/artikel/bcm/pinbelegung_c3_fl), [stromversorgung](https://mk4-wiki.denkdose.de/artikel/stromversorgung/start)].
+- **15-minute cluster timeout:** if the radio is on without ignition (door opened) or left on after ignition-off, it turns off after **15 min**, because the IPC (source of the MM-CAN control messages) times out and the messages stop. Switched on again, it stays on for 1 h [S, W [FAQ](https://mk4-wiki.denkdose.de/artikel/audio_navigation/faq)]. **Use "MM-CAN messages stop" as the power-off cue** [I].
+- **BCM sleep:** **6 mA in deep sleep** (no CAN/LIN traffic), 240 mA awake with ignition on; it **wakes on any message on HS- or MS-CAN** [S, W [BCM Stromverbrauch](https://mk4-wiki.denkdose.de/artikel/bcm/stromverbrauch)]. The ESP32 is on MM-CAN, behind the IPC gateway; a frame from it could still wake the IPC and, through it, the car [I]. **Rule: the ESP32 must never transmit to a sleeping bus.** With A15 permanent, the ESP32 must cut its own rails or sleep below about 1 mA [I].
+- "Abschaltplus": the wiki describes a feed that turns on with ignition and off 15 min after, without naming the pin. BCM C3 pin 63 BN/BU "BATT SAVER" feeds the ACC radar via F5, not the radio [S, W [stromversorgung](https://mk4-wiki.denkdose.de/artikel/stromversorgung/start)].
+
+Options (D1 is answered by the source as "CAN plug", [Radio variants and amp](../car/radio-variants-and-amp.md#resistive-vs-can-plug-d1)):
+
+| Option | When | How |
+|---|---|---|
+| (a) | A16 is live | **Not available on the Mk4** (A16 not populated [S]); kept only in case step 1C measures otherwise |
+| (b) | Ignition on CAN (expected) | Transceiver with wake (TCAN1043-Q1/TJA1043) or ESP32 deep sleep with the transceiver powered; wake on MM-CAN activity, follow 0x285, go silent within ~1 s of bus silence, power down when MM-CAN stops. A few mA standby [U]. With a TCAN1043-Q1/TJA1043, **INH can drive the buck EN pin** (TPS54360 EN threshold 1.2 V) so the whole node is unpowered until a CAN wake-up [S] (TCAN1043 INH max 1 mA recommended, VSUP-referenced) — needs a divider/series R into EN [I] |
+| (c) | Backup / either | **Hard-wired ignition tap: connector C21 in the passenger footwell, pin 17, GY-BU, 0.5 mm², "IGN" from the BCM (C2-98) via F41 and relay R7**; "0.35 mm² is enough since it is only a signal" [S, W [zuendplus_erzeugen](https://mk4-wiki.denkdose.de/artikel/zubehoer_radio_einbauen/zuendplus_erzeugen), [C21 FL](https://mk4-wiki.denkdose.de/artikel/kabelbaeume_steckverbinder/c21_fl)]. Ignition (Kl.15) only; no Kl.75/ACC tap found. Fuse it at the tap (installer practice [S]); into ADC1 via the 68k/10k divider + clamp |
+
+Prefer (b) with (c) as a backup [I]. Additional rules:
+
+- Dev boards draw current even in deep sleep (LDO, LED, CH340). **Switch off the whole 5 V rail** when the car sleeps rather than rely on deep sleep.
+- **Stop transmitting on CAN before cutting power**, and never start transmitting after the bus has gone quiet; a node that keeps sending can keep the network awake [I].
+- Whole-car parasitic-drain limit for the FL Mondeo: unknown (no Ford figure found). Measure the car's sleep current before the install (meter in series with the battery negative, after the car has gone to sleep; the IPC timeout is up to 15 min) and compare after ([step 4](../steps/04-in-car-integration.md), [Q28](../open-questions.md#questions)).
+
+## Amp remote sequencing (no pops)
+
+Power-up: rail up → ESP32 boots → DSP configured → I2S running, muted → delay → amp remote on → unmute.
+Power-down: mute → amp remote off → wait → rail off.

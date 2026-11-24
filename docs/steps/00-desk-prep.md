@@ -1,0 +1,35 @@
+# Step 0: Desk prep, parts and tools
+
+[Index](../INDEX.md) · [Roadmap](roadmap.md) · Next: [Step 1A](01a-look-and-remove.md)
+
+**Depends on:** nothing.
+**Uses:** [Inventory](../hardware/inventory.md) · [CAN transceiver](../hardware/can-transceiver.md) · [Level shifters](../hardware/level-shifters.md) · [Sniffer spec](../firmware/can-sniffer-spec.md) · [Safety](../safety.md)
+
+**Goal:** have everything needed for passive probing before touching the car.
+
+## Tasks
+
+- [ ] Find the **radio code card** (glovebox, service book). Write the code in phone notes. ([Q2](../open-questions.md#questions))
+- [ ] Owner's manual: find the fuse diagrams; note radio and amp fuses. Lead [S, community, FL tables]: **BCM (passenger junction box) F21 15 A** is the radio fuse, shared with the BT module; F6 is not audio; F43 (engine bay) is DAB/BVC; FC9 20 A (PSS amp) and FC10 10 A (Sony audio) in the rear box ([Radio variants and amp](../car/radio-variants-and-amp.md#fuses)). Read the fuse fitted at F21. ([Q16](../open-questions.md#questions))
+- [ ] Count the pins on the older ESP32 board (30 or 38). ([Q24](../open-questions.md#questions))
+- [ ] Plug in **one ESP32 board at a time**, read its MAC with esptool, and label the board (older vs ZAVE). ([Q34](../open-questions.md#questions))
+- [x] Order probing parts (2026-11-16, see [Inventory](../hardware/inventory.md))
+- [ ] Solder headers on the SN65HVD230 modules (pins up) and TXS0108E modules. *(in progress 2026-11-24)*
+- [ ] On each CAN module, measure CANH-CANL unpowered: about 120 Ω = terminator fitted. Remove it on the module for the car; label it "CAR, no term". ([Q25](../open-questions.md#questions)) See [CAN transceiver](../hardware/can-transceiver.md#termination-resistor-check-before-use)
+- [ ] On each SN65HVD230 module also check **Rs (pin 8)**: broken out? Resistance Rs→GND unpowered (strong pull-down = high-speed default). If broken out, plan to tie it to 3V3 on the "CAR, no term" module [S: Rs ≥ 0.75 VCC = standby/listen-only]. ([Q25](../open-questions.md#questions))
+- [ ] Check the ESP32 boards' 3V3 rail feeds the module: SN65HVD230 draws 10-17 mA [S]; ESP32 3V3 pin within 3.0-3.6 V [S].
+- [ ] Check both ESP32 boards flash a blink program and show serial output (over the CH340).
+- [ ] Write and flash the listen-only sniffer ([spec](../firmware/can-sniffer-spec.md)); test on the bench with the two CAN modules and the two ESP32 boards if possible (one sender on the bench only, 120 Ω at each end; desk transmit allowed, [F19](../decisions.md#made)). **Never put the sending test firmware near the car.** Firmware lives in `probe/sniffer/` and `probe/desk-sender/`.
+- [ ] Desk-bus test with **Rs tied to 3V3** on the listen-only module: it must still receive every frame at 125 kbps [U until tested].
+- [ ] Set up folders for captures and photos (`captures/`, `hardware/photos/`, see [Working conventions](../conventions.md#project-file-layout-outside-docs)).
+- [ ] Order the **Y-harness** after checking the plug variant in [1A](01a-look-and-remove.md) (or order now if confident it's the 40-pin A/B/C). Candidate: ACV "T-Kabel Ford 40-pin Quadlock" (m/f), about €28 [S, snippet] ([Inventory](../hardware/inventory.md#still-to-buy)).
+- [ ] Have trim tools, a torch, phone camera. Ford radio release keys (4 keys, the same for all Ford units [S, community]).
+- [ ] Note the multimeter model; record its V/Ω-jack rating and internal fuse values in the [Measurement log](../logs/measurement-log.md#session-info) [U].
+
+## Exit criteria
+
+Code found; sniffer flashed and tested; CAN module terminator handled; tools ready.
+
+## Safety
+
+Nothing electrical on the car in this step.

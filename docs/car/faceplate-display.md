@@ -1,0 +1,86 @@
+# Faceplate and display
+
+[Index](../INDEX.md) · Teardown and measurement in [step 2](../steps/02-bench-faceplate.md); results go in the [Faceplate log](../logs/faceplate-log.md) · See also: [Level shifters](../hardware/level-shifters.md) · [Pin plan](../firmware/pin-plan.md) · [Radio variants and amp](radio-variants-and-amp.md)
+
+The plan keeps only the **button PCB / faceplate** of the stock radio; everything else in the radio is removed ([F18](../decisions.md#made)).
+
+## What is known
+
+| Item | Status |
+|---|---|
+| Public teardown, schematic, flex pinout, display driver, button wiring or protocol for **any** Mk4-era Ford faceplate (6000CD, Sony, FX) | **None found** [S, absence: W, MH, GitHub, talkford, fordownersclub, elektrotanya, general web]. W's 6000CD "Komponenten" page is empty. MH: the FX/NX mainboard ↔ screen-board link is still undecoded [S, [MH t=127](https://microhacker.denkdose.de/viewtopic.php?t=127&start=20)] |
+| Visteon doesn't release schematics; faulty units go through dealers | [S] forum claim |
+| 6000CD / 5000C boards look alike but aren't interchangeable | [S] forum claim |
+| Faceplate construction | A **separate PCB on a flat ribbon**: [S] for the Sony (W), [S, weak] for the 6000CD (owners: button faults are "broken tracks on the front plate, the ribbon connector to the motherboard", talkford 10658, snippet only) |
+| Keys | "Micro contacts" behind the buttons and **green LEDs behind each key** (one per key, two behind AM/FM) [S, [fordownersclub 37190](https://www.fordownersclub.com/forums/topic/37190-amfm-button-does-not-work-on-my-mondeo-6000cd-stereo/) (Mondeo 6000CD, 2012)]. Swapping the front panel cured dead keys, which suggests the key contacts are on the front PCB, not that scanning is local [I] |
+| Owner: the display **looks segmented**; the main chip is old and its markings are unreadable | [stated]. The sale-listing photos (owner's earlier research) describe a "dot-matrix red display": conflict [K11](../open-questions.md#conflicts-between-sources) |
+| Display colour / type | Red (listing photos). LCD vs VFD unknown; a red, backlit, transmissive LCD is typical of Visteon units of that era [U]. An older Ford 6000 (Focus Mk1, 2004) has an LCD whose "ink spread" after impact [S, [fordownersclub 71262](https://www.fordownersclub.com/forums/topic/71262-radio-display-broke/)], a different generation, so only weak support for LCD [I] |
+| Schematic | elektrotanya "ford_6000cd_sch.rar": 319.5 KB RAR, no preview, generation not stated; not downloaded. The name "FORD 6000CD" is shared with the Mk3 Mondeo / Focus Mk1 generation, so relevance is unknown [S, [elektrotanya](https://elektrotanya.com/ford_6000cd_sch.rar/download.html)] |
+
+Sources: [Car wiring and radio](../reference/sources.md#car-wiring-and-radio), [Mondeo Mk4 community sources](../reference/sources.md#mondeo-mk4-community-sources-key-w-and-others).
+
+## Radio internals (leads from a related unit)
+
+The only public internal photos of an EUCD 6000CD are **GR's bench teardown of a Galaxy Mk3 2012 6000CD** (label 6M2T-18C815-AG, HW 6M2T-14C230-AF, "VISTEON PWB 14041 / VP656F-14A608-CF", serial dated 11.01.2007) [S, [GR](https://github.com/gorevyoneticisi/ford-6000cd-tms470-unlock-research) DOCUMENTATION.md]. Same platform but an **older generation** than the Mondeo FL BS7T unit: treat every detail as a lead [I].
+
+| Item | Finding | Label |
+|---|---|---|
+| Main MCU | **TI TMS470R1VF689** (marking TMS470AVF689APZA): ARM7TDMI, 100-pin LQFP, 384 KB flash, 24 MHz; **24C16 EEPROM** (IC702) next to it; CAN on pins 37/38 and 58 | [S, GR, citing TI SPNS001I] |
+| MCU logic level | **3.3 V**: the live SCI2TX idles at 3.17-3.19 V | [S, GR measurement] |
+| Inter-module UART | 57 600 baud binary frames, ~169 bytes, containing "APK", incrementing counter; two more active serial pins also binary. GR guessed it links CD mech / display / amp | [S] exists; [I] purpose |
+| Front-link connector (candidate) | A white straight board-edge FFC/FPC-style receptacle with **about 26 contacts** at the upper left of the main board; pitch unknown (probably 1.0 or 1.25 mm by scale) | [I, counted from GR's photo `images/radio-boards-overview.jpg`; pitch weak] |
+| Power amp | Multi-leg IC on a heatsink at the left edge, marking partly legible ("HSE06511" or similar), not a readable TDA number. W: Ford radios use a power-amp chip with built-in diagnostics that shuts down a pair on open/short [S, W [diagnose](https://mk4-wiki.denkdose.de/artikel/audio_navigation/diagnose_radio_kein_ton)]. Fits an ST TDA75xx / NXP TDF85xx-class I2C-diagnostic amp [I] | [U] part number |
+| Other ribbon | A grey/red flat ribbon leaves at the right edge; destination (CD mech or front) not visible | [U] |
+| Second board | "VISTEON PWB14099 / VP5SF-14A608-FC" [I, partly legible], on a single row of ~25 through-hole pins **directly above the black Quadlock receptacle**, with a D2PAK part ("420 28A"). Looks like the **rear connector / power-input board**, not a display/amp board | [I, from the photo] |
+| Main MCU on related radios | TMS470 family or NEC 70F3357 with a 24C16 EEPROM [S]. The NEC V850 is in **Bosch nav units** (Go4IT mentions a "V850 radio-processor" in FX/NX, [MH t=45](https://microhacker.denkdose.de/viewtopic.php?t=45)); the 6000CD seen is a TMS470 [S] | |
+| Sony front removal (Mondeo Mk4) | Remove the radio; front panel: 2 × Torx T8 top + 2 × T8 bottom, unclip, unplug the flat-ribbon connector; the front PCB is held by 12 × Torx T6; knob ring and 5-key insert clip on [S, W [Sony front](https://mk4-wiki.denkdose.de/doku.php?id=artikel:radio_sony:mittleren_drehregler_austauschen)]. The 6000CD uses the same 4-key removal [S, snippet] | |
+
+Unknown, needs the teardown ([step 2](../steps/02-bench-faceplate.md)): the BS7T board revision and MCU; amp IC; the connector/ribbon to the front (type, pin count, pitch, length); whether the ~26-pin receptacle is the front link.
+
+## Logic level: probably 3.3 V, measure first
+
+The main MCU seen is 3.3 V [S, GR], so the front link is **probably 3.3 V logic** [I, medium]. The LED/backlight supply on the ribbon is probably higher (around 8-12 V switched) [U]. So **level shifters are not the default: they wait for the step-2 measurement** ([Q21](../open-questions.md#questions), [Level shifters](../hardware/level-shifters.md#when-needed)). Because the MCU is 3.3 V, an ESP32 input can probably watch the lines directly, but only **after** a multimeter check shows no line above 3.3 V [I] (ESP32 max input VDD + 0.3 V ≈ 3.6 V [S], [ESP32](../hardware/esp32.md#electrical-limits-esp32-d0wd-v3)).
+
+Key reading: unknown. The GR binary UARTs at 3.3 V make a **serial front link plausible**: a key-scan LCD driver such as the Sanyo/ON LC758xx (the LC75806PT has 30-key scan and 304 segments [S, [datasheet](https://datasheetspdf.com/datasheet/LC75806PT.html)]) or a small front MCU [I, no Ford-specific evidence].
+
+## Backlight and illumination
+
+On the Mondeo (from mid-2008) the radio gets its illumination **only from CAN**, not from Quadlock pin 14: **MM 0x287** = display brightness, **MM 0x289** = key brightness, 16-bit 0x0000..0x03FF, every 200 ms [S, W [brightness](https://mk4-wiki.denkdose.de/artikel/can-bus/kommunikationen/radio_satnav_brightness), [kombinationsmatrix](https://mk4-wiki.denkdose.de/artikel/audio_navigation/kombinationsmatrix), [FAQ](https://mk4-wiki.denkdose.de/artikel/audio_navigation/faq)]. So **the ESP32 must dim the faceplate LEDs and display itself from those frames** (PWM on the LED rail) [I] ([CAN bus](can-bus.md#mondeo-mk4-id-leads); byte-position conflict [K12](../open-questions.md#conflicts-between-sources)).
+
+Precedents: none found that reused a Ford faceplate with Arduino/ESP32 [S, absence]. Nearest: ronald0001 on MH replaced an FX with a Raspberry Pi and injected text into Convers+ (his "front/buttonpanel of my experimental fx is not working anymore") [S, MH t=127]. Go4IT built a CAN-to-PWM illumination converter on an Arduino (bus side only) [S, MH t=45].
+
+## What a segmented display means
+
+The display shows fixed characters and icons, not free graphics. Text is limited to what the segments can form (typically a row of 7-, 14- or 16-segment characters plus icons) [I]. (If the display turns out to be dot-matrix, [K11](../open-questions.md#conflicts-between-sources), free text is easier [I].)
+
+Most such displays are driven by a **segment driver chip** that takes a serial command (SPI-like or I2C-like) and refreshes the glass by itself [U]. The key fork:
+
+| If the driver chip is... | Then the faceplate connector has... | ESP32 job |
+|---|---|---|
+| **On the faceplate** | Few pins: supply, ground, backlight, a serial bus (about 8-15 pins total), button lines | Send short serial commands. Easy |
+| **On the main board** (which we remove) | Many pins: one per segment and common (30+) | Drive every segment itself, or add a driver chip (e.g. HT1621/PCF8576/HT16K33 class for LCD [U]) on the baseboard |
+
+| LCD vs VFD | |
+|---|---|
+| LCD (segments, needs backlight) | Low voltage, AC-drive waveform handled by the driver chip |
+| VFD (glowing segments) | Needs a filament supply and a higher-voltage grid/anode supply; the faceplate may or may not generate these |
+
+## To find out
+
+The fields to fill (part number, variant, display type, driver chip, connector type/pitch, logic level, backlight, buttons, knobs, own MCU, encoder type, key scanning method, whether the link is the 57.6 kbaud UART or SPI-like) are in the [Faceplate log](../logs/faceplate-log.md#summary). Capture the link **with the radio powered, before gutting it**. How to capture the signals without a logic analyser is open: [Q29](../open-questions.md#questions).
+
+## Photos to take
+
+Front and back of the faceplate board, every chip (close-up, angled light to read worn markings), the connector from both sides, the matching connector on the main board, and the flex/ribbon if any.
+
+## Decision D3
+
+| Observation | Action |
+|---|---|
+| Slow serial / segment driver with own refresh | ESP32 drives it directly (SPI/I2C/RMT/UART), single chip |
+| Raw segments (driver on main board) | Add a segment driver on the baseboard, or a second MCU |
+| Tight timing that competes with Bluetooth for CPU | Second MCU for the faceplate over UART (second ESP32; Pico 2 only if PIO timing is needed) |
+
+Any 5 V faceplate lines go through the shifter table in [Level shifters](../hardware/level-shifters.md#button-pcb-which-shifter-decide-after-step-2); segment-driver part numbers (HT1621/PCF8576/HT16K33) remain [U] until a chip is identified.
+
+See [Decisions](../decisions.md#open).

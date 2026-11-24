@@ -1,0 +1,66 @@
+# Measurement log
+
+[Index](../INDEX.md) · Filled in steps [1A](../steps/01a-look-and-remove.md), [1B](../steps/01b-resistance.md), [1C](../steps/01c-voltage.md) · See also: [Quadlock pinout](../car/quadlock-pinout.md) · [Open questions](../open-questions.md)
+
+Fill in on the car. Every value here becomes [M] (measured) and overrides any lead. Date each session.
+
+## Session info
+
+| Date | Ignition state | Battery | Radio | Who | Meter model, CAT rating, fuses | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+## Observations (step 1A)
+
+| Item | Value |
+|---|---|
+| Radio Ford part number / label text (expected BS7T-18C815-AD) | |
+| Presets 1+6 info screen | |
+| Variant (6000CD square/oval, Sony, nav) | |
+| Plug type (40-pin A/B/C or other), pin 1 location, populated B/C cavities, moulded part numbers | |
+| Factory amp (yes/no; looked under the light switch / OBD compartment; rear fuse FC9 fitted?) | |
+| BCM fuse F21 rating fitted | |
+| Factory BT/voice module (yes/no) | |
+| Mic location | |
+| Cluster with radio unplugged (messages/lamps) | |
+| DTCs before radio removal | |
+| DTCs after radio removal | |
+
+## Resistance (step 1B, battery disconnected)
+
+| Step | Pins | Expected | Measured | Notes |
+|---|---|---|---|---|
+| B1 | A11 to ground | ~0 Ω | | |
+| B1 | A12 to ground | ~0 Ω | | |
+| B1 | C6 to ground | ~0 Ω | | |
+| B1 | B8 to ground | ~0 Ω | | |
+| B2 | A1-A5 (RR) | 3-6 Ω | | |
+| B2 | A2-A6 (RF) | 3-6 Ω | | |
+| B2 | A3-A7 (LF) | 3-6 Ω | | |
+| B2 | A4-A8 (LR) | 3-6 Ω | | |
+| B2 | Speaker leads to A12 / A15 | open | | |
+| B2 | C1-C7 (centre), C2-C8 (sub out), C4 | open (MCA only) | | |
+| B3 | A9-A10 | ~60 Ω | | |
+| B4 | B6-B8 idle | ~5060 Ω [S] | | |
+| B4 | B6-B8 per button | Vol+ 150, Vol− 54, Seek< 562, Seek> 300, Mode 1040 Ω [S] | | list each button, incl. voice/phone keys |
+| B5 | B2 to antenna-amp GN-VT wire (optional) | continuity? | | Q35 |
+
+## Voltage (step 1C)
+
+| Step | Pin | Condition | Expected | Measured | Notes |
+|---|---|---|---|---|---|
+| C1 | A15 | ign off | 12 V | | |
+| C2 | A16 | ign off | ~0 V | | |
+| C2 | A14 | ign off | ~0 V | | |
+| C2 | A13 | ign off | BCM anti-theft signal level? (grounded by the radio when fitted) | | |
+| C2 | B2 | ign off | ~0 V | | |
+| C2 | B5 / B11 / B12 | ign off | ~0 V / empty (no reverse or speed wire [S]) | | |
+| C3 | A16 | ign on | 0 V / empty = CAN plug (expected [S]); 12 V = resistive | | |
+| C4 | A14 | dimmer min → max, lights on/off | no change (not populated [S]) | | |
+| C4 | A13 | dimmer, lights | no change (not illumination [S]) | | |
+| C5 | B11 | reverse | nothing (no reverse wire [S]) | | |
+| C6 | A9 | ign on | ~2.5 V | | |
+| C6 | A10 | ign on | ~2.5 V | | |
+| C8 | C12 | ign on | bias? | | |
+| — | A15 | hours after the car sleeps | 12 V if unswitched Kl.30 | | Q33 (battery saver) |
+| — | Car sleep current | after sleep (allow 15 min IPC timeout) | unknown | | baseline for drain |

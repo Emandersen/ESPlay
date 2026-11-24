@@ -1,0 +1,83 @@
+1795547800.434422 # ESP32-hijack SNIFFER slcan mode=LISTEN-ONLY bitrate=125000(S4 only) rx=GPIO33 tx=GPIO27(not wired) mac=c8:f0:9e:30:5b:00
+1795547801.187476 # t=2.0s frames=665 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=605
+1795547802.191403 # t=3.0s frames=999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=862
+1795547803.194897 # t=4.0s frames=1332 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1034
+1795547804.198544 # t=5.0s frames=1665 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1161
+1795547805.202081 # t=6.0s frames=1999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1271
+1795547806.205688 # t=7.0s frames=2332 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1356
+1795547807.158932 # t=8.0s frames=2665 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1462
+1795547808.163287 # t=9.0s frames=2999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1536
+1795547809.166539 # t=10.0s frames=3332 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1609
+1795547810.170185 # t=11.0s frames=3665 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1653
+1795547811.173059 # t=12.0s frames=3999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1699
+1795547812.176816 # t=13.0s frames=4332 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1746
+1795547813.180785 # t=14.0s frames=4665 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1781
+1795547814.184276 # t=15.0s frames=4999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1808
+1795547815.187568 # t=16.0s frames=5332 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1838
+1795547816.191529 # t=17.0s frames=5665 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1863
+1795547817.195054 # t=18.0s frames=5999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1884
+1795547818.198444 # t=19.0s frames=6332 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1904
+1795547819.203664 # t=20.0s frames=7360 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1954
+1795547819.304177 BAD 'Et633718437C741C14454EB5'
+1795547820.161149 # t=21.0s frames=8834 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=1999
+1795547820.917262 BAD '4T0C19972E3D05FC754D8'
+1795547821.168855 # t=22.0s frames=10276 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2029
+1795547821.320501 BAD '6t3998CF7FD78E0004725A5692'
+1795547822.177340 # t=23.0s frames=11746 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2037
+1795547823.185740 # t=24.0s frames=13207 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2042
+1795547824.142874 BAD '1T1A1C99AD531DB9CD7DF6172'
+1795547824.193146 # t=25.0s frames=14679 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2047
+1795547824.696072 BAD '3t33406394'
+1795547825.200525 # t=26.0s frames=16140 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547825.250767 BAD '5t4DE65AC94728D80365CA'
+1795547826.156923 # t=27.0s frames=17588 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547827.163601 # t=28.0s frames=19039 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547827.968798 BAD '0T13AED48359425FB4BE6707F'
+1795547828.169910 # t=29.0s frames=20511 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547828.572273 BAD '2t6E06DBB1652F55E772D6'
+1795547829.174742 # t=30.0s frames=21279 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547830.178450 # t=31.0s frames=21529 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547831.182081 # t=32.0s frames=21779 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547831.432803 BAD 'Dt0AA87447D645D6DB2D477DEE'
+1795547832.186104 # t=33.0s frames=22029 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547833.189540 # t=34.0s frames=22279 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547834.193044 # t=35.0s frames=22529 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547835.196932 # t=36.0s frames=22779 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547836.200525 # t=37.0s frames=23029 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547836.602341 BAD '2t41D74683B8FB59EEC69247'
+1795547837.204932 # t=38.0s frames=23279 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547838.208671 # t=39.0s frames=23529 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547839.162949 # t=40.0s frames=24210 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547840.168233 # t=41.0s frames=25209 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547840.268838 BAD '0t55972A4FE7CCF01A08A07C'
+1795547841.174071 # t=42.0s frames=26209 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547842.179134 # t=43.0s frames=27209 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547843.183789 # t=44.0s frames=28210 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547843.234087 BAD 'Ct4D33272CA8AC05'
+1795547844.189058 # t=45.0s frames=29209 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547845.196426 # t=46.0s frames=30209 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547846.201787 # t=47.0s frames=31209 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547847.207184 # t=48.0s frames=32209 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547848.163012 # t=49.0s frames=33210 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547849.167623 # t=50.0s frames=33607 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547850.170794 # t=51.0s frames=33627 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547851.173797 # t=52.0s frames=33647 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547852.176774 # t=53.0s frames=33667 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547853.180084 # t=54.0s frames=33687 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547854.183358 # t=55.0s frames=33707 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547855.186428 # t=56.0s frames=33727 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547856.190768 # t=57.0s frames=33747 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547857.193670 # t=58.0s frames=33767 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547858.197118 # t=59.0s frames=33787 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547859.200870 # t=60.0s frames=33999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547860.204226 # t=61.0s frames=34333 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547861.157663 # t=62.0s frames=34666 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547862.161095 # t=63.0s frames=34999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547863.165455 # t=64.0s frames=35333 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547864.169210 # t=65.0s frames=35666 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547865.172682 # t=66.0s frames=35999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547866.176539 # t=67.0s frames=36333 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547867.179913 # t=68.0s frames=36666 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547868.183950 # t=69.0s frames=36999 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547869.187668 # t=70.0s frames=37333 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048
+1795547870.191153 # t=71.0s frames=37666 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=2048

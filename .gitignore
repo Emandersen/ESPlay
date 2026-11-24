@@ -1,0 +1,14 @@
+# Build output and local env
+build/
+.direnv/
+sdkconfig.old
+managed_components/
+__pycache__/
+*.pyc
+
+# Claude Code: per-session worktrees and local settings
+.claude/worktrees/
+.claude/settings.local.json
+
+# Reports are temporary (ADMIN_RULES 2)
+report-*.html

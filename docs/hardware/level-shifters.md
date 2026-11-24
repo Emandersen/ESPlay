@@ -1,0 +1,50 @@
+# Level shifters (TXS0108E)
+
+[Index](../INDEX.md) · See also: [Faceplate and display](../car/faceplate-display.md) · [Pin plan](../firmware/pin-plan.md) · [Baseboard](baseboard-pcb.md)
+
+## When needed
+
+Only if the faceplate logic runs at 5 V (unknown until [step 2](../steps/02-bench-faceplate.md), [Q21](../open-questions.md#questions)). ESP32 pins are 3.3 V and **not 5 V tolerant**: max input VDD + 0.3 V ≈ 3.6 V [S] ESP32 datasheet v5.3 Table 5-3 ([ESP32](esp32.md#electrical-limits-esp32-d0wd-v3)). If the faceplate is 3.3 V, skip the shifters.
+
+**Expected: probably no shifters.** The main MCU of a related 6000CD (Galaxy Mk3, TMS470) runs 3.3 V logic [S, [GR](https://github.com/gorevyoneticisi/ford-6000cd-tms470-unlock-research)], so the front link is probably 3.3 V [I, medium] ([Faceplate and display](../car/faceplate-display.md#logic-level-probably-33-v-measure-first)). **Level shifters wait for the step-2 measurement**; don't plan the TXS0108E as the default.
+
+## Wiring
+
+| Pin | Connect |
+|---|---|
+| VCCA | 3.3 V (ESP32 side). VCCA must be ≤ VCCB |
+| VCCB | 5 V (faceplate side) |
+| A1-A8 | ESP32 GPIOs |
+| B1-B8 | Faceplate lines |
+| OE | Enable = high (≥ 0.65 × VCCA). Pull to GND through a resistor during power-up, enable only once both rails are stable (TI recommendation, below); some modules pull it low: check |
+| GND | Common ground |
+
+## TXS0108E data (TI SCES642L) [S] [datasheet](https://www.ti.com/lit/ds/symlink/txs0108e.pdf)
+
+- VCCA 1.4-3.6 V (A side, ESP32 3.3 V); VCCB 1.65-5.5 V (B side, 5 V); **VCCA ≤ VCCB at all times**. Either rail may come up first.
+- OE is referenced to VCCA: high (≥ 0.65 × VCCA) = enabled; low = all I/O Hi-Z and pull-ups off. TI recommends OE pulled to GND through a resistor during power-up, enabled only after both rails are stable.
+- Internal "smart" pull-ups on **every** A and B pin: 4 kΩ while passing a high, 40 kΩ while passing a low. Lines idle high when OE is high. An external pull-down forms a divider: VOH = VCC × RPD / (RPD + 4 kΩ).
+- Input low threshold VIL max 0.15 V: the driving device must pull the line nearly to ground (weak or resistive lows fail).
+- Max data rate 110 Mbps push-pull, 1.2 Mbps open-drain. One-shot edge accelerators: keep wires short (heavy capacitance causes re-triggering or oscillation).
+
+## Limits
+
+- Auto-direction, good for push-pull one-way lines, SPI and UART.
+- **Shaky for I2C** and for lines with strong pull-ups or heavy loads (it can oscillate or fail to switch), consistent with the 4 kΩ pull-ups and the 0.15 V VIL above [S]. For I2C use a BSS138 MOSFET shifter instead.
+- Weak drive strength: keep wires short.
+- If a faceplate line is open-collector or has a strong pull-up, test it on the bench before relying on the shifter. The source planned this test with a logic analyser; there is none ([F16](../decisions.md#made)), so the test method is open ([Q29](../open-questions.md#questions)).
+
+## Button PCB: which shifter (decide after step 2)
+
+| Faceplate finding | Use | Label |
+|---|---|---|
+| Buttons are plain switches / resistor ladder / LEDs (no active logic once the main board is gone) | No shifter: power the button PCB at 3.3 V, ESP32 pull-ups or ADC ladder; LEDs ≤ 10 mA per GPIO | [I] |
+| 5 V push-pull outputs → ESP32 | SN74LVC245A at VCC = 3.3 V (inputs accept up to 5.5 V) [S] [datasheet](https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf) | [S] |
+| ESP32 3.3 V → 5 V CMOS inputs | SN74AHCT125 at VCC = 5 V (4.5-5.5 V), TTL input VIH = 2.0 V [S] [datasheet](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) | [S] |
+| Bidirectional push-pull only, no pull-ups | TXB0108: any external pull-up/down must be > 50 kΩ; push-pull CMOS only [S] [datasheet](https://www.ti.com/lit/ds/symlink/txb0108.pdf) | [S] |
+| I2C / open-drain | BSS138 per line (onsemi: VDS 50 V, VGS(th) 0.8-1.5 V, ID 0.22 A) + pull-ups each side [S] [datasheet](https://www.onsemi.com/pdf/datasheet/bss138-d.pdf) | [S] |
+| Open-drain at ≤ 1.2 Mbps with weak loads | TXS0108E acceptable | [S] |
+
+## Status
+
+Two modules, headers being soldered (2026-11-24). On the final PCB, use the part from the table above (LVC245A / AHCT125 / TXB0108 / BSS138 / none), depending on what the faceplate needs.
