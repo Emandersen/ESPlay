@@ -222,18 +222,18 @@ def main():
         f"""# Capture: {a.label}
 - Date/time: {start:%Y-%m-%d %H:%M:%S}
 - Step: 1D / 1E (scenario #)
-- Bus: MS-CAN, 125 kbps, tapped at A9/A10 via <Dupont / Y-harness>
+- Bus: MM-CAN (the radio's bus), 125 kbps, tapped at A9/A10 via <Dupont / Y-harness> or OBD 1/8
 - Firmware: {banner.strip().lstrip('# ')}
-- TXD: tied to 3V3 on the probe module (CAR): yes / no
-- Port: {a.port}
+- TXD tied to 3V3: yes / no; Rs tied to 3V3: yes / no / not broken out
 - Ignition state:
 - Stock radio: plugged in / unplugged
 - Engine: off / running
+- Port / board MAC: {a.port}
 - Duration: {dur:.0f} s
 - Frames: {nframes} (recovered after a stray serial byte: {nrecovered}; rejected lines: {nbad})
-- Errors / drops reported (last sniffer status): {last_status.lstrip('# ') or 'none received'}
+- Errors / drops reported (last sniffer status line): {last_status.lstrip('# ') or 'none received'}
 
-## Actions (marker key -> action -> time): keys are in marks.log
+## Actions (marker key → action → time; keys and times are in marks.log)
 | Marker | Action | t (s) |
 |---|---|---|
 | 1 | | |
