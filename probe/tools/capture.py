@@ -33,11 +33,15 @@ import serial
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
+BAUD = 460800  # must match SERIAL_BAUD in probe/sniffer/main/main.c
+HEXCHARS = set("0123456789ABCDEF")
+
+
 def open_port(port):
-    # Hold DTR/RTS released so opening the port does not reset the board.
+    # DTR/RTS released; note the OS still pulses them on open, which resets most devkits.
     s = serial.Serial()
     s.port = port
-    s.baudrate = 921600
+    s.baudrate = BAUD
     s.timeout = 0.05
     s.dtr = False
     s.rts = False
@@ -45,25 +49,38 @@ def open_port(port):
     return s
 
 
-def parse_slcan(line):
-    """'t1238DEADBEEF00112233abcd' -> (id, ext, rtr, dlc, data_bytes, ms) or None."""
-    if not line or line[0] not in "tTrR":
+def _parse_strict(line):
+    """Exact-length SLCAN frame with Z1 timestamp, or None."""
+    if len(line) < 9 or line[0] not in "tTrR" or not HEXCHARS.issuperset(line[1:]):
         return None
     ext = line[0] in "TR"
     rtr = line[0] in "rR"
     n = 8 if ext else 3
-    try:
-        can_id = int(line[1 : 1 + n], 16)
-        dlc = int(line[1 + n], 16)
-        p = 2 + n
-        data = b""
-        if not rtr:
-            data = bytes.fromhex(line[p : p + 2 * dlc])
-            p += 2 * dlc
-        ms = int(line[p : p + 4], 16) if len(line) >= p + 4 else None
-    except ValueError:
+    dlc = int(line[1 + n], 16)
+    if dlc > 8 or (ext and int(line[1 : 1 + n], 16) > 0x1FFFFFFF) or (not ext and int(line[1 : 1 + n], 16) > 0x7FF):
         return None
-    return can_id, ext, rtr, dlc, data, ms
+    p = 2 + n + (0 if rtr else 2 * dlc)
+    if len(line) != p + 4:
+        return None
+    data = b"" if rtr else bytes.fromhex(line[2 + n : p])
+    return int(line[1 : 1 + n], 16), ext, rtr, dlc, data, int(line[p:], 16)
+
+
+def parse_slcan(line):
+    """'t1238DEADBEEF00112233abcd' -> ((id, ext, rtr, dlc, data_bytes, ms), recovered) or (None, False).
+
+    The serial link from the ESP32 occasionally inserts one stray byte in front of a line
+    (desk tests 2026-11-24: about 1 line in 10,000-25,000). Such a line is recovered by dropping
+    that byte, but only if the rest is an exact-length valid frame; anything else is rejected.
+    """
+    fr = _parse_strict(line)
+    if fr:
+        return fr, False
+    if len(line) > 1 and line[0] in HEXCHARS:
+        fr = _parse_strict(line[1:])
+        if fr:
+            return fr, True
+    return None, False
 
 
 def candump_line(ts, can_id, ext, rtr, dlc, data, iface="slcan0"):
@@ -136,7 +153,7 @@ def main():
         tty.setcbreak(sys.stdin.fileno())
     print(f"recording to {out}  (keys = markers, Ctrl-C = stop)", file=sys.stderr)
 
-    nframes = nbad = 0
+    nframes = nbad = nrecovered = 0
     last_status = ""
     buf = b""
     pending = []  # frames seen before the clock sync line
@@ -157,6 +174,8 @@ def main():
             now = time.time()
             for raw in lines:
                 line = raw.decode(errors="replace").strip("\n\a")
+                if len(line) > 1 and line[0] in HEXCHARS and line[1] == "#":
+                    line = line[1:]  # stray byte in front of a status/marker line
                 if line.startswith("# MARK"):
                     parts = line.split()
                     key, t_us = parts[2], int(parts[3].split("=")[1])
@@ -176,11 +195,14 @@ def main():
                 elif line in ("", "\a"):
                     continue
                 else:
-                    fr = parse_slcan(line)
-                    if fr is None or fr[5] is None:
+                    fr, recovered = parse_slcan(line)
+                    if fr is None:
                         nbad += 1
                         status_f.write(f"{now:.6f} BAD {line!r}\n")
                         continue
+                    if recovered:
+                        nrecovered += 1
+                        status_f.write(f"{now:.6f} RECOVERED {line!r}\n")
                     nframes += 1
                     if clock is None:
                         pending.append((*fr[:5], fr[5], now))
@@ -208,7 +230,7 @@ def main():
 - Stock radio: plugged in / unplugged
 - Engine: off / running
 - Duration: {dur:.0f} s
-- Frames: {nframes} (unparsable lines: {nbad})
+- Frames: {nframes} (recovered after a stray serial byte: {nrecovered}; rejected lines: {nbad})
 - Errors / drops reported (last sniffer status): {last_status.lstrip('# ') or 'none received'}
 
 ## Actions (marker key -> action -> time): keys are in marks.log
@@ -221,7 +243,7 @@ def main():
 - Anything unexpected:
 """
     )
-    print(f"\n{nframes} frames, {nbad} bad lines -> {out}", file=sys.stderr)
+    print(f"\n{nframes} frames ({nrecovered} recovered), {nbad} rejected lines -> {out}", file=sys.stderr)
 
 
 if __name__ == "__main__":

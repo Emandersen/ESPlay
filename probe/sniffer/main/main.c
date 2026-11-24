@@ -8,7 +8,7 @@
 //  - The ESP32 listen-only errata workaround (no dominant error-frame bits) must be enabled.
 //  - Hardware: the probe module's CTX is tied to 3V3; GPIO27 is not wired.
 //
-// Serial: 921600 baud, every line ends in '\r' only (a '\n' would break the slcan line discipline).
+// Serial: 460800 baud (SERIAL_BAUD), every line ends in '\r' only (a '\n' would break the slcan line discipline).
 // Extensions, ignored by SLCAN tools because they start with '#':
 //   "# t=..s frames=.. drop=.. ..."   status every second while open
 //   "M<c>"  -> "# MARK <c> t_us=..."  timestamped marker in device time
