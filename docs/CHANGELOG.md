@@ -4,6 +4,8 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-24 — F16 made explicitly final: logic analyser not bought and will not be bought; capture methods must use owned tools (decisions.md, hardware/inventory.md, status.md)
+
 - 2026-11-24 — GPIO33 marked as probe/desk wiring only, not the production CAN pin (production TWAI RX stays GPIO4); probe wiring diagram noted as not yet polished; sniffer status changed from "not written" to "in progress" (hardware/esp32.md, firmware/pin-plan.md, firmware/can-sniffer-spec.md, status.md)
 
 - 2026-11-24 — Probing setup TWAI RX is GPIO33, since GPIO4 is not broken out on the desk boards (firmware/pin-plan.md, firmware/can-sniffer-spec.md)

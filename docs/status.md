@@ -28,7 +28,7 @@ This page is project progress (what was done on the car or bench). Changes to th
 | 2026-11-24 | Catalog (mondeo-catalog) created; converted into this `docs/` set the same day |
 | 2026-11-24 | Both ESP32 boards identified with esptool (ESP32-D0WD-V3 rev v3.0, 4 MB flash, CH340); which MAC is which board still open ([Q34](open-questions.md#questions)) |
 | 2026-11-24 | Owner answered Q30 (only the button PCB is kept; DIY PCB inside the radio cavity) and Q32 (ESP-IDF only, classic ESP32 only for now) |
-| by 2026-11-24 | Owner decided not to buy a logic analyser ([F16](decisions.md#made)) |
+| by 2026-11-24 | Logic analyser not bought and will not be bought, final ([F16](decisions.md#made)) |
 
 ## Not done yet (high level)
 

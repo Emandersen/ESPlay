@@ -59,7 +59,7 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 
 ## Decided against / skipped
 
-- **Logic analyser** (the source list had a 24 MHz 8-ch USB unit, sigrok fx2lafw, about DKK 60-90): owner decided not to buy one ([F16](../decisions.md#made)).
+- **Logic analyser** (the source list had a 24 MHz 8-ch USB unit, sigrok fx2lafw, about DKK 60-90): not bought and will not be bought, final ([F16](../decisions.md#made)). Capture methods must use owned tools (ESP32s, multimeter).
 - Back-probe pins, grabber clips (owner's choice, [F6](../decisions.md#made)).
 - candleLight/CANable (the ESP32 is the sniffer).
 - MCP2515 / HS-CAN ([F7](../decisions.md#made)).
