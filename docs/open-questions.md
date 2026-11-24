@@ -32,7 +32,7 @@ Each question names the step that answers it. When answered, write the answer in
 | Q22 | Buttons and knobs: matrix, resistor ladder, encoders, or serial from a faceplate MCU? | [2](steps/02-bench-faceplate.md) | |
 | Q23 | Does the stock radio wake on the bench without the car's CAN bus? | [2](steps/02-bench-faceplate.md) | Lead [S, GR, Galaxy 6000CD]: silent until it sees bus traffic; sleeps ~1 s after the bus goes quiet. Expect no wake without a bus |
 | Q24 | Pin count of the older ESP32 CH340 board (30 or 38)? | [0](steps/00-desk-prep.md) | |
-| Q25 | Do the SN65HVD230 modules have a 120 Ω terminator fitted (often "R2" or a solder jumper)? Is Rs broken out? | [0](steps/00-desk-prep.md) | |
+| Q25 | Do the SN65HVD230 modules have a 120 Ω terminator fitted (often "R2" or a solder jumper)? Is Rs broken out? | [0](steps/00-desk-prep.md) | Partly: R2 is fitted on both modules and **not yet removed** on the "CAR" module (owner, 2026-11-24); not yet measured. Rs: not checked |
 | Q26 | Free heap and CPU with BT + CAN + faceplate on one PSRAM-less ESP32? | [3](steps/03-bench-emulation.md) | |
 | Q27 | Are calls usable at speed with one ESP32? | [4](steps/04-in-car-integration.md) | |
 | Q28 | Car's own sleep current before the install (baseline for drain testing)? | [1C](steps/01c-voltage.md) or [4](steps/04-in-car-integration.md) | No whole-car Ford figure found. BCM alone: 6 mA asleep [S, community] |

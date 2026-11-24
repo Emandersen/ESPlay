@@ -40,8 +40,10 @@ probe/                      CAN probing: its own Nix flake (exists) with ESP-IDF
                             (can-utils, SavvyCAN, socat, canpy, can-up / can-down helpers)
 probe/sniffer/              listen-only CAN sniffer firmware (ESP-IDF, exists)
 probe/desk-sender/          desk-bus-only test sender (ESP-IDF, exists; never near the car, F19)
+probe/tools/                capture.py (recording), soakcheck.py + desk-check.sh (desk tests), serlog.py
+probe/test-runs/            raw desk-test logs (git-ignored; results go in the docs)
 probe/<fake-cluster>/       fake-cluster bench tool for emulation stage B (planned; belongs in probe/)
-captures/YYYYMMDD_HHMM_label/  frames.csv + meta.md (immutable, ADMIN_RULES 5)
+captures/YYYYMMDD_HHMM_label/  frames.log (candump format) + marks.log + status.log + meta.md (immutable, ADMIN_RULES 5)
 analysis/                   scripts and results from captures (ADMIN_RULES 5)
 hardware/photos/            labelled photos
 report-YYYY-MM-DD-*.html    temporary reports (project root, never linked from docs)

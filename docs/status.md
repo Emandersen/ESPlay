@@ -4,11 +4,12 @@
 
 This page is project progress (what was done on the car or bench). Changes to the docs themselves go in the [Changelog](CHANGELOG.md). Measurements go in the [logs](logs/measurement-log.md), not here.
 
-## Where the project is (2026-11-24)
+## Where the project is (2026-11-25)
 
-- **Phase:** end of [step 0](steps/00-desk-prep.md). Parts for probing have arrived or are arriving. **Nothing has been measured on the car yet.**
-- **Doing now:** soldering headers onto the TXS0108E level shifters and SN65HVD230 CAN modules. The CAN modules got **pins pointing up**, for Dupont jumpers (prototype and probing modules only; the final PCB carries the chips directly).
-- **Next:** check whether the CAN modules have a 120 Ω terminator fitted and disable it for probing ([CAN transceiver](hardware/can-transceiver.md)); finish the CAN sniffer firmware, in progress in `probe/sniffer/` ([sniffer spec](firmware/can-sniffer-spec.md)); do [step 1A](steps/01a-look-and-remove.md) to [1D](steps/01d-can-listen.md).
+- **Phase:** end of [step 0](steps/00-desk-prep.md). **Nothing has been measured on the car yet.**
+- **Probe rig plan (owner, 2026-11-24):** one fixed probe rig is used, unchanged, through the whole reverse engineering: probe ESP32 (MAC `c8:f0:9e:30:5b:00`) + SN65HVD230 module "CAR" (CTX tied to 3V3, RX on GPIO33), listen-only sniffer. Order: (1) desk CAN test between two ESP32s (**passed**); (2) work out how to wire the TXS0108E level shifter as a probe (not researched yet; it is auto-bidirectional, so it could drive the line it is clipped to; check before it goes near the car); (3) probe the car (a separate session).
+- **Doing now:** CAN probe rig done on the desk: listen-only SLCAN sniffer, `capture.py`, desk sender; 1 h soak test passed with 0 of 2,038,216 frames lost ([Sniffer spec](firmware/can-sniffer-spec.md#bench-test-before-the-car)).
+- **Next:** remove R2 (120 Ω) from the "CAR" module before the car, then add a 120 Ω from the kit at that end of the desk bus ([Q25](open-questions.md#questions)); level-shifter probe (2); do [step 1A](steps/01a-look-and-remove.md) to [1D](steps/01d-can-listen.md).
 - **Blocked:** [step 1E](steps/01e-y-harness-capture.md) waits for a Y-harness (not ordered; a candidate, the ACV "T-Kabel Ford 40-pin Quadlock", is listed in the [Inventory](hardware/inventory.md#still-to-buy)).
 - **Open method question:** the faceplate protocol capture in [step 2](steps/02-bench-faceplate.md) was planned with a logic analyser; the owner decided not to buy one ([F16](decisions.md#made), [Q29](open-questions.md#questions)).
 
@@ -29,6 +30,8 @@ This page is project progress (what was done on the car or bench). Changes to th
 | 2026-11-24 | Both ESP32 boards identified with esptool (ESP32-D0WD-V3 rev v3.0, 4 MB flash, CH340); which MAC is which board still open ([Q34](open-questions.md#questions)) |
 | 2026-11-24 | Owner answered Q30 (only the button PCB is kept; DIY PCB inside the radio cavity) and Q32 (ESP-IDF only, classic ESP32 only for now) |
 | by 2026-11-24 | Logic analyser not bought and will not be bought, final ([F16](decisions.md#made)) |
+| 2026-11-24 | Probe rig wired on the desk (RX GPIO33, probe CTX tied to 3V3 with a Dupont Y-lead); listen-only SLCAN sniffer, desk sender and `probe/tools/capture.py` written |
+| 2026-11-24 | Desk CAN tests passed: 30 s, 2 min and a **1 h soak (2,038,216 frames, 0 lost, 0 corrupt, 0 sniffer/sender errors, peak 1,495 frames/s)**; serial stray-byte issue found and handled in `capture.py` ([Sniffer spec](firmware/can-sniffer-spec.md#bench-test-before-the-car)) |
 
 ## Not done yet (high level)
 
@@ -36,7 +39,9 @@ This page is project progress (what was done on the car or bench). Changes to th
 - Convers+ video recorded? (no)
 - Radio removed and label read? (no)
 - Any multimeter reading? (no)
-- CAN sniffer firmware (in progress, `probe/sniffer/`)
+- CAN sniffer firmware: written and desk-tested (`probe/sniffer/`); not yet used on the car
+- R2 terminator still fitted on the "CAR" module (remove before the car, [Q25](open-questions.md#questions))
+- Level-shifter probe (not started)
 - Y-harness, bench supply (not bought)
 - Faceplate capture method without a logic analyser ([Q29](open-questions.md#questions))
 - DSP / audio chain choice (open, [D6](decisions.md#open))
