@@ -12,3 +12,6 @@ __pycache__/
 
 # Reports are temporary (ADMIN_RULES 2)
 report-*.html
+
+# Desk test logs (raw, regenerable; results go in docs)
+probe/test-runs/

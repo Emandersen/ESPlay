@@ -1,9 +1,0 @@
-1795547733.665 # t=8.0s sent_k=100 tx_failed=0 tec=0 bus_err=0 arb_lost=0 state=RUNNING
-1795547738.673 # t=13.0s sent_k=200 tx_failed=0 tec=0 bus_err=0 arb_lost=0 state=RUNNING
-1795547743.680 # t=18.0s sent_k=1851 tx_failed=0 tec=0 bus_err=0 arb_lost=0 state=RUNNING
-1795547748.686 # t=23.0s sent_k=3518 tx_failed=0 tec=0 bus_err=0 arb_lost=0 state=RUNNING
-1795547753.693 # t=28.0s sent_k=5185 tx_failed=0 tec=0 bus_err=0 arb_lost=0 state=RUNNING
-1795547758.699 # t=33.0s sent_k=6851 tx_failed=0 tec=0 bus_err=0 arb_lost=0 state=RUNNING
-1795547763.705 # t=38.0s sent_k=14180 tx_failed=0 tec=0 bus_err=0 arb_lost=0 state=RUNNING
-1795547768.711 # t=43.0s sent_k=21501 tx_failed=0 tec=0 bus_err=0 arb_lost=0 state=RUNNING
-1795547773.719 # t=48.0s sent_k=22752 tx_failed=0 tec=0 bus_err=0 arb_lost=0 state=RUNNING
