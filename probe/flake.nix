@@ -37,14 +37,15 @@
         done
       '';
 
-      # SLCAN over USB serial -> SocketCAN interface. Needs root (creates a netdev).
-      # Bitrate codes: s4 = 125 kbit/s (MS/MM-CAN), s6 = 500 kbit/s (HS-CAN).
-      # Listen-only is enforced by the probe firmware, not by this script.
+      # SLCAN over USB serial -> SocketCAN interface, for live viewing. Needs root (creates a netdev).
+      # Always 125 kbit/s (s4, MS/MM-CAN; the sniffer refuses any other bitrate) and listen-only open
+      # ('L'; the sniffer is listen-only in firmware and hardware regardless). Serial 460800 baud.
+      # Recordings: use tools/capture.py instead; it recovers lines the serial link garbles, the kernel drops them.
       can-up = pkgs.writeShellScriptBin "can-up" ''
-        dev=''${1:-/dev/ttyUSB0}; speed=''${2:-s4}; iface=''${3:-slcan0}
-        sudo ${pkgs.can-utils}/bin/slcand -o -c -"$speed" "$dev" "$iface"
+        dev=''${1:-/dev/ttyUSB0}; iface=''${2:-slcan0}
+        sudo ${pkgs.can-utils}/bin/slcand -l -c -s4 -S 460800 "$dev" "$iface"
         sudo ${pkgs.iproute2}/bin/ip link set "$iface" up
-        echo "$iface up on $dev ($speed). Try: candump -ta $iface"
+        echo "$iface up on $dev (125 kbit/s, listen-only). Try: candump -ta $iface"
       '';
       can-down = pkgs.writeShellScriptBin "can-down" ''
         iface=''${1:-slcan0}
@@ -69,7 +70,7 @@
         ];
         shellHook = ''
           echo "probe shell: ESP-IDF $(cat ${pkgs.esp-idf-xtensa}/version.txt 2>/dev/null)"
-          echo "  esp-info | can-up [dev] [s4|s6] [iface] | candump -ta slcan0 | SavvyCAN | canpy script.py"
+          echo "  esp-info | canpy tools/capture.py --port DEV --label NAME | can-up [dev] [iface] + candump -ta slcan0 | SavvyCAN"
         '';
       };
 
