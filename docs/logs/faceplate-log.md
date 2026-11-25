@@ -8,13 +8,13 @@
 |---|---|
 | Radio Ford part number / date code | |
 | Variant (6000CD square/oval, Sony, nav); expected 6000CD BS7T-18C815-AD, oval | |
-| Display type (LCD / VFD), segmented or dot-matrix (K11), colour | |
+| Display type (LCD / VFD), segmented or dot-matrix (K11), colour | Red; **looks black when off** [M, owner 2026-11-25]. LCD / VFD / LED not yet known. The display PCB side can't be reached without forcing the board out (owner: not done) |
 | Characters / icons available | |
-| Driver chip(s) and markings (photo) | |
-| Driver on faceplate or main board | |
-| Faceplate has its own microcontroller? | |
-| Connector type (FFC / FPC / board-to-board / wires), pin count, pitch (mm, calipers) | |
-| Logic level (3.3 V / 5 V); expected 3.3 V [I] | |
+| Driver chip(s) and markings (photo) | **IC1 = Freescale MC68HRC908JL3E** (marking `MC68HRC98JL3E / CDWE / 2L19ECTGZ1051`), 28-pin SOIC, RC-oscillator variant [M, photo 2026-11-25; part decoded per [NXP fact sheet](https://NXP.com/docs/en/fact-sheet/908JK1JK3JL3F.pdf)]. 8-bit HC08 MCU, 4 KB flash, 128 B RAM, 23 I/O, 12-ch ADC, 7 KBI pins, 2-ch timer, **no UART/SPI/I2C hardware, no LCD driver**, runs at 5 V (8 MHz) or 3 V (4 MHz) [S, [MC68HC908JL3E Family Data Sheet Rev. 4](https://datasheet.chipsmall.com/MC908JL3ECPE/325222.pdf)]. **No other chip on the visible side of the board** [M, owner]; the display side was not inspected |
+| Driver on faceplate or main board | Display driver **not found**. IC1 cannot drive the display [S, datasheet]; 6 connector pins (5-8, 11, 12) bypass IC1, so the display is probably fed over those pins to a driver not visible from the back (behind/on the display, or chip-on-glass) [I]. Open |
+| Faceplate has its own microcontroller? | **Yes: IC1** (above). Probably keys/encoder/LEDs and a software serial link to the main board over pins 4, 9, 10, 13 [I] |
+| Connector type (FFC / FPC / board-to-board / wires), pin count, pitch (mm, calipers) | White SMD header, **14 contacts in one row**, solder tails alternating front/back [M, photo]; pitch not measured (≈1.25 mm guess [U]). Pin 1 = end nearest IC1 |
+| Logic level (3.3 V / 5 V); expected 3.3 V [I] | Not measured. IC1 runs at 5 V or 3 V [S, datasheet]; an automotive HC08 at full speed suggests 5 V is possible, so the "expected 3.3 V" lead is weakened [I]. Measure before any ESP32 wire |
 | Supplies needed (V, mA) | |
 | Backlight type (LED/bulb) and supply | |
 | Buttons: matrix / ladder / serial from a faceplate MCU | |
@@ -29,11 +29,24 @@
 
 Fill V powered and the DMM class **before** attaching any ESP32 wire ([step 2](../steps/02-bench-faceplate.md#powered-bench-session-before-gutting)). Classes [I]: supply/idle logic, raw LCD drive (steady fraction), active data/clock, 5 V (divider), LED rail 8-14 V, VFD 20-35 V (never connect).
 
+Unpowered continuity map, owner 2026-11-25/26, faceplate only (radio main board intact, kept). Pin 1 = the connector end nearest IC1. Resistance on the 200 / 2000 / 20k ranges (lead resistance ≈ 0.9 Ω); "diode" = diode test, red on pin 1 (GND), black on the pin, reading in mV, then swapped. IC1 pin names from the [datasheet, Fig. 1-2](https://datasheet.chipsmall.com/MC908JL3ECPE/325222.pdf) [S]. Meanings are [I] until the powered session.
+
 | Pin | Function (guess → confirmed) | V unpowered | V powered | DMM class | Ω to GND | Connects to | Tap (series R / divider / none) | Signal (file, level, rate) | Label |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | | |
-| 2 | | | | | | | | | |
-| 3 | | | | | | | | | |
+| 1 | **GND** | | | | | IC1 pin 3 (VSS), 1.0 Ω | | | [M] |
+| 2 | **GND** | | | | | IC1 pin 3 (VSS), 0.9 Ω | | | [M] |
+| 3 | **IC1 supply** (5 V or 3 V, unknown) | | | | | IC1 pin 7 (VDD), 3.2 Ω (≈2 Ω above leads: small series R or ferrite [I]) | | | [M] |
+| 4 | Signal IC1 ↔ main board [I] | | | | | IC1 pin 15 (PTB4/ADC4) via **1 kΩ** | | | [M] |
+| 5 | Display line? [I] | | | | | Not IC1 (OL on all 28 legs, 20k); not joined to 6/7/8; diode OL both ways | | | [M] |
+| 6 | Display line? [I] | | | | | Same as pin 5 | | | [M] |
+| 7 | Display line? [I] | | | | | Same as pin 5 | | | [M] |
+| 8 | Display line? [I] | | | | | Same as pin 5 | | | [M] |
+| 9 | Signal IC1 ↔ main board (interrupt-capable) [I] | | | | | IC1 pin 2 (PTA0/KBI0) via **150 Ω** | | | [M] |
+| 10 | Signal IC1 ↔ main board [I] | | | | | IC1 pin 12 (PTB5/ADC5) via **150 Ω** | | | [M] |
+| 11 | Control into a transistor or an unpowered chip (backlight Q3?) [I] | | | | | Not IC1; diode 1058 mV (GND→pin), OL swapped (≈ two junctions) | | | [M] |
+| 12 | As pin 11 [I] | | | | | Not IC1; diode 1196 mV, OL swapped | | | [M] |
+| 13 | Main board → IC1 interrupt ("data coming"/wake) [I] | | | | | IC1 pin 1 (IRQ) via **1 kΩ** | | | [M] |
+| 14 | **GND** | | | | | IC1 pin 3 (VSS), 0.9 Ω | | | [M] |
 
 ## Signal captures
 
@@ -47,4 +60,6 @@ Method ([Q29](../open-questions.md#questions), answered 2026-11-25; no logic ana
 
 | File | What |
 |---|---|
-| | |
+| [faceplate-rear-shield-window-ic1-connector.jpg](../hardware/photos/faceplate-rear-shield-window-ic1-connector.jpg) | Faceplate PCB rear through the shield window (shield stamped VP7S7F-18923-BC): IC1, 47 µF/16 V cap, RN2/RN3, 14-pin connector |
+| [faceplate-ic1-mc68hrc908jl3e.jpg](../hardware/photos/faceplate-ic1-mc68hrc908jl3e.jpg) | IC1 marking close-up, MC68HRC98JL3E |
+| [faceplate-14pin-connector.jpg](../hardware/photos/faceplate-14pin-connector.jpg) | 14-pin connector side view (Q3, R24, C160, R160 nearby) |

@@ -35,11 +35,24 @@ The only public internal photos of an EUCD 6000CD are **GR's bench teardown of a
 | Main MCU on related radios | TMS470 family or NEC 70F3357 with a 24C16 EEPROM [S]. The NEC V850 is in **Bosch nav units** (Go4IT mentions a "V850 radio-processor" in FX/NX, [MH t=45](https://microhacker.denkdose.de/viewtopic.php?t=45)); the 6000CD seen is a TMS470 [S] | |
 | Sony front removal (Mondeo Mk4) | Remove the radio; front panel: 2 × Torx T8 top + 2 × T8 bottom, unclip, unplug the flat-ribbon connector; the front PCB is held by 12 × Torx T6; knob ring and 5-key insert clip on [S, W [Sony front](https://mk4-wiki.denkdose.de/doku.php?id=artikel:radio_sony:mittleren_drehregler_austauschen)]. The 6000CD uses the same 4-key removal [S, snippet] | |
 
-Unknown, needs the teardown ([step 2](../steps/02-bench-faceplate.md)): the BS7T board revision and MCU; amp IC; the connector/ribbon to the front (type, pin count, pitch, length); whether the ~26-pin receptacle is the front link.
+Unknown, needs the teardown ([step 2](../steps/02-bench-faceplate.md)): the BS7T board revision and MCU; amp IC; the connector/ribbon to the front (length); whether the ~26-pin receptacle is the front link (**probably not**: this car's faceplate has a 14-pin connector, see below).
+
+## This car's faceplate (unpowered teardown, 2026-11-25/26)
+
+Full pin table and photos: [Faceplate log](../logs/faceplate-log.md).
+
+| Item | Finding |
+|---|---|
+| Faceplate microcontroller | **IC1 = Freescale MC68HRC908JL3E** (28-pin SOIC, RC oscillator) [M, photo]. HC08 core, 4 KB flash, 23 I/O, 12-ch ADC, 7 keyboard-interrupt pins, LED sink drivers; **no UART/SPI/I2C hardware and no LCD driver**; 5 V or 3 V supply [S, [datasheet Rev. 4](https://datasheet.chipsmall.com/MC908JL3ECPE/325222.pdf), [NXP fact sheet](https://NXP.com/docs/en/fact-sheet/908JK1JK3JL3F.pdf)]. Only chip on the visible side [M, owner] |
+| Connector | 14-pin SMD header, one row [M]. Pins 1, 2, 14 GND; pin 3 IC1 VDD; pins 4, 9, 10, 13 to IC1 (PTB4, PTA0/KBI0, PTB5, IRQ) through 1 kΩ / 150 Ω; pins 5-8, 11, 12 do **not** reach IC1 [M] |
+| Key/LED side | IC1 most likely scans keys/encoder, drives LEDs and talks to the main board over a **software serial link** on pins 4/9/10/13 (IRQ + KBI suggest an interrupt/clock line) [I] |
+| Display side | Driver **not found**. IC1 can't drive it, so the display is probably fed over pins 5-8 (± 11/12) to a driver hidden behind/on the display (e.g. chip-on-glass) [I]. Looks black when off; type still unknown |
+
+So the D3 fork is not settled yet: the key/LED half sits on the faceplate (fork (a)-like), but the display path is unknown and needs the **powered** capture with the intact main board ([step 2](../steps/02-bench-faceplate.md#powered-bench-session-before-gutting), or the [in-car fallback](../steps/02-bench-faceplate.md#fallback-in-car-faceplate-session)) [I].
 
 ## Logic level: probably 3.3 V, measure first
 
-The main MCU seen is 3.3 V [S, GR], so the front link is **probably 3.3 V logic** [I, medium]. The LED/backlight supply on the ribbon is probably higher (around 8-12 V switched) [U]. So **level shifters are not the default: they wait for the step-2 measurement** ([Q21](../open-questions.md#questions), [Level shifters](../hardware/level-shifters.md#when-needed)). Because the MCU is 3.3 V, an ESP32 input can probably watch the lines directly through a 1-2.2 kΩ series resistor (ESP32 powered first; never through the TXS0108E, [Level shifters](../hardware/level-shifters.md#not-for-tapping-a-live-link)), but only **after** a multimeter check shows no line above 3.3 V [I] (ESP32 max input VDD + 0.3 V ≈ 3.6 V [S], [ESP32](../hardware/esp32.md#electrical-limits-esp32-d0wd-v3)).
+The main MCU seen is 3.3 V [S, GR], so the front link is **probably 3.3 V logic** [I, medium]. **Weakened 2026-11-26:** the faceplate MCU (IC1, MC68HRC908JL3E) runs at 5 V or 3 V [S, datasheet], so 5 V on the faceplate side is possible [I]; measure. The LED/backlight supply on the ribbon is probably higher (around 8-12 V switched) [U]. So **level shifters are not the default: they wait for the step-2 measurement** ([Q21](../open-questions.md#questions), [Level shifters](../hardware/level-shifters.md#when-needed)). Because the MCU is 3.3 V, an ESP32 input can probably watch the lines directly through a 1-2.2 kΩ series resistor (ESP32 powered first; never through the TXS0108E, [Level shifters](../hardware/level-shifters.md#not-for-tapping-a-live-link)), but only **after** a multimeter check shows no line above 3.3 V [I] (ESP32 max input VDD + 0.3 V ≈ 3.6 V [S], [ESP32](../hardware/esp32.md#electrical-limits-esp32-d0wd-v3)).
 
 Key reading: unknown. The GR binary UARTs at 3.3 V make a **serial front link plausible**: a key-scan LCD driver such as the Sanyo/ON LC758xx (the LC75806PT has 30-key scan and 304 segments [S, [datasheet](https://datasheetspdf.com/datasheet/LC75806PT.html)]) or a small front MCU [I, no Ford-specific evidence].
 
