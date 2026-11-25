@@ -38,9 +38,9 @@ This page is project progress (what was done on the car or bench). Changes to th
 
 ## Not done yet (high level)
 
-- Radio code card located? (unknown, [Q2](open-questions.md#questions))
-- Convers+ video recorded? (no)
-- Radio removed and label read? (no)
+- Radio code card located? Physical card no; serial **V014474** + candidate code **6701** [U, verify on radio] obtained 2026-11-25 ([Q2](open-questions.md#questions))
+- Convers+ video recorded? **Yes (2026-11-25)**, `docs/hardware/photos/convers_reference.mp4` (local only, gitignored)
+- Radio removed and label read? Label read from photos (part BS7T-18C815-AF, serial V014474); radio not yet physically removed from the cavity
 - Any multimeter reading? (no)
 - CAN probe rig: done and desk-tested (R2 removed 2026-11-25); not yet used on the car
 - Bench supply (not bought; needed for the step-2 bench session)

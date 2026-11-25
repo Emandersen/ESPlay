@@ -12,11 +12,14 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 
 ## Observations (step 1A)
 
+> **Session 2026-11-25 (radio still in car, photos only; no meter yet).** Radio serial and unit identification captured from the preset-1+6 info screens and the casing/keycode/Visteon labels. Photos in [`../hardware/photos/`](../hardware/photos/) (`radio-info-screen-1..7`, `radio-label-*`).
+> **Radio code:** serial **V014474** → candidate 4-digit unlock code **`6701`** [U — from the free calculator chrisjuby.com/radiocodes; **verify by entering it on the radio** before trusting it; dealer fallback = serial + VIN]. See [Q2](../open-questions.md#questions).
+
 | Item | Value |
 |---|---|
-| Radio Ford part number / label text (expected BS7T-18C815-AD) | |
-| Presets 1+6 info screen | |
-| Variant (6000CD square/oval, Sony, nav) | |
+| Radio Ford part number / label text (expected BS7T-18C815-AD) | **BS7T-18C815-AF** [M, casing label]; MODEL text **"CD345 - MCA PREMIUM"**; made in Portugal 0259A; Visteon mfg label VPAELF18C844CB / VSM118335; dealer-fit 30.11.2011; **serial V014474** |
+| Presets 1+6 info screen | Scrolls `CD C6 08 01`; `FD 07-02-08`; `09/03/2011`; `SN`; `FDMCA1 B V014474`; `CS 7D14ASSB` [M, 7 photos]. Curved alphanumerics = dot-matrix, not 7-segment [I] → [K11](../open-questions.md#conflicts-between-sources) |
+| Variant (6000CD square/oval, Sony, nav) | 6000 CD oval faceplate [M]. ⚠️ Casing MODEL = "CD345 - MCA PREMIUM" conflicts with the 6000CD/-AD expectation ([Q1](../open-questions.md#questions)) — unresolved, needs research |
 | Plug type (40-pin A/B/C or other), pin 1 location, populated B/C cavities, moulded part numbers | |
 | Factory amp (yes/no; looked under the light switch / OBD compartment; rear fuse FC9 fitted?) | |
 | BCM fuse F21 rating fitted | |
