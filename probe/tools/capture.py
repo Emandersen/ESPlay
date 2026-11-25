@@ -2,7 +2,7 @@
 """Record CAN frames from the ESP32-hijack sniffer (SLCAN, listen-only) into a capture folder.
 
 Usage (inside `nix develop` in probe/):
-    canpy tools/capture.py --port /dev/ttyUSB1 --label 1D_idle [--duration 60] [--expect-mac c8:f0:9e:30:5b:00]
+    canpy tools/capture.py --port /dev/ttyUSB1 --label 1D_idle [--duration 60] [--expect-mac 40:22:d8:ff:43:50]
 
 Writes <root>/captures/YYYYMMDD_HHMM_<label>/:
     frames.log  candump log format: "(epoch.usec) slcan0 ID#DATA" (works with canplayer, cantools,
