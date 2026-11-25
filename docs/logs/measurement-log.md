@@ -28,7 +28,7 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 | All four speakers play (balance/fader sweep, A2c) | |
 | Radio comes out of the cavity while still connected? How far ([Q36](../open-questions.md#questions)) | |
 | Cluster with radio unplugged (messages/lamps) | |
-| DTCs before radio removal | |
+| DTCs before radio removal | **None** — no stored fault codes read via ELM327, 2026-11-25 [M] |
 | DTCs after radio removal | |
 
 ## Resistance (step 1B, battery disconnected)
