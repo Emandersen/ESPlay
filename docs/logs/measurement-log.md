@@ -23,8 +23,8 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 | Plug type (40-pin A/B/C or other), pin 1 location, populated B/C cavities, moulded part numbers | |
 | Factory amp (yes/no; looked under the light switch / OBD compartment; rear fuse FC9 fitted?) | **No amp** — nothing found behind the light-switch/OBD compartment, 2026-11-25 [M, visual]. FC9 (boot) not yet checked; B2 speaker resistance will confirm direct 4-ch drive. ⇒ "MCA PREMIUM" label does **not** mean an external PSS amp here ([Q10](../open-questions.md#questions)/D2) |
 | BCM fuse F21 rating fitted | |
-| Factory BT/voice module (yes/no) | |
-| Mic location | |
+| Factory BT/voice module (yes/no) | **No phone-pairing menu in Convers+** [M, 2026-11-25]; mic(s) present (owner: "for the phone call thingy"). Ambiguous — likely no factory BT pairing, mic may be for a voice/eCall feature. Not pursued (owner, low relevance) ([Q13](../open-questions.md#questions)/[Q15](../open-questions.md#questions)) |
+| Mic location | Present (owner noted); exact location not recorded |
 | All four speakers play (balance/fader sweep, A2c) | |
 | Radio comes out of the cavity while still connected? How far ([Q36](../open-questions.md#questions)) | |
 | Cluster with radio unplugged (messages/lamps) | |
