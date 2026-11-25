@@ -20,7 +20,7 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 
 | Item | Qty | Paid (DKK) | Use |
 |---|---|---|---|
-| ESP32 TypeC CH340C 30-pin (ZAVE Official Store), classic ESP32 | 1 | 47.06 | Main development board (BT, CAN, faceplate). Measured 2026-11-24 with esptool: ESP32-D0WD-V3 rev v3.0, dual core 240 MHz, Wi-Fi + BT, 40 MHz crystal, 4 MB flash, CH340; PSRAM none expected on D0WD, not verified. MAC `40:22:d8:ff:43:50`; currently the desk-only sender, never to the car with that firmware ([Q34](../open-questions.md#questions), [ESP32](esp32.md#identified-on-the-desk-2026-11-24)) |
+| ESP32 TypeC CH340C 30-pin (ZAVE Official Store), classic ESP32 | 1 | 47.06 | Main development board (BT, CAN, faceplate). Measured 2026-11-24 with esptool: ESP32-D0WD-V3 rev v3.0, dual core 240 MHz, Wi-Fi + BT, 40 MHz crystal, 4 MB flash, CH340; PSRAM none expected on D0WD, not verified. MAC `40:22:d8:ff:43:50` ([Q34](../open-questions.md#questions), [ESP32](esp32.md#identified-on-the-desk-2026-11-24)) |
 | SN65HVD230 CAN transceiver module (3.3 V) | 2 | 53.54 | Probing + prototype CAN. **Soldered pins-up** for Dupont. Labelled "CAR" (probe, CTX tied to 3V3) and "BENCH" (desk sender) |
 | TXS0108E 8-ch level shifter | 2 | 32.46 | Faceplate lines if 5 V. Being soldered |
 | Dupont jumper kit, 40-pin | 1 | 26.88 | Probing and breadboard |

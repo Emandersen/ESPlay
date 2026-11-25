@@ -71,8 +71,6 @@ Measured 2026-11-24 with esptool (`esptool.py flash_id`) and USB descriptors, tw
 
 Matched 2026-11-25: the owner unplugged the ZAVE board and esptool read `c8:f0:9e:30:5b:00` on the board left connected ([Q34](../open-questions.md#questions)). The MAC is a permanent ID: Espressif's base MAC is "pre-programmed into the ESP32 eFuse in the factory" [S, [ESP-IDF misc system API](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/misc_system_api.html)], so it is the same on any PC or USB port. Firmware can override the MAC it uses, but `esptool.py read_mac` reads the eFuse value, so it always identifies the board. `probe/tools/desk-check.sh` finds the boards by these MACs.
 
-**The ZAVE board currently carries the desk-sender firmware (transmits).** Never connect it to the car until it has been reflashed with other firmware.
-
 The owner could not find a GPIO4 pin on either board (stated 2026-11-24); on the **probe/desk wiring only**, TWAI RX is wired to **GPIO33** on both. This is not the production board's CAN pin: the production pin assignment stays as in the [Pin plan](../firmware/pin-plan.md#proposed-assignment) (TWAI RX GPIO4). The probe wiring diagram is not polished yet (owner, 2026-11-24).
 
 Board notes: avoid "32U" variants (need an external antenna); "FT232" labels on some listings are likely wrong; 30-pin vs 38-pin is just which GPIOs are broken out.
