@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-25 — Applied the approved faceplate-first re-plan: new **F21** (faceplate-first order, CAN/Convers+ deferred to a later milestone, prototype on fused 12 V); D3 reframed as the gating fork "G1"; roadmap "Revised execution order" section (phases 1–4) + CAN-tap fix (pull A-block insert / Quadlock pigtail); step-2 dependency softened (unpowered teardown needs no CAN); emulation stage A marked deferred; inventory adds Quadlock pigtail, 2.8 mm tap, prototype 4+1 audio (decisions.md, steps/roadmap.md, steps/02-bench-faceplate.md, emulation/convers-plus-emulation.md, hardware/inventory.md, status.md)
 - 2026-11-25 — Documented first in-car session + plan change: CAN capture (1D/1E) deferred after the A9/A10 tap made no contact (0 frames); faceplate teardown (step 2) pulled forward (no CAN needed, prototype on fused 12 V); step statuses updated; CAN/Convers+ now a later milestone; radio refitted (status.md, steps/roadmap.md)
 - 2026-11-25 — Radio code 6701 CONFIRMED WORKING on the radio [M] (numeric keypad + */OK); Q2 closed; upgraded from [U] candidate (logs/measurement-log.md, open-questions.md, status.md)
 - 2026-11-25 — Fixed stale board-role drift: ZAVE `40:22:d8:ff:43:50` is the PROBE/sniffer (listen-only, goes on the car), older `c8:f0:9e:30:5b:00` is the BENCH sender (never on the car bus) — status.md/Q34 had them backwards vs probe/tools (status.md, open-questions.md)

@@ -22,7 +22,20 @@ This table is the single place where step status is tracked.
 
 Convers+ emulation stages map onto steps: A = 1E, B = 3, C-F = 4 ([staged gates](../emulation/convers-plus-emulation.md#staged-gates)).
 
-> **Re-ordering (owner, 2026-11-25).** The first car session got the radio ID, a working code (6701) and some readings, but the **CAN tap at A9/A10 made no contact** (0 frames; ~60 Ω never obtained — a back-probe contact problem, not a rig fault). So the **CAN capture (1D/1E) is deferred** and the **step-2 faceplate teardown is pulled forward** — it needs no CAN and the prototype is powered from a **fused 12 V**. CAN + Convers+ emulation (stages A–F) remain required later, but as a **separate milestone**; the radio is **not gutted** until the full CAN capture is done ([checklist](#complete-before-gutting-one-shot-checklist)). The probing-order table below is the original end-to-end plan; the deferral above re-sequences it, it does not cancel any step.
+## Revised execution order (owner, 2026-11-25)
+
+**Why:** the first car session got the radio ID, a working code (6701) and some readings, but the **CAN tap at A9/A10 made no contact** (0 frames; ~60 Ω never obtained — a back-probe contact problem, not a rig fault). The faceplate (step 2) is the **highest-uncertainty, zero-public-info unknown and needs no CAN**, so it is pulled forward ([F21](../decisions.md#made)). This **re-sequences** the step table above / the probing-order table below; it **cancels no step**, and the architecture is unchanged.
+
+| Phase | What | Needs car / CAN? | Maps to |
+|---|---|---|---|
+| **1 (next)** | Faceplate teardown → gate **G1** ([D3](../decisions.md#open)) → powered bring-up (ESP32 drives the stock display + reads buttons) | No (fork (a)); fork (b) powered session may need CAN wake-replay | [Step 2](02-bench-faceplate.md) |
+| **2 (parallel)** | ESP32 core app on the breadboard: BT A2DP/HFP/AVRCP, metadata on the display, buttons/SWC, nav, mic. Power from USB / **fused 12 V** | No | [Step 3](03-bench-emulation.md) (part) |
+| **3 (later)** | CAN capture (1D/1E = stage A) with a reliable tap, then emulation stages B–F | **Yes** | [1D](01d-can-listen.md)/[1E](01e-y-harness-capture.md), [emulation](../emulation/convers-plus-emulation.md#staged-gates) |
+| **4 (later)** | In-car integration, audio/DSP/amps, final cavity PCB | Yes | [Step 4](04-in-car-integration.md)–[6](06-final-pcb-polish.md) |
+
+**Fixing the CAN tap for Phase 3** (today's blocker): pull the **A-block insert** out of the car-side frame via its **red locking slide** (the PSS-retrofit trick, [Quadlock pinout](../car/quadlock-pinout.md#block-a-16-pins-black) harness-slack note) to expose the terminals for a solid clip; or use a tap that actually fits the **2.8 mm** terminal, not a loose 0.64 mm Dupont; or a **Quadlock pigtail** adapter ([Inventory](../hardware/inventory.md#still-to-buy)). Prove contact with the **~60 Ω** reading before trusting the sniffer; bus must be awake.
+
+> **Hard gate unchanged:** the radio is **not gutted** until the full CAN capture (1E) and any stock-board-dependent faceplate capture are done ([checklist](#complete-before-gutting-one-shot-checklist)). The probing-order table below is the original end-to-end plan; the phases above re-sequence it.
 
 ## Probing order (owner-approved plan, 2026-11-25)
 

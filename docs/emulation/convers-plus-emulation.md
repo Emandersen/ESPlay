@@ -45,7 +45,7 @@ Unknown: the minimum frame set that keeps the audio menu alive with a 6000CD; wh
 
 ## Capture scenarios
 
-Stage A, done in [step 1E](../steps/01e-y-harness-capture.md). Stock radio fitted, tap on A9/A10 (MM-CAN) with pins in the car-side Quadlock, listen-only, 125 kbps. One file per scenario, about 10 s idle before and after, mark every action, Convers+ filmed in sync.
+Stage A, done in [step 1E](../steps/01e-y-harness-capture.md). **Deferred to a later milestone under the faceplate-first order ([F21](../decisions.md#made)):** the 2026-11-25 car session couldn't get a reliable A9/A10 tap, so this capture waits until the faceplate work is done and the tap is fixed (see [roadmap revised order](../steps/roadmap.md#revised-execution-order-owner-2026-11-25)); the method below is unchanged. Stock radio fitted, tap on A9/A10 (MM-CAN) with pins in the car-side Quadlock, listen-only, 125 kbps. One file per scenario, about 10 s idle before and after, mark every action, Convers+ filmed in sync.
 
 The ordered list (17 scenarios, from bus wake-up through ignition states, crank, the 1-hour mode, volume, every source, text, every button, Convers+ menus, dimmer, chimes, reverse, sleep and the radio-unplugged run) is kept in one place: [step 1E capture scenarios](../steps/01e-y-harness-capture.md#capture-scenarios-ordered). The radio-unplugged repeats are in [step 1D](../steps/01d-can-listen.md#capture-scenarios-radio-unplugged). It replaces the earlier 13-item list here (2026-11-25); every earlier item is in it.
 
