@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-25 — Q25 answered (R2 on both modules, removed from the CAR module); CAN probe rig marked done and set aside; desk bus termination recorded (status.md, steps/00-desk-prep.md, open-questions.md)
 - 2026-11-25 — Sniffer spec: output is SLCAN at 460800 baud (replaces CSV at 921600, owner's choice), command table, serial stray-byte issue and its recovery, capture.py usage, desk sender in no-ACK mode, desk test results incl. 1 h soak (firmware/can-sniffer-spec.md)
 - 2026-11-25 — Captures are frames.log (candump format) + marks.log + status.log + meta.md, written by probe/tools/capture.py; meta template gains port/MAC and frame counts (logs/can-capture-log.md, conventions.md)
 - 2026-11-25 — Status, step 0 and Q25: desk CAN test passed; fixed probe rig plan with a level-shifter probe stage next; R2 still fitted on the CAR module (status.md, steps/00-desk-prep.md, open-questions.md)
