@@ -9,6 +9,7 @@
 //  - Hardware: the probe module's CTX is tied to 3V3; GPIO27 is not wired.
 //
 // Serial: 460800 baud (SERIAL_BAUD), every line ends in '\r' only (a '\n' would break the slcan line discipline).
+// The ESP-IDF console (boot log) is set to the same 460800 in sdkconfig, so one capture never mixes baud rates.
 // Extensions, ignored by SLCAN tools because they start with '#':
 //   "# t=..s frames=.. drop=.. ..."   status every second while open
 //   "M<c>"  -> "# MARK <c> t_us=..."  timestamped marker in device time
@@ -117,6 +118,8 @@ static void status_task(void *arg)
         if (!is_open || twai_get_status_info(&st) != ESP_OK) {
             continue;
         }
+        // rx_err (the receive error counter) is not a health signal here: a listen-only node never
+        // signals errors, so it can stay 0 while the bus is bad. Watch bus_err and state instead.
         snprintf(b, sizeof(b),
                  "# t=%.1fs frames=%" PRIu32 " drop=%" PRIu32 " overrun=%" PRIu32 " rx_err=%" PRIu32
                  " bus_err=%" PRIu32 " state=%s ids=%d\r",
