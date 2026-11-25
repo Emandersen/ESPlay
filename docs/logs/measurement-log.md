@@ -13,7 +13,7 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 ## Observations (step 1A)
 
 > **Session 2026-11-25 (radio still in car, photos only; no meter yet).** Radio serial and unit identification captured from the preset-1+6 info screens and the casing/keycode/Visteon labels. Photos in [`../hardware/photos/`](../hardware/photos/) (`radio-info-screen-1..7`, `radio-label-*`).
-> **Radio code:** serial **V014474** → candidate 4-digit unlock code **`6701`** [U — from the free calculator chrisjuby.com/radiocodes; **verify by entering it on the radio** before trusting it; dealer fallback = serial + VIN]. See [Q2](../open-questions.md#questions).
+> **Radio code:** serial **V014474** → unlock code **`6701`** — **CONFIRMED WORKING on the radio 2026-11-25 [M]** (entered on the numeric keypad, then `*`/OK; radio unlocked). Source was the free lookup chrisjuby.com/radiocodes (a V-series database hit that proved correct for this serial). Dealer route (serial + VIN) no longer needed. See [Q2](../open-questions.md#questions).
 
 | Item | Value |
 |---|---|

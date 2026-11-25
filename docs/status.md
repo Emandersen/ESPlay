@@ -38,7 +38,7 @@ This page is project progress (what was done on the car or bench). Changes to th
 
 ## Not done yet (high level)
 
-- Radio code card located? Physical card no; serial **V014474** + candidate code **6701** [U, verify on radio] obtained 2026-11-25 ([Q2](open-questions.md#questions))
+- Radio code: **solved** — serial **V014474**, code **6701**, **confirmed working on the radio 2026-11-25 [M]** (physical card never found, not needed) ([Q2](open-questions.md#questions))
 - Convers+ video recorded? **Yes (2026-11-25)**, `docs/hardware/photos/convers_reference.mp4` (local only, gitignored)
 - Radio removed and label read? Label read from photos (part BS7T-18C815-AF, serial V014474); radio not yet physically removed from the cavity
 - Any multimeter reading? (no)

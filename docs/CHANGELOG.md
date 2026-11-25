@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-25 — Radio code 6701 CONFIRMED WORKING on the radio [M] (numeric keypad + */OK); Q2 closed; upgraded from [U] candidate (logs/measurement-log.md, open-questions.md, status.md)
 - 2026-11-25 — Fixed stale board-role drift: ZAVE `40:22:d8:ff:43:50` is the PROBE/sniffer (listen-only, goes on the car), older `c8:f0:9e:30:5b:00` is the BENCH sender (never on the car bus) — status.md/Q34 had them backwards vs probe/tools (status.md, open-questions.md)
 - 2026-11-25 — Radio identified from photos (10 label + preset-1+6 screen images added to hardware/photos/): part BS7T-18C815-AF, Visteon, 6000 CD oval, serial V014474; candidate unlock code 6701 [U, free calculator, verify on radio]; Convers+ reference video recorded (local only, gitignored). Flagged unresolved conflict: casing MODEL "CD345 - MCA PREMIUM" vs the 6000CD/-AD expectation (Q1, affects amp Q10) (logs/measurement-log.md, open-questions.md, status.md)
 - 2026-11-25 — Radio code: where the Keycode card is, what it shows (M/V + 6-digit serial, 4-digit code), presets 1+6 serial fallback and dealer lookup; step 1A does A2b first if no card (open-questions.md, steps/00-desk-prep.md, steps/01a-look-and-remove.md, reference/sources.md)
