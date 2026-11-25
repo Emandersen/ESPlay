@@ -35,8 +35,8 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 
 | Step | Pins | Expected | Measured | Notes |
 |---|---|---|---|---|
-| B1 | A11 to ground | ~0 Ω | | |
-| B1 | A12 to ground | ~0 Ω | | |
+| B1 | A11 to ground | ~0 Ω | ground confirmed [M] | wire **black/blue** — matches BK/BU lead [S]. (exact Ω tbc) |
+| B1 | A12 to ground | ~0 Ω | ground confirmed [M] | wire **black/blue** — matches BK/BU lead [S]. (exact Ω tbc) |
 | B1 | C6 to ground | ~0 Ω | | |
 | B1 | B8 to ground | ~0 Ω | | |
 | B2 | A1-A5 (RR) | 3-6 Ω | | |
@@ -54,7 +54,7 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 
 | Step | Pin | Condition | Expected | Measured | Notes |
 |---|---|---|---|---|---|
-| C1 | A15 | ign off | 12 V | | |
+| C1 | A15 | ign off | 12 V | ~12 V confirmed [M] | wire **plain GREY** — ⚠ conflicts with sourced BN/RD lead [S] (colours differ on this car; ground BK/BU did match). Exact V tbc |
 | C2 | A16 | ign off | ~0 V | | |
 | C2 | A14 | ign off | ~0 V | | |
 | C2 | A13 | ign off | BCM anti-theft signal level? (grounded by the radio when fitted) | | |
