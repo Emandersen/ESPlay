@@ -9,18 +9,20 @@ This table is the single place where step status is tracked.
 | Step | Page | Depends on | Status |
 |---|---|---|---|
 | 0 | [Desk prep, parts and tools](00-desk-prep.md) | — | in progress |
-| 1A | [Look, film Convers+, remove radio](01a-look-and-remove.md) | 0 | todo |
-| 1B | [Resistance checks](01b-resistance.md) | 1A | todo |
-| 1C | [Voltage checks (confirms D1: CAN plug per Mk4 sources)](01c-voltage.md) | 1B | todo |
-| 1D | [Listen to MM-CAN, radio unplugged](01d-can-listen.md) | 1C, sniffer firmware, desk zero-transmit checks | todo (hardware being soldered) |
-| 1E | [CAN capture with the stock radio fitted (emulation stage A)](01e-y-harness-capture.md) | 1D | todo |
-| 2 | [Bench: faceplate teardown and protocol (decides D3), radio cavity measurements](02-bench-faceplate.md) | 1A, 1D/1E (the bench wake replays this car's captured frames) | todo; capture method: ESP32 sampler ([Q29](../open-questions.md#questions), answered) |
+| 1A | [Look, film Convers+, remove radio](01a-look-and-remove.md) | 0 | **mostly done 2026-11-25** (Convers+ filmed, unit ID, code 6701, no DTCs, no amp; car-side CAN tap + readings still pending) |
+| 1B | [Resistance checks](01b-resistance.md) | 1A | partial (grounds/12 V colour measured; A9↔A10 ~60 Ω not yet obtained — deferred) |
+| 1C | [Voltage checks (confirms D1: CAN plug per Mk4 sources)](01c-voltage.md) | 1B | partial (A15 ≈12 V confirmed; rest deferred) |
+| 1D | [Listen to MM-CAN, radio unplugged](01d-can-listen.md) | 1C, sniffer firmware, desk zero-transmit checks | **deferred 2026-11-25** (probe fine on car, but CAN tap made no contact — 0 frames) |
+| 1E | [CAN capture with the stock radio fitted (emulation stage A)](01e-y-harness-capture.md) | 1D | **deferred 2026-11-25** |
+| 2 | [Bench: faceplate teardown and protocol (decides D3), radio cavity measurements](02-bench-faceplate.md) | 1A (radio out intact); powered session later needs 1D/1E wake frames | **in progress 2026-11-25 — unpowered teardown first** (needs no CAN); capture method: ESP32 sampler ([Q29](../open-questions.md#questions)) |
 | 3 | [Bench: drive faceplate, Bluetooth, CAN rehearsal (stage B)](03-bench-emulation.md) | 2, 1E | todo |
 | 4 | [In-car integration on perfboard (stages C-F)](04-in-car-integration.md) | 3 | todo |
 | 5 | [Audio, DSP, amps, speakers](05-audio-dsp.md) | 4 | todo |
 | 6 | [Final custom PCB and polish](06-final-pcb-polish.md) | 5, 2 | todo |
 
 Convers+ emulation stages map onto steps: A = 1E, B = 3, C-F = 4 ([staged gates](../emulation/convers-plus-emulation.md#staged-gates)).
+
+> **Re-ordering (owner, 2026-11-25).** The first car session got the radio ID, a working code (6701) and some readings, but the **CAN tap at A9/A10 made no contact** (0 frames; ~60 Ω never obtained — a back-probe contact problem, not a rig fault). So the **CAN capture (1D/1E) is deferred** and the **step-2 faceplate teardown is pulled forward** — it needs no CAN and the prototype is powered from a **fused 12 V**. CAN + Convers+ emulation (stages A–F) remain required later, but as a **separate milestone**; the radio is **not gutted** until the full CAN capture is done ([checklist](#complete-before-gutting-one-shot-checklist)). The probing-order table below is the original end-to-end plan; the deferral above re-sequences it, it does not cancel any step.
 
 ## Probing order (owner-approved plan, 2026-11-25)
 
