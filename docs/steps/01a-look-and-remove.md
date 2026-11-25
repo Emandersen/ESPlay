@@ -13,7 +13,7 @@ Code card, phone camera, ELM327, laptop/phone app for the ELM327. Tools for remo
 
 ## Tasks
 
-- [ ] **A1. Code** in hand (from step 0).
+- [ ] **A1. Code** in hand (from step 0). No card: do **A2b first** (photograph the serial), get the code from a Ford dealer from serial + VIN, and only then unplug anything ([Q2](../open-questions.md#questions)).
 - [ ] **A2. Film Convers+** with the radio on: FM, CD (an MP3 CD too, if you have one), AUX, Bluetooth (if any), change stations, change tracks, steering-wheel buttons, the audio menu in the cluster. This is the reference for what emulation must reproduce. Save as `hardware/photos/convers_reference.mp4`.
 - [ ] **A2b. Radio info:** hold **presets 1 and 6 for about 10 s** and photograph what the display shows (part number / firmware / serial on Sony; serial on the Galaxy 6000CD [S]). Note whether the display is segmented or dot-matrix ([K11](../open-questions.md#conflicts-between-sources)).
 - [ ] **A2c. Speakers:** with the stock radio, sweep balance and fader and check **all four speakers play**, so later faults aren't blamed on the build [I]. Part of the [complete-before-gutting checklist](roadmap.md#complete-before-gutting-one-shot-checklist).

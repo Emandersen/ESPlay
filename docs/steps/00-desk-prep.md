@@ -9,7 +9,7 @@
 
 ## Tasks
 
-- [ ] Find the **radio code card** (glovebox, service book). Write the code in phone notes. ([Q2](../open-questions.md#questions))
+- [ ] Find the **radio code card**: a wallet-sized "Keycode" card from the owner's-manual pack (manual wallet, service book, glovebox; sometimes a sticker in the manual). It shows the serial (M/V + 6 digits) and a 4-digit code [S, community]. Write the code in phone notes. Not found: read the serial first in [1A](01a-look-and-remove.md) A2b (presets 1+6) and get the code from a Ford dealer before anything is unplugged. ([Q2](../open-questions.md#questions))
 - [ ] *(Optional, owner 2026-11-25: disconnecting the battery does the same job)* Owner's manual: find the fuse diagrams; note radio and amp fuses. Lead [S, community, FL tables]: **BCM (passenger junction box) F21 15 A** is the radio fuse, shared with the BT module; F6 is not audio; F43 (engine bay) is DAB/BVC; FC9 20 A (PSS amp) and FC10 10 A (Sony audio) in the rear box ([Radio variants and amp](../car/radio-variants-and-amp.md#fuses)). Read the fuse fitted at F21. ([Q16](../open-questions.md#questions))
 - [x] Count the pins on the older ESP32 board (30 or 38). *(owner, 2026-11-25: 30 pins)* ([Q24](../open-questions.md#questions))
 - [x] Plug in **one ESP32 board at a time**, read its MAC with esptool, and label the board (older vs ZAVE). ([Q34](../open-questions.md#questions)) *(2026-11-25: older = `c8:f0:9e:30:5b:00`, ZAVE = `40:22:d8:ff:43:50`)*
