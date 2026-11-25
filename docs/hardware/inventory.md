@@ -8,7 +8,7 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 
 | Item | Use | Notes |
 |---|---|---|
-| ESP32 dev board, CH340 (older) | Sacrificial CAN sniffer for probing; later the "fake cluster" | ESP32-D0WD-V3 rev v3.0, 4 MB flash, 40 MHz crystal, CH340 (esptool, 2026-11-24, [ESP32](esp32.md#identified-on-the-desk-2026-11-24)); PSRAM none expected, not verified. Pin count unknown: count them, 30 or 38 ([Q24](../open-questions.md#questions)). MAC `c8:f0:9e:30:5b:00`; this is the PROBE board with the listen-only sniffer ([Q34](../open-questions.md#questions)) |
+| ESP32 dev board, CH340 (older) | Sacrificial CAN sniffer for probing; later the "fake cluster" | ESP32-D0WD-V3 rev v3.0, 4 MB flash, 40 MHz crystal, CH340 (esptool, 2026-11-24, [ESP32](esp32.md#identified-on-the-desk-2026-11-24)); PSRAM none expected, not verified. 30 pins ([Q24](../open-questions.md#questions)). MAC `c8:f0:9e:30:5b:00`; this is the PROBE board with the listen-only sniffer ([Q34](../open-questions.md#questions)) |
 | 2× LM-series buck converter (LM2596 class) | Bench / perfboard 12 V → 5 V | 40 V operating / 45 V abs max (TI LM2596) [S]; bench and perfboard only, not load-dump safe ([Power](power.md#component-rules)) |
 | 600-piece resistor kit | 68k + 10k ignition divider (if a wire tap is used; not 47k + 10k, [Power](power.md#component-rules)), pull-ups, series resistors | |
 | Multimeter | All probing | |
@@ -61,7 +61,7 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 - **Quadlock Y-harness / ACV T-cable, OBD-II breakout or pigtail** (owner, 2026-11-25): the CAN tap is Quadlock A9/A10 by poking pins into the car-side Quadlock ([step 1D](../steps/01d-can-listen.md#wiring)).
 - **Fuses, fuse holders and FFC breakout boards for probing:** not bought for now (owner, 2026-11-25).
 - **Colour TFT replacement display** (idea recorded in the separate fordESP repo, 2026-11-06): **superseded by [F20](../decisions.md#made)**; the original red display is hijacked.
-- Back-probe pins, grabber clips (owner's choice, [F6](../decisions.md#made)).
+- Dedicated back-probe pins, grabber clips: not bought; Dupont pins are used for back-probing ([F6](../decisions.md#made)).
 - candleLight/CANable (the ESP32 is the sniffer).
 - MCP2515 / HS-CAN ([F7](../decisions.md#made)).
 - XIAO ESP32-S3 (listing price was misleading: headers only; no Classic BT).

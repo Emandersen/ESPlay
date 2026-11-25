@@ -57,7 +57,7 @@ Sources: ESP32 chip guide 2026 (randomnerdtutorials), JLCPCB ESP32 versions guid
 
 | Board | Role |
 |---|---|
-| Older ESP32 CH340 dev board (pins: count them, [Q24](../open-questions.md#questions)) | CAN sniffer during probing; can later be the "fake cluster" in [step 3](../steps/03-bench-emulation.md) |
+| Older ESP32 CH340 dev board (30 pins, [Q24](../open-questions.md#questions)) | CAN sniffer during probing; can later be the "fake cluster" in [step 3](../steps/03-bench-emulation.md) |
 | New ESP32 TypeC CH340C 30-pin (ZAVE) | Main development board |
 
 ### Identified on the desk (2026-11-24)

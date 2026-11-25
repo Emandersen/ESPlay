@@ -13,7 +13,7 @@ Treat these as fixed unless the owner changes them.
 | F3 | Main MCU: **classic ESP32** (WROOM-32E / WROVER-E family) | Only mature chip with Classic Bluetooth (A2DP + HFP) | [ESP32](hardware/esp32.md) |
 | F4 | Bought **one** extra board: ESP32 TypeC CH340C 30-pin (ZAVE store); PSRAM none expected (D0WD chip), not verified | PSRAM not needed to start; the PCB can add it later | [Inventory](hardware/inventory.md) |
 | F5 | ESP32 powered from the laptop (on battery) during probing, ground tied to car ground | No 12 V converter needed for probing | [Step 1D](steps/01d-can-listen.md) |
-| F6 | Probe with multimeter test leads and Dupont pins; **no back-probe pins** | Owner's choice; don't force probes | [Safety](safety.md) |
+| F6 | Probe with multimeter test leads and Dupont pins; **back-probing allowed**: Dupont pins slid in from the wire side of a connector, no force (owner, 2026-11-25; the old "no back-probe pins" only meant none were bought) | Owner's choice; don't force probes | [Safety](safety.md) |
 | F7 | No HS-CAN, no second CAN controller for now; one TWAI on the radio's **MM-CAN** only | The radio lives on MM-CAN [S, community] (125 kbps like MS-CAN; corrected 2026-11-24) | [CAN bus](car/can-bus.md) |
 | F8 | Staging: breadboard (bench) → soldered perfboard (car) → **fully custom PCB** last | Learn first, design last | [Overview](overview.md#build-staging), [Baseboard](hardware/baseboard-pcb.md) |
 | F9 | Final PCB is a carrier/baseboard: power input, protection, buck, filters, CAN transceiver, level shifting, faceplate connector, socket for the ESP32 (dev board or bare module on breakout), 6-pin flash header with EN/BOOT buttons | Replaces separate buck modules | [Baseboard](hardware/baseboard-pcb.md) |

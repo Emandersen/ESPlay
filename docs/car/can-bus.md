@@ -31,7 +31,7 @@ Expected bus readings [I]: about 60 Ω between CAN-H and CAN-L with the car unpo
 
 ### Where the radio connects
 
-A9 = MM-CAN H, A10 = MM-CAN L on the Quadlock [S, W + vendors + forums; U here]. **This is the tap point** (owner, 2026-11-25): pins poked into the car-side Quadlock at A9/A10, radio unplugged ([step 1D](../steps/01d-can-listen.md#wiring)) or connected ([step 1E](../steps/01e-y-harness-capture.md#setup), [K23](../open-questions.md#conflicts-between-sources)). Block A uses 2.8 mm sockets: pins that fit snugly without forcing, don't spread the socket. Bus identity check before recording: 0x285 every 125 ms and 0x287/0x289 every 200 ms = MM-CAN; **0x048 seen = MS-CAN, not MM-CAN** ([step 1D](../steps/01d-can-listen.md#confirm-the-bus-and-bitrate-listen-only-safe)).
+A9 = MM-CAN H, A10 = MM-CAN L on the Quadlock [S, W + vendors + forums; U here]. **This is the tap point** (owner, 2026-11-25): Dupont pins slid in from the wire side of the car-side Quadlock at A9/A10 (back-probing, [F6](../decisions.md#made)), radio unplugged ([step 1D](../steps/01d-can-listen.md#wiring)) or connected ([step 1E](../steps/01e-y-harness-capture.md#setup)). No force; don't push a terminal out of the housing. Bus identity check before recording: 0x285 every 125 ms and 0x287/0x289 every 200 ms = MM-CAN; **0x048 seen = MS-CAN, not MM-CAN** ([step 1D](../steps/01d-can-listen.md#confirm-the-bus-and-bitrate-listen-only-safe)).
 
 ## Mondeo Mk4 ID leads
 

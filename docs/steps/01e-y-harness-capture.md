@@ -7,13 +7,13 @@
 
 **Goal:** record everything the stock radio says on **MM-CAN** (its bus, A9/A10), so the ESP32 can reproduce it. This is **emulation stage A** and the most important capture in the project. It also yields this car's own wake frames (0x285 etc.) that the [step 2](02-bench-faceplate.md) bench session replays on the desk bus. **One-shot:** it must be complete before the radio is gutted ([checklist](roadmap.md#complete-before-gutting-one-shot-checklist)).
 
-> **Safety:** listen-only, TXD tied to 3V3 (Rs to 3V3 if available), no terminator on the module, ESP32 on USB from the laptop on battery (no 12 V lead). Never HS-CAN. Zero-transmit checks as in [step 1D](01d-can-listen.md#zero-transmit-checks-before-connecting-to-the-car).
+> **Safety:** listen-only, TXD tied to 3V3, no terminator on the module, ESP32 on USB from the laptop on battery (no 12 V lead). Never HS-CAN. Zero-transmit checks as in [step 1D](01d-can-listen.md#zero-transmit-checks-before-connecting-to-the-car).
 
 ## Setup
 
-Stock radio **fitted and working**, plugged into the car-side Quadlock. ESP32 + CAN module (listen-only) on **A9/A10, by poking pins into the car-side Quadlock** with the radio still connected (owner, 2026-11-25). How a pin reaches A9/A10 while the radio's plug is mated is open ([K23](../open-questions.md#conflicts-between-sources)); whether the radio can sit pulled out of the cavity while still connected is [Q36](../open-questions.md#questions). Module wiring as in [step 1D](01d-can-listen.md#wiring) (TWAI RX GPIO33; D/TXD to 3V3; Rs to 3V3 if present).
+Stock radio **fitted and working**, plugged into the car-side Quadlock. ESP32 + CAN module (listen-only) on **A9/A10, by poking pins into the car-side Quadlock** with the radio still connected (owner, 2026-11-25). The pins are Dupont pins slid in **from the wire side** (back-probing, [F6](../decisions.md#made); [K23](../open-questions.md#conflicts-between-sources) settled); whether the radio can sit pulled out of the cavity while still connected is [Q36](../open-questions.md#questions). Module wiring as in [step 1D](01d-can-listen.md#wiring) (TWAI RX GPIO33; D/TXD to 3V3).
 
-**Caution:** block A uses **2.8 mm sockets**: use pins that fit snugly without forcing, and don't spread the socket.
+**Caution:** slide each pin along the wire until it touches the terminal; no force, and don't push the terminal back out of the housing [I].
 
 Before recording: confirm the bus and bitrate exactly as in [step 1D](01d-can-listen.md#confirm-the-bus-and-bitrate-listen-only-safe) (125k only; 0x285 every 125 ms; 0x287/0x289 every 200 ms; 0x048 seen = MS-CAN, not MM-CAN; watch `bus_err` and `state`, not `rx_err`). With the radio on, the ACM set should also appear (0x1E9, 0x2D5, 0x2D8-0x2DC, 0x2E3, 0x4D0, NM 0x50C [S leads, [CAN bus](../car/can-bus.md#mondeo-mk4-id-leads)]).
 
@@ -43,7 +43,7 @@ The radio-unplugged repeats of 1, 2, 10, 12, 13 and 16 are in [step 1D](01d-can-
 
 ## Radio-on Quadlock readings
 
-Taken **by poking at the radio connection, with the radio still connected** and on (multimeter, one probe at a time, black on a body bolt; [K23](../open-questions.md#conflicts-between-sources) applies). Record in the [Measurement log](../logs/measurement-log.md#radio-on-readings-step-1e).
+Taken **by poking at the radio connection, with the radio still connected** and on (multimeter, one probe at a time, black on a body bolt; back-probed from the wire side, [F6](../decisions.md#made)). Record in the [Measurement log](../logs/measurement-log.md#radio-on-readings-step-1e).
 
 - [ ] **B2** (SW A+): radio on vs off ([Q35](../open-questions.md#questions)). Load current only if comfortable (≤ 400 mA rating [S, W]).
 - [ ] **A15** with the radio on (under load).

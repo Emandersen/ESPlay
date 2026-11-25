@@ -16,7 +16,7 @@
 | GND | GND | ESP32 GND (which is tied to car ground) |
 | TX | D, TXD, CTX | ESP32 TWAI TX (GPIO27). **Probing: tie to 3V3**, GPIO27 left unwired (done on the probe 2026-11-24 with a Dupont Y-lead from ESP32 3V3 to module 3V3 + CTX) |
 | RX | R, RXD, CRX | ESP32 TWAI RX (see [Pin plan](../firmware/pin-plan.md); wired to GPIO33 on the desk boards, [ESP32](esp32.md#identified-on-the-desk-2026-11-24)) |
-| Rs (if broken out) | RS, S | **3V3** on the "CAR" module = standby / listen-only (below) |
+| Rs (if broken out) | RS, S | Left as the module has it; not used as a listen-only layer (owner, 2026-11-25) |
 | CANH | H | Quadlock A9 (MM-CAN H) |
 | CANL | L | Quadlock A10 (MM-CAN L) |
 
@@ -43,7 +43,7 @@
 - 10-100 kΩ Rs to GND → slope control (~15 V/µs at 10 kΩ, ~2 V/µs at 100 kΩ). (The Waveshare board ties Rs via 10 kΩ to GND [S]; clones assumed similar [U].)
 - Rs ≥ 0.75 × VCC (tie to 3V3) → **standby, "listen only": driver switched off, receiver remains active**. Wake time 0.55 µs typ / 1.5 µs max.
 
-This makes a **third hardware listen-only layer** possible on modules that expose Rs: tie Rs to 3V3 on the "CAR, no term" module during probing (steps 1D/1E). Whether the receiver in standby meets full timing at 125 kbps is not stated in the datasheet [U]. Verify on the desk bus (step 0) that frames are received with Rs = 3V3 before relying on it.
+This would make a **third hardware listen-only layer** possible on modules that expose Rs. **Not used** (owner, 2026-11-25): Rs is left as the module has it during probing. Whether the receiver in standby meets full timing at 125 kbps is not stated in the datasheet [U]. Verify on the desk bus (step 0) that frames are received with Rs = 3V3 before relying on it.
 
 Module defaults (Rs strapping, whether Rs is broken out, terminator value) are not documented for the AliExpress modules [U]. Measure Rs-to-GND resistance unpowered, and read the board.
 
@@ -63,7 +63,7 @@ Headers **soldered pins-up** for female Dupont leads (2026-11-24, [F15](../decis
 
 1. Firmware: TWAI mode `TWAI_MODE_LISTEN_ONLY` ([Sniffer spec](../firmware/can-sniffer-spec.md)).
 2. Hardware: TX/D pin **tied to 3V3** (recessive), not wired to the ESP32. Leaving it open also reads recessive thanks to the internal ~100 kΩ pull-up [S], but TI calls that bias weak and recommends a 1k-10k pull-up or a firm tie [S, TI SLOS346O], and a long Dupont lead can pick up noise [I]; a direct tie also means a GPIO can't overpower it. From emulation stage C on, this becomes a **removable jumper** (the kill switch) ([Convers+ emulation](../emulation/convers-plus-emulation.md#rules)).
-3. Optional third layer: **Rs tied to 3V3** = standby / listen-only with the driver off [S] (see [Rs pin modes](#rs-pin-pin-8-modes)).
+3. (Not used, owner 2026-11-25) Rs tied to 3V3 = standby / listen-only with the driver off [S] (see [Rs pin modes](#rs-pin-pin-8-modes)).
 
 Why the hardware layer matters: the classic ESP32 has an erratum where listen-only mode can still send dominant error-frame bits. ESP-IDF's `CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM` (default on) works around it in software [S, ESP-IDF v5.5.2 `driver/twai/Kconfig.twai`]; the TX tie blocks it in hardware. Another erratum (3.13.5) has a "dummy frame" workaround that **transmits: never use it on the car** ([Safety](../safety.md#can-bus)).
 

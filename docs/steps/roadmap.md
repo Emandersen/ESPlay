@@ -28,8 +28,8 @@ The CAN tap is at the radio: **Quadlock A9 (CAN-H) / A10 (CAN-L) on MM-CAN, by p
 
 | # | What | Where | Step | One-shot? |
 |---|---|---|---|---|
-| 1 | Code card, fuse diagram, meter model and fuses | Desk | [0](00-desk-prep.md) | No |
-| 2 | Desk-bus checks: sniffer receives at 125k; Rs-to-3V3 reception; **ACK-error proof** with a normal-mode sender; D/CTX pin = 3.3 V | Desk (isolated bus, [F19](../decisions.md#made)) | [0](00-desk-prep.md) | No |
+| 1 | Code card, meter fuses (fuse diagram optional) | Desk | [0](00-desk-prep.md) | No |
+| 2 | Desk-bus checks: sniffer receives at 125k; **ACK-error proof** with a normal-mode sender; D/CTX pin = 3.3 V | Desk (isolated bus, [F19](../decisions.md#made)) | [0](00-desk-prep.md) | No |
 | 3 | Film Convers+ on every source; presets 1+6 screen and label photo; all four speakers play; DTC baseline before any unplugging | Car | [1A](01a-look-and-remove.md) | **Yes** |
 | 4 | Remove the radio; photograph plugs, label, rear, cavity | Car | [1A](01a-look-and-remove.md) | No |
 | 5 | Car-side resistance and voltage | Car | [1B](01b-resistance.md), [1C](01c-voltage.md) | No |

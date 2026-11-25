@@ -9,7 +9,7 @@
 
 ## Needs
 
-Code card, trim tools, torch, phone camera, ELM327, laptop/phone app for the ELM327, the 4 Ford radio release keys [S, community].
+Code card, phone camera, ELM327, laptop/phone app for the ELM327. Tools for removing the radio: the owner's call (2026-11-25).
 
 ## Tasks
 

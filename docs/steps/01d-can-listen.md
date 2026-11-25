@@ -11,23 +11,22 @@
 
 ## Needs
 
-ESP32 devkit with the listen-only sniffer (the probe board, MAC `c8:f0:9e:30:5b:00`), SN65HVD230 module marked "CAR, no term", pins that fit the car-side Quadlock sockets, short twisted leads, laptop on battery.
+ESP32 devkit with the listen-only sniffer (the probe board, MAC `c8:f0:9e:30:5b:00`), SN65HVD230 module marked "CAR, no term", Dupont pins for back-probing the car-side Quadlock, short twisted leads, laptop on battery.
 
 ## Wiring
 
-The tap is **at the radio connector: Quadlock A9 (CAN-H) / A10 (CAN-L) on MM-CAN, by poking pins into the car-side Quadlock** (owner, 2026-11-25). No OBD port, no Y-harness or T-cable.
+The tap is **at the radio connector: Quadlock A9 (CAN-H) / A10 (CAN-L) on MM-CAN, by Dupont pins slid in from the wire side of the car-side Quadlock** (back-probing; owner, 2026-11-25, [F6](../decisions.md#made)). No OBD port, no Y-harness or T-cable.
 
 | From | To |
 |---|---|
 | Module 3V3, GND | ESP32 3V3, GND. Module VCC 3.0-3.6 V from the ESP32 3V3, **never 5 V** [S] |
 | Module R/RXD | ESP32 TWAI RX **GPIO33** (probe wiring; production pins stay per the [Pin plan](../firmware/pin-plan.md#proposed-assignment)) |
 | Module D/TXD | **3V3** (tied; never to an ESP32 pin). The internal pull-up is only ~100 kΩ [S]; "nothing" is acceptable but weaker |
-| Module Rs (if present) | **3V3** → driver off (standby / listen-only) [S], once the desk test in step 0 showed reception still works |
 | Module CANH | car-side plug A9 (MM-CAN H, BU/GY) |
 | Module CANL | car-side plug A10 (MM-CAN L, VT/GY) |
 | ESP32 GND | car body ground |
 
-**Caution:** block A (A9/A10 included) uses **2.8 mm sockets** [S, community, [Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts)]. Use pins that fit snugly without forcing, and don't spread the socket. Keep the leads short and twisted. Never into the power pins.
+**Caution:** block A (A9/A10 included) uses **2.8 mm sockets** [S, community, [Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts)]. A 0.64 mm Dupont pin is loose there from the front [I], so back-probe from the wire side: no force, and don't push the terminal out of the housing. Keep the leads short and twisted. Never into the power pins.
 
 ## Zero-transmit checks (before connecting to the car)
 
@@ -37,7 +36,7 @@ All four layers must pass; the desk ones are done in [step 0](00-desk-prep.md).
 |---|---|---|
 | Code | Compile-time guards in the sniffer: `#pragma GCC poison twai_transmit`, a `_Static_assert` on listen-only mode, `#error` if `CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM` is off; SLCAN `t`/`T`/`r`/`R` refused | [S, `probe/sniffer/main/main.c`] |
 | Errata fix | Classic ESP32: in listen-only the controller can still send dominant error-frame bits unless the workaround is on. The ESP-IDF workaround writes REC = 128 before leaving reset, so the node is error-passive and sends only recessive bits; the errata-reset path saves and restores REC, so the protection survives those resets | [S, ESP-IDF v5.5 `components/driver/twai/Kconfig.twai`; `components/hal/twai_hal_v1.c` (`twai_hal_start`, `twai_ll_save_reg`), https://github.com/espressif/esp-idf/tree/v5.5.2] |
-| Hardware | Multimeter on the module's D/CTX pin: it must read **3.3 V** (tied to 3V3, never to a GPIO). Rs at 3.3 V if broken out | [S, TI SLOS346O via [CAN transceiver](../hardware/can-transceiver.md#listen-only-guarantee-two-layers)] |
+| Hardware | Multimeter on the module's D/CTX pin: it must read **3.3 V** (tied to 3V3, never to a GPIO). | [S, TI SLOS346O via [CAN transceiver](../hardware/can-transceiver.md#listen-only-guarantee-two-layers)] |
 | Desk proof | On the isolated desk bus only ([F19](../decisions.md#made)): a sender in **normal** mode with the sniffer as the only other node must see **ACK errors**, rising TEC and endless retries (a listen-only node never ACKs). If its frames succeed, something ACKed: stop. Needs a normal-mode build of `probe/desk-sender` | [I] |
 
 ## Confirm the bus and bitrate (listen-only, safe)

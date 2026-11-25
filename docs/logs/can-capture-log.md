@@ -12,7 +12,7 @@
 - Step: 1D / 1E (scenario #)
 - Bus: MM-CAN (the radio's bus), 125 kbps, tapped at A9/A10 with pins in the car-side Quadlock (radio unplugged / connected); pin type:
 - Bus identity: 0x285 ~125 ms: yes/no; 0x287/0x289 ~200 ms: yes/no; 0x048 seen (= MS-CAN, stop): yes/no
-- Firmware: sniffer <version>, listen-only, TXD tied to 3V3: yes, Rs tied to 3V3: yes / no / not broken out
+- Firmware: sniffer <version>, listen-only, TXD tied to 3V3: yes
 - Ignition state:
 - Stock radio: plugged in / unplugged
 - Engine: off / running

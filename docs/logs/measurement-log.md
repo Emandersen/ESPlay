@@ -69,7 +69,7 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 
 ## Radio-on readings (step 1E)
 
-Poked at the radio connection with the stock radio still connected and on ([step 1E](../steps/01e-y-harness-capture.md#radio-on-quadlock-readings), [K23](../open-questions.md#conflicts-between-sources)). One probe at a time.
+Poked at the radio connection with the stock radio still connected and on ([step 1E](../steps/01e-y-harness-capture.md#radio-on-quadlock-readings), back-probed from the wire side, [F6](../decisions.md#made)). One probe at a time.
 
 | Pin | Condition | Expected | Measured | Notes |
 |---|---|---|---|---|

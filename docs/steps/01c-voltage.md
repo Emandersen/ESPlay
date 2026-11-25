@@ -28,7 +28,7 @@ The Mondeo Mk4 sources already say this is a **CAN-type harness** (A14/A16 not p
 - B12 while rolling slowly (two people): expect nothing (speed is CAN only [S]).
 - A16 while cranking (ISO 16750-2 normal range is 6-16 V depending on device class [S]; record the minimum seen).
 - **A15 battery saver:** after the car has slept for some hours, does A15 still read ~12 V? ([Q33](../open-questions.md#questions)).
-- Car sleep current (meter in series with battery negative, after the car sleeps; allow for the 15-min IPC timeout) for the drain baseline ([Q28](../open-questions.md#questions)).
+- Car sleep current (meter in series with battery negative, after the car sleeps; allow for the 15-min IPC timeout) for the drain baseline ([Q28](../open-questions.md#questions)). **Start on the 10 A jack**: if the car wakes during the test the current jumps far above the mA-jack fuse (about 200 mA [U]); move to the mA jack only once the car is asleep and the 10 A reading is well below that [I].
 
 ## Record
 
