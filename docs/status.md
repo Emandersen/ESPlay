@@ -27,7 +27,7 @@ This page is project progress (what was done on the car or bench). Changes to th
 | 2026-11-19 | Audio research: I2S DAC vs DSP board vs software DSP; looked at ADAU1452 + CS42448 boards |
 | 2026-11-24 | Soldering level shifters and CAN modules |
 | 2026-11-24 | Catalog (mondeo-catalog) created; converted into this `docs/` set the same day |
-| 2026-11-24 | Both ESP32 boards identified with esptool (ESP32-D0WD-V3 rev v3.0, 4 MB flash, CH340); which MAC is which board still open ([Q34](open-questions.md#questions)) |
+| 2026-11-24 | Both ESP32 boards identified with esptool (ESP32-D0WD-V3 rev v3.0, 4 MB flash, CH340); MACs matched to boards on 2026-11-25: older = `c8:f0:9e:30:5b:00` (probe), ZAVE = `40:22:d8:ff:43:50` (desk sender) ([Q34](open-questions.md#questions)) |
 | 2026-11-24 | Owner answered Q30 (only the button PCB is kept; DIY PCB inside the radio cavity) and Q32 (ESP-IDF only, classic ESP32 only for now) |
 | by 2026-11-24 | Logic analyser not bought and will not be bought, final ([F16](decisions.md#made)) |
 | 2026-11-24 | Probe rig wired on the desk (RX GPIO33, probe CTX tied to 3V3 with a Dupont Y-lead); listen-only SLCAN sniffer, desk sender and `probe/tools/capture.py` written |

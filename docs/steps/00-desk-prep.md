@@ -12,7 +12,7 @@
 - [ ] Find the **radio code card** (glovebox, service book). Write the code in phone notes. ([Q2](../open-questions.md#questions))
 - [ ] Owner's manual: find the fuse diagrams; note radio and amp fuses. Lead [S, community, FL tables]: **BCM (passenger junction box) F21 15 A** is the radio fuse, shared with the BT module; F6 is not audio; F43 (engine bay) is DAB/BVC; FC9 20 A (PSS amp) and FC10 10 A (Sony audio) in the rear box ([Radio variants and amp](../car/radio-variants-and-amp.md#fuses)). Read the fuse fitted at F21. ([Q16](../open-questions.md#questions))
 - [ ] Count the pins on the older ESP32 board (30 or 38). ([Q24](../open-questions.md#questions))
-- [ ] Plug in **one ESP32 board at a time**, read its MAC with esptool, and label the board (older vs ZAVE). ([Q34](../open-questions.md#questions))
+- [x] Plug in **one ESP32 board at a time**, read its MAC with esptool, and label the board (older vs ZAVE). ([Q34](../open-questions.md#questions)) *(2026-11-25: older = `c8:f0:9e:30:5b:00`, ZAVE = `40:22:d8:ff:43:50`)*
 - [x] Order probing parts (2026-11-16, see [Inventory](../hardware/inventory.md))
 - [ ] Solder headers on the SN65HVD230 modules (pins up) and TXS0108E modules. *(in progress 2026-11-24)*
 - [ ] On each CAN module, measure CANH-CANL unpowered: about 120 Ω = terminator fitted. Remove it on the module for the car; label it "CAR, no term". ([Q25](../open-questions.md#questions)) See [CAN transceiver](../hardware/can-transceiver.md#termination-resistor-check-before-use)

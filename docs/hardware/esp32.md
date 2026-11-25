@@ -66,10 +66,12 @@ Measured 2026-11-24 with esptool (`esptool.py flash_id`) and USB descriptors, tw
 
 | MAC | Flash maker ID | CH340 bcdDevice | Desk role (as wired 2026-11-24) | Which board |
 |---|---|---|---|---|
-| `c8:f0:9e:30:5b:00` | 0x5E | 81.33 | **PROBE**: listen-only sniffer, module "CAR" | unknown: older board or new ZAVE ([Q34](../open-questions.md#questions)) |
-| `40:22:d8:ff:43:50` | 0xC4 | 2.64 | **BENCH**: desk-only test sender, module "BENCH" | unknown: older board or new ZAVE ([Q34](../open-questions.md#questions)) |
+| `c8:f0:9e:30:5b:00` | 0x5E | 81.33 | **PROBE**: listen-only sniffer, module "CAR" | **Older CH340 board** (2026-11-25) |
+| `40:22:d8:ff:43:50` | 0xC4 | 2.64 | **BENCH**: desk-only test sender, module "BENCH" | **New ZAVE board** (2026-11-25) |
 
-Which MAC is the older board and which is the new ZAVE board is **unknown** (open item [Q34](../open-questions.md#questions)): plug in one board at a time and read its MAC, then label the board.
+Matched 2026-11-25: the owner unplugged the ZAVE board and esptool read `c8:f0:9e:30:5b:00` on the board left connected ([Q34](../open-questions.md#questions)). The MAC is a permanent ID: Espressif's base MAC is "pre-programmed into the ESP32 eFuse in the factory" [S, [ESP-IDF misc system API](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/misc_system_api.html)], so it is the same on any PC or USB port. Firmware can override the MAC it uses, but `esptool.py read_mac` reads the eFuse value, so it always identifies the board. `probe/tools/desk-check.sh` finds the boards by these MACs.
+
+**The ZAVE board currently carries the desk-sender firmware (transmits).** Never connect it to the car until it has been reflashed with other firmware.
 
 The owner could not find a GPIO4 pin on either board (stated 2026-11-24); on the **probe/desk wiring only**, TWAI RX is wired to **GPIO33** on both. This is not the production board's CAN pin: the production pin assignment stays as in the [Pin plan](../firmware/pin-plan.md#proposed-assignment) (TWAI RX GPIO4). The probe wiring diagram is not polished yet (owner, 2026-11-24).
 
