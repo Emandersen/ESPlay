@@ -10,7 +10,8 @@
 # Capture: <label>
 - Date/time:
 - Step: 1D / 1E (scenario #)
-- Bus: MM-CAN (the radio's bus), 125 kbps, tapped at A9/A10 via <Dupont / Y-harness> or OBD 1/8
+- Bus: MM-CAN (the radio's bus), 125 kbps, tapped at A9/A10 with pins in the car-side Quadlock (radio unplugged / connected); pin type:
+- Bus identity: 0x285 ~125 ms: yes/no; 0x287/0x289 ~200 ms: yes/no; 0x048 seen (= MS-CAN, stop): yes/no
 - Firmware: sniffer <version>, listen-only, TXD tied to 3V3: yes, Rs tied to 3V3: yes / no / not broken out
 - Ignition state:
 - Stock radio: plugged in / unplugged
@@ -18,7 +19,7 @@
 - Port / board MAC:
 - Duration:
 - Frames (recovered after a stray serial byte; rejected lines):
-- Errors / drops reported (last sniffer status line):
+- Errors / drops reported (last sniffer status line: `bus_err`, `state`, drops; `rx_err` is always 0 in listen-only):
 
 ## Actions (marker key → action → time; keys and times are in marks.log)
 | Marker | Action | t (s) |

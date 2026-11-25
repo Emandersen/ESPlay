@@ -17,13 +17,13 @@ Evidence labels ([S], [I], [U], [M], [stated], unknown) are explained in [Workin
 | Cluster | Convers+ (colour screen between the dials) | [stated] |
 | Radio | Stock Ford unit. Expected: **6000CD, BS7T-18C815-AD, oval front** (sale-listing photos show a 6000 CD faceplate) [I, medium]; Sony or nav not excluded until the label is read ([Q1](open-questions.md#questions)). Its display looks **segmented** [stated] (listing photos: "dot-matrix", [K11](open-questions.md#conflicts-between-sources)); the main chip is old with unreadable markings | [stated] / [I] |
 | Radio plug | 40-pin Quadlock, blocks A (16), B (12), C (12); **CAN-type harness** (no ignition or illumination wire) | [S, community], verify ([Q3](open-questions.md#questions), [Quadlock pinout](car/quadlock-pinout.md)) |
-| Radio bus | **MM-CAN, 125 kbps** on A9/A10 (OBD 1/8 as a lead); the cluster (IPC) gateways it to MS-CAN | [S, community] ([CAN bus](car/can-bus.md#buses-and-where-the-radio-sits)) |
+| Radio bus | **MM-CAN, 125 kbps** on A9/A10 (the tap point); the cluster (IPC) gateways it to MS-CAN | [S, community] ([CAN bus](car/can-bus.md#buses-and-where-the-radio-sits)) |
 
 ## Goal
 
 Keep the stock **faceplate, display, buttons and knobs** (and cover), so the dash looks factory. Remove everything else in the radio (only the button PCB stays). The new electronics are **mounted inside the radio cavity**, behind the stock faceplate ([F18](decisions.md#made)). Put in:
 
-- an **ESP32** (classic ESP32, firmware in ESP-IDF, no Rust, no Arduino, [F17](decisions.md#made)) that drives the stock display and reads the stock buttons
+- an **ESP32** (classic ESP32, firmware in ESP-IDF, no Rust, no Arduino, [F17](decisions.md#made)) that drives the stock (red) display and reads the stock buttons ([F20](decisions.md#made): no replacement display)
 - **Bluetooth** music (A2DP) with track info (AVRCP) and hands-free calls (HFP)
 - simple **turn-by-turn prompts** from the phone (Android)
 - an **aftermarket DSP and amps**, with active speakers and a sub
@@ -36,7 +36,7 @@ It should be **as seamless and stock-seeming as possible**, and the stock radio 
 ```mermaid
 flowchart LR
   BAT[Battery / fuse box] --> HAR[Car harness, Quadlock A/B/C]
-  HAR --> ADP[Y-harness / adapter, stock radio re-fittable]
+  HAR --> ADP[Quadlock adapter lead, stock radio re-fittable]
   ADP --> PW[Baseboard power: fuse, reverse-pol, TVS, buck, filter, ignition sense]
   ADP -- A9/A10 MM-CAN --> CANX[SN65HVD230 3.3 V]
   CANX --> ESP[ESP32 classic: BT A2DP+HFP, TWAI CAN, faceplate, buttons]
@@ -52,7 +52,7 @@ ASCII fallback:
 
 ```
  BATTERY ---- own fuse, heavy wire -----------------------------> AMP(S) -> SPEAKERS + SUB
- CAR HARNESS -> Y-HARNESS -> [ BASEBOARD ]                         ^ remote-on
+ CAR HARNESS -> ADAPTER LEAD -> [ BASEBOARD ]                      ^ remote-on
    A15 perm 12V              fuse > rev-pol > TVS > buck > ESP32   |
    ign + dimming on MM-CAN   SN65HVD230 <-> A9/A10 MM-CAN          |
    B6/B8 SWC ladder -> ADC   ESP32 --I2S--> DSP --line out---------+
@@ -64,7 +64,7 @@ ASCII fallback:
 ## The three big unknowns
 
 1. **Radio plug type:** the Mondeo Mk4 sources say **CAN type** (ignition MM 0x285, dimming 0x287/0x289; SWC still a B6/B8 ladder) [S, community]. See [Radio variants and amp](car/radio-variants-and-amp.md). [Step 1C](steps/01c-voltage.md) confirms it by measurement.
-2. **Faceplate protocol:** nothing public describes it. See [Faceplate and display](car/faceplate-display.md). Decided in [step 2](steps/02-bench-faceplate.md). How to capture it without a logic analyser is open ([Q29](open-questions.md#questions)).
+2. **Faceplate protocol:** nothing public describes it. See [Faceplate and display](car/faceplate-display.md). Decided in [step 2](steps/02-bench-faceplate.md). Captured on the bench with an ESP32 as a sampler ([Q29](open-questions.md#questions)), then the ESP32 drives the stock display ([F20](decisions.md#made)).
 3. **Convers+ CAN messages:** Mondeo Mk4 ID **leads** are public (Go4IT CAN-DB, mk4-wiki, MicroHacker), but nobody has published a radio replacement that keeps the Convers+ menus, and payloads differ per car. This car's radio frames must be captured. See [CAN bus](car/can-bus.md) and [Convers+ emulation](emulation/convers-plus-emulation.md). Captured in [step 1E](steps/01e-y-harness-capture.md).
 
 Plus: whether a factory amp exists (expected: none on a 6000CD car, [Radio variants and amp](car/radio-variants-and-amp.md#factory-amp-d2)), and whether one ESP32 gives usable call quality ([Bluetooth](firmware/bluetooth.md)).

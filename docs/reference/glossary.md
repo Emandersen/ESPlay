@@ -35,12 +35,15 @@
 | KL15 / KL58 | German terminal names: KL15 = ignition-switched 12 V, KL58 = illumination/dimmer |
 | Listen-only | CAN controller mode that never sends anything (no ACK, no error frames) |
 | MS-CAN | Medium-speed CAN, 125 kbps, comfort modules (OBD 3/11). Not the radio's bus |
-| MM-CAN | Multimedia CAN, 125 kbps: radio (ACM), CD changer, BT module, DAB; the cluster is the gateway (OBD 1/8 as a lead). **The radio lives here** |
+| MM-CAN | Multimedia CAN, 125 kbps: radio (ACM), CD changer, BT module, DAB; the cluster is the gateway; tapped at Quadlock A9/A10. **The radio lives here** |
 | NM ring | OSEK-style network-management frames at 0x500 + node ID (radio 0x50C) [S, from an S-Max capture] |
 | PSRAM | External RAM on WROVER modules (uses GPIO16/17). Not needed to start |
 | Quadlock | The 40-pin radio connector, blocks A (16), B (12), C (12) |
 | Resistive vs CAN plug | Resistive: analogue ignition/dimmer wires on the plug. CAN: those come from the bus. On the Mondeo Mk4 the SWC stay a B6/B8 resistor ladder either way |
+| Sampler (ESP32) | An owned ESP32 running the ok-home/logic_analyzer ESP-IDF component to record faceplate lines (16 ch, up to 40 MHz, about 50 000 samples) for PulseView; replaces a logic analyser (F16, Q29) |
+| SLCAN | Lawicel serial CAN text protocol; the sniffer's output (460800 baud) |
 | SRM | Sound & Connect / Bluetooth module, an MM-CAN node (0x772) above the glovebox |
+| SUMP | Open Logic Sniffer serial protocol; PulseView talks to the ESP32 sampler with it |
 | SW A+ | Quadlock B2: switched 12 V from the radio while it is on (≤ 400 mA), probably for the antenna amp |
 | SBC | Bluetooth A2DP codec; 16-bit, lossy. The ESP32 classic receives SBC [U] |
 | SCO | Bluetooth voice link for calls; no retransmission, tight timing (about 7.5 ms) [S] |
@@ -50,7 +53,7 @@
 | TDM | Multi-channel audio on one data line (e.g. 8 channels). Not supported on the classic ESP32 in ESP-IDF [S] |
 | TVS | Transient voltage suppressor diode, clamps spikes on the 12 V input |
 | TWAI | Espressif's name for its CAN controller. Classic ESP32 has one, no CAN FD [S] |
-| TXS0108E | 8-channel auto-direction level shifter; fine for SPI/UART/one-way, shaky for I2C |
+| TXS0108E | 8-channel auto-direction level shifter; fine for SPI/UART/one-way when the ESP32 is the only driver, shaky for I2C; **not** for tapping a live link (pull-ups and edge accelerators drive the line) |
 | VFD | Vacuum fluorescent display; needs filament and grid supplies, unlike an LCD |
 | WROOM-32E / WROVER-E | Classic ESP32 modules; WROVER adds PSRAM. Same pad order (GPIO16/17 NC on WROVER) but WROVER-E is longer: 18.0 × 31.4 mm vs 18.0 × 25.5 mm [S] |
-| Y-harness | Plug-in lead between the car harness and the stock radio with a tap for CAN (and other) wires |
+| Y-harness / T-cable | Plug-in lead between the car harness and the stock radio with a tap for CAN (and other) wires. **Not used** in this project (owner, 2026-11-25): the CAN tap is pins in the car-side Quadlock |

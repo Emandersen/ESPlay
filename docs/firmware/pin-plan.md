@@ -77,3 +77,10 @@ The full car-side wiring for the sniffer (including A9/A10 and ground) is in [st
 | (nothing) | Rs → **3V3** if the module exposes it (listen-only standby, see [CAN transceiver](../hardware/can-transceiver.md#rs-pin-pin-8-modes)) |
 
 Record in [Status](../status.md) if the actual wiring differs.
+
+## Faceplate sampler wiring (step 2)
+
+For the ESP32 used as a sampler on the live faceplate link ([step 2](../steps/02-bench-faceplate.md#capture-tool-q29)); not the production faceplate pins (those stay TBD above).
+- Prefer the input-only **GPIO34/35/36/39** plus ordinary GPIOs; avoid the straps 0/2/5/12/15 and the flash pins 6-11 ([Restricted pins](#restricted-pins)).
+- Every channel through a 1-2.2 kΩ series resistor (≤ 3.3 V lines) or a 10k/20k divider (5 V lines); nothing above 6 V; ESP32 powered first; one short ground wire to the radio ground [I].
+- If the link is UART: an ESP32 UART RX on an input-only pin (GR used GPIO34/35) [S, GR].

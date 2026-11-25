@@ -10,8 +10,8 @@
 ## Tasks
 
 ### Faceplate
-- [ ] Faceplate powered from a bench supply (its own rails), ESP32 wired per the [Pin plan](../firmware/pin-plan.md), level shifters only if 5 V.
-- [ ] ESP32 shows text and icons on the display; read every button and knob.
+- [ ] Faceplate (gutted radio, button PCB only) powered from a bench supply (its own rails), ESP32 wired per the [Pin plan](../firmware/pin-plan.md), level shifters only if 5 V. Here the ESP32 is the only driver of the faceplate lines, so the owned TXS0108E is acceptable for 5 V lines with short wires ([Level shifters](../hardware/level-shifters.md#button-pcb-which-shifter-decide-after-step-2)).
+- [ ] ESP32 shows text and icons on the **stock** display ([F20](../decisions.md#made), using the protocol decoded in [step 2](02-bench-faceplate.md)); read every button and knob.
 - [ ] Map the segment/character set (which letters can be shown).
 
 ### Bluetooth

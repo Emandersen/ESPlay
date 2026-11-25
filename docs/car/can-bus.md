@@ -25,13 +25,13 @@ Gateways: **IPC = MS↔MM**, **BCM = HS↔MS** [S, W]. So the ESP32's TWAI on A9
 
 Expected bus readings [I]: about 60 Ω between CAN-H and CAN-L with the car unpowered (two 120 Ω in parallel); about 2.5 V each to ground at rest on a live bus. A DMM averages a live bus: CAN-H a little above and CAN-L a little below 2.5 V while traffic flows; recessive ≈ 2.5 V each [I]. The bus uses the two-wire ISO 11898-2 physical layer, consistent with the 120 Ω terminators [I]; the SN65HVD230 is an ISO 11898-2 part [S].
 
-**OBD access:** MM-CAN on pins 1/8 is a second tap point without the Y-harness [S, community lead; U on this car]. A basic ELM327 clone may not see MS/MM modules.
+**OBD port (reference only):** MM-CAN is reported on OBD pins 1/8 [S, community lead; U on this car]. It is **not used as a tap** (owner, 2026-11-25): the tap is at the radio, A9/A10. A basic ELM327 clone may not see MS/MM modules.
 
 **Second MM-CAN access point: the CD-changer plug** (boot, if wired): pin 1 MM_CAN_H (BU-GY), pin 7 MM_CAN_L (VT-GY), pin 3 GND, pin 9 +12 V (FC5 7.5 A), pins 5/6/11/12 stereo to the radio's AUX inputs [S, W [CD-changer plug](https://mk4-wiki.denkdose.de/doku.php?id=artikel:cd-wechsler:pinout_cd-changer_plug)]. Whether this car has the plug wired: unknown.
 
 ### Where the radio connects
 
-A9 = MM-CAN H, A10 = MM-CAN L on the Quadlock [S, W + vendors + forums; U here]. Tap there with the Y-harness ([step 1E](../steps/01e-y-harness-capture.md)), or on OBD 1/8 ([step 1D](../steps/01d-can-listen.md)).
+A9 = MM-CAN H, A10 = MM-CAN L on the Quadlock [S, W + vendors + forums; U here]. **This is the tap point** (owner, 2026-11-25): pins poked into the car-side Quadlock at A9/A10, radio unplugged ([step 1D](../steps/01d-can-listen.md#wiring)) or connected ([step 1E](../steps/01e-y-harness-capture.md#setup), [K23](../open-questions.md#conflicts-between-sources)). Block A uses 2.8 mm sockets: pins that fit snugly without forcing, don't spread the socket. Bus identity check before recording: 0x285 every 125 ms and 0x287/0x289 every 200 ms = MM-CAN; **0x048 seen = MS-CAN, not MM-CAN** ([step 1D](../steps/01d-can-listen.md#confirm-the-bus-and-bitrate-listen-only-safe)).
 
 ## Mondeo Mk4 ID leads
 
@@ -91,6 +91,8 @@ The Fiesta Mk5 author tapped CAN at the radio's Quadlock at 125 kbps with no ext
 - Errata on rev v3.0 (this chip) [S] [ESP32 errata](https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32/):
   - 3.13.5: a bit/stuff error in a frame can corrupt the next frame's data. ESP-IDF fix = peripheral reset (`CONFIG_TWAI_ERRATA_FIX_RX_FRAME_INVALID`, default y), no transmission. The errata's alternative **"dummy frame" workaround transmits: never use it on the car** ([Safety](../safety.md#can-bus)).
   - 3.13.11: RX FIFO overrun with ≥ 64 messages becomes unrecoverable; auto-worked-around in ESP-IDF ≥ v4.3.
+  - Listen-only dominant bits: in listen-only the classic ESP32 can still send dominant error-frame bits unless `CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM` is on. The workaround writes REC = 128 before leaving reset (error-passive: recessive bits only); TEC/REC stay frozen in listen-only, and the errata-reset path saves and restores REC, so the protection survives those resets [S, ESP-IDF v5.5 `components/driver/twai/Kconfig.twai`, `components/hal/twai_hal_v1.c`].
+- In listen-only the legacy driver reports **`rx_error_counter = 0` by design**, so `rx_err` is not a health signal; watch the bus error count (`bus_err`) and `state` [S, ESP-IDF v5.5.2 `components/driver/twai/twai.c`] ([Sniffer spec](../firmware/can-sniffer-spec.md#hard-requirements)).
 
 ## Decoded IDs on this car
 

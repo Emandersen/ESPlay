@@ -29,10 +29,22 @@ Only if the faceplate logic runs at 5 V (unknown until [step 2](../steps/02-benc
 
 ## Limits
 
-- Auto-direction, good for push-pull one-way lines, SPI and UART.
+- Auto-direction, good for push-pull one-way lines, SPI and UART **when the ESP32 is the only driver** of those lines; not as a passive tap ([below](#not-for-tapping-a-live-link)).
 - **Shaky for I2C** and for lines with strong pull-ups or heavy loads (it can oscillate or fail to switch), consistent with the 4 kΩ pull-ups and the 0.15 V VIL above [S]. For I2C use a BSS138 MOSFET shifter instead.
 - Weak drive strength: keep wires short.
-- If a faceplate line is open-collector or has a strong pull-up, test it on the bench before relying on the shifter. The source planned this test with a logic analyser; there is none ([F16](../decisions.md#made)), so the test method is open ([Q29](../open-questions.md#questions)).
+- If a faceplate line is open-collector or has a strong pull-up, test it on the bench before relying on the shifter. The source planned this test with a logic analyser; there is none ([F16](../decisions.md#made)); use the ESP32 sampler instead ([Q29](../open-questions.md#questions), answered 2026-11-25).
+
+## Not for tapping a live link
+
+**Do not use the TXS0108E to passively tap (sniff) a live link while the stock radio drives it**, on the bench or in the car (owner-approved plan, 2026-11-25). Reasons, from the TI data above [S] and their consequences [I]:
+- **Internal pull-ups** on every A and B pin (4 kΩ / 40 kΩ): they load the radio's line and can change idle levels on lines that are pulled low, floating or tri-stated (bus turnaround, open-drain, key-scan lines).
+- **Edge accelerators actively drive** both sides on every edge: it is then no longer a passive tap and may fight the radio's driver or cause ringing on a long ribbon.
+- **Auto-direction:** whichever side drives wins, so a mis-configured ESP32 pin would be translated straight onto the radio's line.
+- VIL max 0.15 V: weak or resistive lows may not be seen at all.
+
+**For tapping, use instead** [I]: a direct connection through a **1-2.2 kΩ series resistor** for lines of 3.3 V or less, or a **10 kΩ / 20 kΩ divider** (series / to GND, → 3.33 V from 5 V) for 5 V lines; **power the ESP32 before connecting it**. Full rules: [step 2 tapping rules](../steps/02-bench-faceplate.md#tapping-rules-passive-only).
+
+**Where it is fine:** in the final build, and in the post-gutting bench/driving test ([step 3](../steps/03-bench-emulation.md)), where the ESP32 is the **only driver** of the faceplate lines, if those lines are 5 V, with short wires (owner, 2026-11-25). Both owned modules are kept for that.
 
 ## Button PCB: which shifter (decide after step 2)
 
@@ -44,7 +56,8 @@ Only if the faceplate logic runs at 5 V (unknown until [step 2](../steps/02-benc
 | Bidirectional push-pull only, no pull-ups | TXB0108: any external pull-up/down must be > 50 kΩ; push-pull CMOS only [S] [datasheet](https://www.ti.com/lit/ds/symlink/txb0108.pdf) | [S] |
 | I2C / open-drain | BSS138 per line (onsemi: VDS 50 V, VGS(th) 0.8-1.5 V, ID 0.22 A) + pull-ups each side [S] [datasheet](https://www.onsemi.com/pdf/datasheet/bss138-d.pdf) | [S] |
 | Open-drain at ≤ 1.2 Mbps with weak loads | TXS0108E acceptable | [S] |
+| 5 V faceplate lines with the ESP32 as the only driver (post-gutting bench test, final build) | TXS0108E acceptable, within the limits above (short wires, strong lows) | [stated, owner 2026-11-25] / [S] limits |
 
 ## Status
 
-Two modules, headers being soldered (2026-11-24). On the final PCB, use the part from the table above (LVC245A / AHCT125 / TXB0108 / BSS138 / none), depending on what the faceplate needs.
+Two modules, headers being soldered (2026-11-24). **Kept** for driving 5 V faceplate lines after gutting (owner, 2026-11-25); **not** used for probing. On the final PCB, use the part from the table above (TXS0108E / LVC245A / AHCT125 / TXB0108 / BSS138 / none), depending on what the faceplate needs.

@@ -12,7 +12,7 @@
 ## Build
 
 - [ ] Perfboard prototype: fuse (2 A mini blade, re-size after measuring [I]), reverse-polarity (LM74700-Q1 + N-FET or Schottky [S]), TVS (SMBJ33A; SM8S33A if the alternator clamp is unknown [S]), buck (TPS54360 for anything left permanently; LM2596 modules only with the bench supply [S]; output set and checked first), optional ignition sense from the C21 pin 17 tap (68k/10k + clamp [I]), **A13 tied to ground** and a **B2 SW A+ output** (switched 12 V, well under 400 mA) like the stock radio, SWC ladder input on B6/B8, CAN module with **kill-switch jumper**, female headers for the ESP32 and modules ([Power](../hardware/power.md)). Feed from A15 (BCM F21 15 A, shared with the BT module); amps never from A15.
-- [ ] Connection via the Y-harness/adapter so the stock radio refits in minutes.
+- [ ] Connection via a plug-in Quadlock adapter lead ([Baseboard](../hardware/baseboard-pcb.md); mating parts in [Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts)) so the stock radio refits in minutes.
 
 ## Tests (in order)
 

@@ -12,9 +12,9 @@ This table is the single place where step status is tracked.
 | 1A | [Look, film Convers+, remove radio](01a-look-and-remove.md) | 0 | todo |
 | 1B | [Resistance checks](01b-resistance.md) | 1A | todo |
 | 1C | [Voltage checks (confirms D1: CAN plug per Mk4 sources)](01c-voltage.md) | 1B | todo |
-| 1D | [Listen to MM-CAN, radio unplugged](01d-can-listen.md) | 1C, sniffer firmware | todo (hardware being soldered) |
-| 1E | [Y-harness capture with stock radio (emulation stage A)](01e-y-harness-capture.md) | 1D, Y-harness | blocked (no Y-harness yet; candidate found: ACV T-Kabel, [Inventory](../hardware/inventory.md#still-to-buy)) |
-| 2 | [Bench: faceplate teardown and protocol (decides D3), radio cavity measurements](02-bench-faceplate.md) | 1A (can run in parallel with 1B-1E) | todo; capture method open ([Q29](../open-questions.md#questions)) |
+| 1D | [Listen to MM-CAN, radio unplugged](01d-can-listen.md) | 1C, sniffer firmware, desk zero-transmit checks | todo (hardware being soldered) |
+| 1E | [CAN capture with the stock radio fitted (emulation stage A)](01e-y-harness-capture.md) | 1D | todo |
+| 2 | [Bench: faceplate teardown and protocol (decides D3), radio cavity measurements](02-bench-faceplate.md) | 1A, 1D/1E (the bench wake replays this car's captured frames) | todo; capture method: ESP32 sampler ([Q29](../open-questions.md#questions), answered) |
 | 3 | [Bench: drive faceplate, Bluetooth, CAN rehearsal (stage B)](03-bench-emulation.md) | 2, 1E | todo |
 | 4 | [In-car integration on perfboard (stages C-F)](04-in-car-integration.md) | 3 | todo |
 | 5 | [Audio, DSP, amps, speakers](05-audio-dsp.md) | 4 | todo |
@@ -22,14 +22,49 @@ This table is the single place where step status is tracked.
 
 Convers+ emulation stages map onto steps: A = 1E, B = 3, C-F = 4 ([staged gates](../emulation/convers-plus-emulation.md#staged-gates)).
 
+## Probing order (owner-approved plan, 2026-11-25)
+
+The CAN tap is at the radio: **Quadlock A9 (CAN-H) / A10 (CAN-L) on MM-CAN, by poking pins into the car-side Quadlock** (block A has 2.8 mm sockets: pins that fit snugly without forcing, don't spread the socket). No OBD port, no OBD breakout, no T-cable or Y-harness. The faceplate link is internal to the radio, so it is sniffed **on the bench**; only CAN/Convers+ behaviour needs the car.
+
+| # | What | Where | Step | One-shot? |
+|---|---|---|---|---|
+| 1 | Code card, fuse diagram, meter model and fuses | Desk | [0](00-desk-prep.md) | No |
+| 2 | Desk-bus checks: sniffer receives at 125k; Rs-to-3V3 reception; **ACK-error proof** with a normal-mode sender; D/CTX pin = 3.3 V | Desk (isolated bus, [F19](../decisions.md#made)) | [0](00-desk-prep.md) | No |
+| 3 | Film Convers+ on every source; presets 1+6 screen and label photo; all four speakers play; DTC baseline before any unplugging | Car | [1A](01a-look-and-remove.md) | **Yes** |
+| 4 | Remove the radio; photograph plugs, label, rear, cavity | Car | [1A](01a-look-and-remove.md) | No |
+| 5 | Car-side resistance and voltage | Car | [1B](01b-resistance.md), [1C](01c-voltage.md) | No |
+| 6 | Radio-unplugged CAN baseline, incl. the sleep run (bus and bitrate confirmed first) | Car | [1D](01d-can-listen.md) | No |
+| 7 | Radio plugged back in: **full CAN capture**, scenarios 1-17 incl. the 1-hour mode, sleep and radio-unplugged runs; radio-on Quadlock readings (B2, A15, white-FAKRA phantom) | Car | [1E](01e-y-harness-capture.md) | **Yes** |
+| 8 | Remove the radio **intact** | Car | — | No |
+| 9 | Open the radio unpowered: photos, chips, ribbon pin count/pitch, continuity map | Bench | [2](02-bench-faceplate.md#unpowered-teardown-bench) | No |
+| 10 | **Powered bench session:** A15 12 V / A12 GND, desk ESP32 replays this car's wake frames on the isolated desk bus, DMM classification, sampler captures; optional 0x287 dimming replay | Bench | [2](02-bench-faceplate.md#powered-bench-session-before-gutting) | **Yes** |
+| 11 | (Fallback, only if the bench wake fails) in-car faceplate session: radio out of the cavity but still connected, real cluster wakes it, nothing transmitted | Car | [2](02-bench-faceplate.md#fallback-in-car-faceplate-session) | **Yes** |
+| 12 | Markings (amp IC etc.); keep the main board bagged | Bench | [2](02-bench-faceplate.md) | No |
+| 13 | **Gut** the radio, only after the checklist below is complete | Bench | — | — |
+
+## Complete before gutting (one-shot checklist)
+
+> **Every item needs the stock radio working. Tick all of them before the radio is gutted.**
+
+- [ ] Convers+ filmed on every source ([1A](01a-look-and-remove.md) A2)
+- [ ] Presets 1+6 info screen photographed, and the label photographed ([1A](01a-look-and-remove.md) A2b, A7/A8)
+- [ ] All four speakers play (balance/fader sweep) ([1A](01a-look-and-remove.md) A2c)
+- [ ] DTCs read before any unplugging ([1A](01a-look-and-remove.md) A3)
+- [ ] Full CAN capture with the radio fitted: all 17 scenarios, incl. the sleep run, the radio-unplugged run and the 1-hour mode ([1E](01e-y-harness-capture.md#capture-scenarios-ordered))
+- [ ] Radio-on Quadlock readings: B2 on/off, A15 under load, white-FAKRA phantom voltage ([1E](01e-y-harness-capture.md#radio-on-quadlock-readings))
+- [ ] The whole powered faceplate session **on the bench**, before gutting ([2](02-bench-faceplate.md#powered-bench-session-before-gutting))
+
+Can wait (the car side stays): the radio-unplugged baseline ([1D](01d-can-listen.md)), car-side resistance and voltage, A15 after sleep, sleep current, loop-plug suffix, SWC ladder values, cavity dimensions, an EEPROM read (if the gutted main board is kept) [I].
+
 ## Dependency map
 
 ```mermaid
 flowchart TD
   S0[0 desk prep] --> S1A[1A look + remove]
   S1A --> S1B[1B resistance] --> S1C[1C voltage] --> S1D[1D CAN listen]
-  S1D --> S1E[1E Y-harness capture = stage A]
+  S1D --> S1E[1E CAN capture, radio fitted = stage A]
   S1A --> S2[2 bench faceplate]
+  S1E --> S2
   S1E --> EMU[Convers+ emulation stages B-F]
   S2 --> S3[3 bench emulation = stage B]
   EMU --> S3

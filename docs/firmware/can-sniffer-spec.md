@@ -8,18 +8,18 @@ Written in ESP-IDF ([F17](../decisions.md#made)).
 
 ## Hard requirements
 
-1. TWAI in **`TWAI_MODE_LISTEN_ONLY`**. No code path that calls `twai_transmit()`; no normal mode. A compile-time check (e.g. `static_assert`) or a build without transmit code.
-2. Bitrate **125 kbps** (the radio's MM-CAN, [CAN bus](../car/can-bus.md#buses-and-where-the-radio-sits)) (`TWAI_TIMING_CONFIG_125KBITS()`), accept-all filter, 11-bit and 29-bit IDs.
-3. Pins per the [Pin plan](pin-plan.md#probing-wiring-sniffer): RX **GPIO33** (probe rig), TX GPIO27 configured (the driver needs one) but the wire is not connected.
+1. TWAI in **`TWAI_MODE_LISTEN_ONLY`**. No code path that calls `twai_transmit()`; no normal mode. As built, the guards are compile-time: `#pragma GCC poison twai_transmit`, a `_Static_assert` on listen-only mode, and `#error` if `CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM` is off; SLCAN `t`/`T`/`r`/`R` are refused [S, `probe/sniffer/main/main.c`].
+2. Bitrate **125 kbit/s only** (the radio's MM-CAN, [CAN bus](../car/can-bus.md#buses-and-where-the-radio-sits)) (`TWAI_TIMING_CONFIG_125KBITS()`), accept-all filter, 11-bit and 29-bit IDs. Every other bitrate is refused.
+3. Pins: on the **probe** wiring, TWAI RX **GPIO33** ([Pin plan](pin-plan.md#probing-wiring-sniffer)); TX GPIO27 configured (the driver needs one) but the wire is not connected. Production pins stay per the [Pin plan](pin-plan.md#proposed-assignment).
 4. Large RX queue (e.g. 256+ frames); report dropped frames and RX overrun counts.
-5. Report TWAI state and error counters every second (bus-off should never happen in listen-only; if errors climb, the bitrate or wiring is wrong: stop).
-6. Print a banner at boot that states listen-only mode (checked in [step 1D](../steps/01d-can-listen.md#tasks)).
+5. Report TWAI `state` and the bus error count (`bus_err`) every second. Bus-off should never happen in listen-only; if `bus_err` climbs, the bitrate or wiring is wrong: stop. **`rx_err` is not a health signal in listen-only:** the ESP-IDF legacy driver reports `rx_error_counter = 0` in listen-only by design [S, ESP-IDF v5.5.2 `components/driver/twai/twai.c`].
+6. Print a banner at boot that states listen-only mode (checked in [step 1D](../steps/01d-can-listen.md#capture-scenarios-radio-unplugged)).
 7. Build with `CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM=y` (classic ESP32 erratum: listen-only can otherwise send dominant error-frame bits) [S, ESP-IDF v5.5.2 `driver/twai/Kconfig.twai`]. The build must fail if it is off.
 8. Keep `CONFIG_TWAI_ERRATA_FIX_RX_FRAME_INVALID=y` (errata 3.13.5; ESP-IDF resets the peripheral, no transmission) [S]. **Never** implement the errata's "dummy frame" workaround: it transmits ([Safety](../safety.md#can-bus)).
 
 ## Output format: SLCAN (owner's choice 2026-11-24, replaces the earlier CSV plan)
 
-Serial over the devkit's CH340 at **460800 baud**; every line ends in `\r` only (a `\n` breaks the Linux slcan line discipline). Standard Lawicel/SLCAN, so `slcand` + `candump`, SavvyCAN and python-can work with it:
+Serial over the devkit's CH340 at **460800 baud**, for both the SLCAN runtime output and the ESP-IDF boot console (owner, 2026-11-25: code fixed and pushed); every line ends in `\r` only (a `\n` breaks the Linux slcan line discipline). Standard Lawicel/SLCAN, so `slcand` + `candump`, SavvyCAN and python-can work with it:
 
 ```
 t2D58001000000000000012AB      std frame: id 2D5, dlc 8, data, 16-bit ms timestamp (Z1 on)
@@ -43,6 +43,8 @@ Extension lines start with `#`, which SLCAN tools ignore: a status line every se
 ```
 # t=12.0s frames=1534 drop=0 overrun=0 rx_err=0 bus_err=0 state=RUNNING ids=23
 ```
+
+Read `bus_err` and `state`; `rx_err` always shows 0 in listen-only (requirement 5).
 
 ### Serial-link stray byte (known issue)
 
@@ -68,6 +70,10 @@ Ctrl-C stops. Opening the port resets most devkits; the script re-sends the setu
 Test on the bench with the two CAN modules and the two ESP32 boards: one board as a **bench-only** sender, 120 Ω at each end of the bench bus ([step 0](../steps/00-desk-prep.md)). **Never put the sending test firmware near the car.** (Bench transmit before stage C is allowed on the isolated desk bus: [F19](../decisions.md#made).) The desk sender lives in `probe/` ([Working conventions](../conventions.md#project-file-layout-outside-docs)).
 
 The desk sender must run in **`TWAI_MODE_NO_ACK` (self-test)**: the only other node is the listen-only sniffer, which sends no ACKs, so in normal mode every frame would fail and be resent forever [S, ESP-IDF TWAI docs]. Its IDs are synthetic (never from a car; standard IDs avoid 0x700-0x7FF) and every frame is generated from its sequence number, so `probe/tools/soakcheck.py` can check each received frame for loss, corruption and order. `probe/tools/desk-check.sh <seconds> <label>` finds both boards by MAC, flashes them, records and checks.
+
+**Zero-transmit proof (still to do, [step 0](../steps/00-desk-prep.md)):** that "resent forever" behaviour is exactly the test. Run a sender in **normal** mode with the sniffer as the only other node: the sender must see ACK errors, a rising TEC and endless retries. If its frames succeed, something ACKed: stop. This is the single best proof that the sniffer sends no dominant bits at all; it needs a small normal-mode build of `probe/desk-sender` [I]. The other layers (code guards, errata fix, D/CTX at 3.3 V) are listed in [step 1D](../steps/01d-can-listen.md#zero-transmit-checks-before-connecting-to-the-car).
+
+**Desk-bus replay (needed for [step 2](../steps/02-bench-faceplate.md#powered-bench-session-before-gutting)):** a replay mode in `probe/desk-sender` that sends this car's captured wake frames (from 1D/1E captures only) at the recorded rates, to wake the stock radio on the bench. New code [I]; isolated desk bus only ([F19](../decisions.md#made)).
 
 **Results (2026-11-24, desk bus, both modules with their 120 Ω fitted):**
 

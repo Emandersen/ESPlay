@@ -22,7 +22,7 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 |---|---|---|---|
 | ESP32 TypeC CH340C 30-pin (ZAVE Official Store), classic ESP32 | 1 | 47.06 | Main development board (BT, CAN, faceplate). Measured 2026-11-24 with esptool: ESP32-D0WD-V3 rev v3.0, dual core 240 MHz, Wi-Fi + BT, 40 MHz crystal, 4 MB flash, CH340; PSRAM none expected on D0WD, not verified. MAC `40:22:d8:ff:43:50` ([Q34](../open-questions.md#questions), [ESP32](esp32.md#identified-on-the-desk-2026-11-24)) |
 | SN65HVD230 CAN transceiver module (3.3 V) | 2 | 53.54 | Probing + prototype CAN. **Soldered pins-up** for Dupont. Labelled "CAR" (probe, CTX tied to 3V3) and "BENCH" (desk sender) |
-| TXS0108E 8-ch level shifter | 2 | 32.46 | Faceplate lines if 5 V. Being soldered |
+| TXS0108E 8-ch level shifter | 2 | 32.46 | Kept for **driving** 5 V faceplate lines after gutting (ESP32 the only driver); **not** for tapping a live link ([Level shifters](level-shifters.md#not-for-tapping-a-live-link)). Being soldered |
 | Dupont jumper kit, 40-pin | 1 | 26.88 | Probing and breadboard |
 | Multimeter test leads (10 A) | 1 | 15.98 | Probing (use the V/Ω socket for volts) |
 | ELM327 mini V2.1 | 1 | 27.05 | Read/clear fault codes; unplug when parked |
@@ -32,21 +32,19 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 
 | Item | Needed for | Priority | Notes |
 |---|---|---|---|
-| **Quadlock Y-harness** (or mating connector to build a tap) | [Step 1E](../steps/01e-y-harness-capture.md) capture with stock radio | **High, blocks 1E** | Candidate: **ACV "T-Kabel Ford 40-pin Quadlock" (m/f)**, listed for Mondeo 06/2003-08/2014, about €28 [S, snippet, [masori.de](https://masori.de/en/products/t-kabel-ford-40pin-quadlock)]; also gives mating halves for the final PCB adapter lead [I] ([Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts)). Check the plug variant (40-pin A/B/C) first |
 | Breadboard (full size) + jumper wires | [Step 3](../steps/03-bench-emulation.md) | Medium | Logic only, no 12 V |
-| Bench supply with current limit (or 12 V adapter + current-limited buck like XL4015/DPS3005) | [Step 2](../steps/02-bench-faceplate.md) | Medium | 13.8 V, start at 1 A, never above 16 V. XL4015 8-36 V in [S]; DPS3005 6-40 V in [S, secondary: listing]; feed from a ≤ 24 V adapter |
-| Faceplate signal capture tool | [Step 2](../steps/02-bench-faceplate.md) | Open | Not a logic analyser ([F16](../decisions.md#made)); method open, [Q29](../open-questions.md#questions) |
-| Inline fuse holders + mini blade fuses, add-a-fuse tap | Step 4 | Later | |
+| Bench supply with current limit (or 12 V adapter + current-limited buck like XL4015/DPS3005) | [Step 2](../steps/02-bench-faceplate.md) powered bench session (before gutting) | Medium | 13.8 V, start at 1 A, never above 16 V. XL4015 8-36 V in [S]; DPS3005 6-40 V in [S, secondary: listing]; feed from a ≤ 24 V adapter |
+| Inline fuse holders + mini blade fuses, add-a-fuse tap | Step 4 | Later | Not bought for probing (owner, 2026-11-25); bench lead: [K26](../open-questions.md#conflicts-between-sources) |
 | TVS: **SMBJ33A** (VC 53.3 V) or **SM8S33A(HM3)** for unclamped load dump [S]; never a VBR < 35 V part on the input [S, ADI]. Schottky diodes, Schottky clamp to 3V3 (e.g. BAT54S [U]) + 100 nF for the ADC | Step 4 / PCB | Later | See [Power](power.md#component-rules) |
 | LM74700-Q1 + N-MOSFET (reverse polarity) [S] | Step 4 / PCB | Later | Or a series Schottky |
 | ESD2CAN24-Q1 (CAN ESD) [S] | PCB | Later | [CAN transceiver](can-transceiver.md#final-pcb-notes) |
 | High-side switch for the B2 SW A+ output (well under 400 mA) | Step 4 / PCB | Later | Part not chosen [U]; [Quadlock pinout](../car/quadlock-pinout.md#block-b-12-pins--xy-black) |
 | **TPS54360** buck (4.5-60 V in, 65 V abs max, 3.5 A) [S] | Step 4 / PCB | Later | Load-dump margin. (LM2678 dropped: it is an 8-40 V part [S]) |
 | Perfboard, female headers | Step 4 | Later | Modules plug in |
-| FFC/FPC breakout boards | Step 2/3 | After pitch measured | |
+| FFC/FPC breakout boards | Step 3, only if needed | Not now | Not bought for probing (owner, 2026-11-25); step 2 taps soldered wires instead |
+| Quadlock mating connector parts for the plug-in adapter lead (housing, MPQ/MQS terminals or pre-crimped pins) | Step 4 | Later | Part numbers in [Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts). Not a Y-harness / T-cable [I] |
 | 6-pin header, tactile buttons for EN/BOOT, ESD parts | PCB | Later | |
 | Mic: INMP441 (I2S, **omnidirectional**, 1.62-3.63 V, SNR 61 dBA, −26 dBFS) [S, secondary: TDK datasheet via [Digi-Key copy](https://www.digikey.cn/htmldatasheets/production/1431884/0/0/1/inmp441-datasheet.html) / [Farnell](https://uk.farnell.com/tdk-invensense/inmp441acez/mic-mems-omni-dir-9lga/dp/2070709) "MIC MEMS OMNI-DIR"] or MAX9814 (2.7-5.5 V, AGC, gain 40/50/60 dB, 2 V mic bias; directivity set by the capsule used) [S] [MAX9814](https://www.analog.com/en/products/max9814.html). A truly directional capsule is still to be chosen [U]. Shielded lead | Step 4 call test | Later | Unless factory mic reused (D8) |
-| OBD2 pigtail breakout | Optional | Low | Second tap for the radio's **MM-CAN on pins 1/8** [S, community lead]; MS-CAN is on 3/11 [S] |
 | CH340G / CP2102 USB-UART adapter | Flashing bare modules on the PCB | Later | 3.3 V jumper; no DTR/RTS means manual EN/BOOT |
 | DSP board (see [Audio and DSP](audio-dsp.md)) | Step 5 | Later | Candidate: ADAU1452 + CS42448 6in8out, AliExpress 1005012872817134, DKK 188.71 + 106.15 shipping (seen 2026-11-19). Consider two (spare) |
 | Amps (multi-channel class-D, RCA in, remote) + sub amp | Step 5 | Later | |
@@ -59,7 +57,10 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 
 ## Decided against / skipped
 
-- **Logic analyser** (the source list had a 24 MHz 8-ch USB unit, sigrok fx2lafw, about DKK 60-90): not bought and will not be bought, final ([F16](../decisions.md#made)). Capture methods must use owned tools (ESP32s, multimeter).
+- **Logic analyser** (the source list had a 24 MHz 8-ch USB unit, sigrok fx2lafw, about DKK 60-90): not bought and will not be bought, final ([F16](../decisions.md#made)). Capture methods must use owned tools (ESP32s, multimeter). Faceplate capture: an owned ESP32 as a sampler (ok-home/logic_analyzer, [Q29](../open-questions.md#questions)), so no separate capture tool is bought.
+- **Quadlock Y-harness / ACV T-cable, OBD-II breakout or pigtail** (owner, 2026-11-25): the CAN tap is Quadlock A9/A10 by poking pins into the car-side Quadlock ([step 1D](../steps/01d-can-listen.md#wiring)).
+- **Fuses, fuse holders and FFC breakout boards for probing:** not bought for now (owner, 2026-11-25).
+- **Colour TFT replacement display** (idea recorded in the separate fordESP repo, 2026-11-06): **superseded by [F20](../decisions.md#made)**; the original red display is hijacked.
 - Back-probe pins, grabber clips (owner's choice, [F6](../decisions.md#made)).
 - candleLight/CANable (the ESP32 is the sniffer).
 - MCP2515 / HS-CAN ([F7](../decisions.md#made)).

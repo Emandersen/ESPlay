@@ -45,21 +45,9 @@ Unknown: the minimum frame set that keeps the audio menu alive with a 6000CD; wh
 
 ## Capture scenarios
 
-Stage A, done in [step 1E](../steps/01e-y-harness-capture.md). Stock radio fitted, tap on A9/A10 (MM-CAN) via the Y-harness, listen-only, 125 kbps. One file per scenario, about 10 s idle before and after, mark every action.
+Stage A, done in [step 1E](../steps/01e-y-harness-capture.md). Stock radio fitted, tap on A9/A10 (MM-CAN) with pins in the car-side Quadlock, listen-only, 125 kbps. One file per scenario, about 10 s idle before and after, mark every action, Convers+ filmed in sync.
 
-1. Ignition off → accessory → on (and back) (look for 0x285 values, including the unpublished ACC value)
-2. Radio off and on
-3. Volume up, down, mute
-4. Cycle every source (FM, CD, AUX, Bluetooth if fitted)
-5. Change FM station with RDS text and without
-6. Change CD track; play an **MP3 CD** (track/album/artist text path)
-7. A long scrolling text (RDS radiotext, long CD-text)
-8. Navigate the Convers+ audio menu from the steering wheel (source select: 0x1F2/0x1EE?)
-9. Phone call (if a factory BT module is fitted)
-10. Chimes: door open, seatbelt
-11. Dimmer sweep (0x287/0x289 byte order, [K12](../open-questions.md#conflicts-between-sources)); reverse
-12. **Unplug the radio** (ignition on): record what the cluster shows and which IDs vanish; plug back in and record what returns
-13. Ignition off, doors closed: record until the bus goes quiet (expect up to ~15 min, the IPC timeout)
+The ordered list (17 scenarios, from bus wake-up through ignition states, crank, the 1-hour mode, volume, every source, text, every button, Convers+ menus, dimmer, chimes, reverse, sleep and the radio-unplugged run) is kept in one place: [step 1E capture scenarios](../steps/01e-y-harness-capture.md#capture-scenarios-ordered). The radio-unplugged repeats are in [step 1D](../steps/01d-can-listen.md#capture-scenarios-radio-unplugged). It replaces the earlier 13-item list here (2026-11-25); every earlier item is in it.
 
 Frames that vanish when the radio is unplugged are the radio's own [I].
 

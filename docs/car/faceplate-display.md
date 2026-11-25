@@ -2,7 +2,7 @@
 
 [Index](../INDEX.md) · Teardown and measurement in [step 2](../steps/02-bench-faceplate.md); results go in the [Faceplate log](../logs/faceplate-log.md) · See also: [Level shifters](../hardware/level-shifters.md) · [Pin plan](../firmware/pin-plan.md) · [Radio variants and amp](radio-variants-and-amp.md)
 
-The plan keeps only the **button PCB / faceplate** of the stock radio; everything else in the radio is removed ([F18](../decisions.md#made)).
+The plan keeps only the **button PCB / faceplate** of the stock radio; everything else in the radio is removed ([F18](../decisions.md#made)). **The original red display is hijacked** ([F20](../decisions.md#made), owner 2026-11-25): the ESP32 drives the stock display, there is no TFT or other replacement display (that idea is superseded), and its protocol is decoded in [step 2](../steps/02-bench-faceplate.md) from captures of the live link.
 
 ## What is known
 
@@ -39,7 +39,7 @@ Unknown, needs the teardown ([step 2](../steps/02-bench-faceplate.md)): the BS7T
 
 ## Logic level: probably 3.3 V, measure first
 
-The main MCU seen is 3.3 V [S, GR], so the front link is **probably 3.3 V logic** [I, medium]. The LED/backlight supply on the ribbon is probably higher (around 8-12 V switched) [U]. So **level shifters are not the default: they wait for the step-2 measurement** ([Q21](../open-questions.md#questions), [Level shifters](../hardware/level-shifters.md#when-needed)). Because the MCU is 3.3 V, an ESP32 input can probably watch the lines directly, but only **after** a multimeter check shows no line above 3.3 V [I] (ESP32 max input VDD + 0.3 V ≈ 3.6 V [S], [ESP32](../hardware/esp32.md#electrical-limits-esp32-d0wd-v3)).
+The main MCU seen is 3.3 V [S, GR], so the front link is **probably 3.3 V logic** [I, medium]. The LED/backlight supply on the ribbon is probably higher (around 8-12 V switched) [U]. So **level shifters are not the default: they wait for the step-2 measurement** ([Q21](../open-questions.md#questions), [Level shifters](../hardware/level-shifters.md#when-needed)). Because the MCU is 3.3 V, an ESP32 input can probably watch the lines directly through a 1-2.2 kΩ series resistor (ESP32 powered first; never through the TXS0108E, [Level shifters](../hardware/level-shifters.md#not-for-tapping-a-live-link)), but only **after** a multimeter check shows no line above 3.3 V [I] (ESP32 max input VDD + 0.3 V ≈ 3.6 V [S], [ESP32](../hardware/esp32.md#electrical-limits-esp32-d0wd-v3)).
 
 Key reading: unknown. The GR binary UARTs at 3.3 V make a **serial front link plausible**: a key-scan LCD driver such as the Sanyo/ON LC758xx (the LC75806PT has 30-key scan and 304 segments [S, [datasheet](https://datasheetspdf.com/datasheet/LC75806PT.html)]) or a small front MCU [I, no Ford-specific evidence].
 
@@ -67,7 +67,7 @@ Most such displays are driven by a **segment driver chip** that takes a serial c
 
 ## To find out
 
-The fields to fill (part number, variant, display type, driver chip, connector type/pitch, logic level, backlight, buttons, knobs, own MCU, encoder type, key scanning method, whether the link is the 57.6 kbaud UART or SPI-like) are in the [Faceplate log](../logs/faceplate-log.md#summary). Capture the link **with the radio powered, before gutting it**. How to capture the signals without a logic analyser is open: [Q29](../open-questions.md#questions).
+The fields to fill (part number, variant, display type, driver chip, connector type/pitch, logic level, backlight, buttons, knobs, own MCU, encoder type, key scanning method, whether the link is the 57.6 kbaud UART or SPI-like) are in the [Faceplate log](../logs/faceplate-log.md#summary). Capture the link **with the radio powered, before gutting it**, on the bench, woken by a desk-bus replay of this car's captured frames ([step 2](../steps/02-bench-faceplate.md#powered-bench-session-before-gutting); the Galaxy 6000CD needs bus traffic at power-up to wake [S, GR]). Capture tool: an ESP32 as a sampler (ok-home/logic_analyzer), plus the ESP32's UART RX if the link is UART ([Q29](../open-questions.md#questions), answered 2026-11-25).
 
 ## Photos to take
 

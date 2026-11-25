@@ -1,6 +1,6 @@
 # Measurement log
 
-[Index](../INDEX.md) · Filled in steps [1A](../steps/01a-look-and-remove.md), [1B](../steps/01b-resistance.md), [1C](../steps/01c-voltage.md) · See also: [Quadlock pinout](../car/quadlock-pinout.md) · [Open questions](../open-questions.md)
+[Index](../INDEX.md) · Filled in steps [1A](../steps/01a-look-and-remove.md), [1B](../steps/01b-resistance.md), [1C](../steps/01c-voltage.md), [1E](../steps/01e-y-harness-capture.md#radio-on-quadlock-readings) (radio-on readings) · See also: [Quadlock pinout](../car/quadlock-pinout.md) · [Open questions](../open-questions.md)
 
 Fill in on the car. Every value here becomes [M] (measured) and overrides any lead. Date each session.
 
@@ -22,6 +22,8 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 | BCM fuse F21 rating fitted | |
 | Factory BT/voice module (yes/no) | |
 | Mic location | |
+| All four speakers play (balance/fader sweep, A2c) | |
+| Radio comes out of the cavity while still connected? How far ([Q36](../open-questions.md#questions)) | |
 | Cluster with radio unplugged (messages/lamps) | |
 | DTCs before radio removal | |
 | DTCs after radio removal | |
@@ -64,3 +66,14 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 | C8 | C12 | ign on | bias? | | |
 | — | A15 | hours after the car sleeps | 12 V if unswitched Kl.30 | | Q33 (battery saver) |
 | — | Car sleep current | after sleep (allow 15 min IPC timeout) | unknown | | baseline for drain |
+
+## Radio-on readings (step 1E)
+
+Poked at the radio connection with the stock radio still connected and on ([step 1E](../steps/01e-y-harness-capture.md#radio-on-quadlock-readings), [K23](../open-questions.md#conflicts-between-sources)). One probe at a time.
+
+| Pin | Condition | Expected | Measured | Notes |
+|---|---|---|---|---|
+| B2 | radio on | switched 12 V? (SW A+, ≤ 400 mA [S]) | | Q35 |
+| B2 | radio off | ~0 V? | | Q35 |
+| A15 | radio on (under load) | ~12 V | | |
+| White FAKRA centre to shell | radio on, white lead unplugged at the radio | phantom voltage unknown [U] | | don't bridge centre and shell |
