@@ -21,7 +21,7 @@ Fill in on the car. Every value here becomes [M] (measured) and overrides any le
 | Presets 1+6 info screen | Scrolls `CD C6 08 01`; `FD 07-02-08`; `09/03/2011`; `SN`; `FDMCA1 B V014474`; `CS 7D14ASSB` [M, 7 photos]. Curved alphanumerics = dot-matrix, not 7-segment [I] → [K11](../open-questions.md#conflicts-between-sources) |
 | Variant (6000CD square/oval, Sony, nav) | 6000 CD oval faceplate [M]. ⚠️ Casing MODEL = "CD345 - MCA PREMIUM" conflicts with the 6000CD/-AD expectation ([Q1](../open-questions.md#questions)) — unresolved, needs research |
 | Plug type (40-pin A/B/C or other), pin 1 location, populated B/C cavities, moulded part numbers | |
-| Factory amp (yes/no; looked under the light switch / OBD compartment; rear fuse FC9 fitted?) | |
+| Factory amp (yes/no; looked under the light switch / OBD compartment; rear fuse FC9 fitted?) | **No amp** — nothing found behind the light-switch/OBD compartment, 2026-11-25 [M, visual]. FC9 (boot) not yet checked; B2 speaker resistance will confirm direct 4-ch drive. ⇒ "MCA PREMIUM" label does **not** mean an external PSS amp here ([Q10](../open-questions.md#questions)/D2) |
 | BCM fuse F21 rating fitted | |
 | Factory BT/voice module (yes/no) | |
 | Mic location | |
