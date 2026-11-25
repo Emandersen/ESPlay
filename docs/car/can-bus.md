@@ -39,20 +39,6 @@ A public **Mondeo Mk4 CAN table does exist** (the old docs said none did: correc
 
 **These are leads only. Never transmit any of them.** Only frames captured from **this** car may ever be replayed, only on MM-CAN, only from stage C ([Safety](../safety.md#can-bus)). Rates in PB were checked by frame counts [S, research count].
 
-### Confirmed radio control IDs (Fiesta Mk5 / Mondeo Mk4 alignment)
-
-[S, GitHub: roncapat/Ford-Fiesta-MK5-MS-CAN-bus & andrzejogh/convers-bt-audio]:
-- **0x2D5** (MM-CAN, radio→): radio mode / seek buttons; byte 2 contains button state (Fiesta 6000CD matches Mondeo table row 55, confirming this is radio-state, not SWC)
-- **0x2D8** (MM-CAN, radio→): radio volume; byte 2 = volume_raw, formula: real volume = volume_raw / 8 (matches Mondeo periodic set, row 55)
-- **0x4B1** (MM-CAN, radio→IPC): Convers+ audio metadata, ISO-TP format [field][source][01][01][text]; source byte: 0x12 (Bluetooth), also carries USB and CD metadata (Mondeo Mk4 facelift + S-Max verified)
-
-### Network Management (keep-alive ring)
-
-[S, ElectroTech forum & GitHub captures]:
-- **0x500–0x5FF range:** modules transmit in this range every 100–200 ms to keep the bus awake; silence >200 ms in this range → modules sleep
-- **0x50C:** ACM (radio) network management node (matches Mondeo table row 59, OSEK ring)
-- **Bench wake (isolated desk bus only, [F19](../decisions.md#made)):** Send 0x50C or other NM frame every 100 ms to keep the radio awake while testing
-
 | ID (bus) | Dir | Meaning | Rate | Source and car |
 |---|---|---|---|---|
 | **0x285** (MM) | IPC→radio | **Ignition / radio enable.** DLC 3; `60 00 00` = Z2 (ignition on); mask bit 5 of D0 = "radio on". The ACC (Z1) value is unpublished | 125 ms | [S] W [zuendplus_erzeugen](https://mk4-wiki.denkdose.de/artikel/zubehoer_radio_einbauen/zuendplus_erzeugen) (Mondeo); PB 206 frames, all `60 00 00` (S-Max) |
