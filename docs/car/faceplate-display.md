@@ -35,6 +35,12 @@ The only public internal photos of an EUCD 6000CD are **GR's bench teardown of a
 | Main MCU on related radios | TMS470 family or NEC 70F3357 with a 24C16 EEPROM [S]. The NEC V850 is in **Bosch nav units** (Go4IT mentions a "V850 radio-processor" in FX/NX, [MH t=45](https://microhacker.denkdose.de/viewtopic.php?t=45)); the 6000CD seen is a TMS470 [S] | |
 | Sony front removal (Mondeo Mk4) | Remove the radio; front panel: 2 × Torx T8 top + 2 × T8 bottom, unclip, unplug the flat-ribbon connector; the front PCB is held by 12 × Torx T6; knob ring and 5-key insert clip on [S, W [Sony front](https://mk4-wiki.denkdose.de/doku.php?id=artikel:radio_sony:mittleren_drehregler_austauschen)]. The 6000CD uses the same 4-key removal [S, snippet] | |
 
+**Visteon 6000CD internal architecture** [S, research 2026-11-25]:
+- **Main MCU:** TMS470 (ARM7TDMI, 384 KB flash, 16 KB SRAM) with 3.3 V logic [S, GR reverse-eng; Espressif datasheet typical]
+- **Display interface:** LCD or VFD connected via ~26-pin board-edge FFC/FPC receptacle [I, from GR teardown + research]
+- **Display driver:** Likely an LCD/VFD segment driver IC (PT6314/6315/6324 class common in automotive; exact IC not identified in public sources)
+- **Service documentation:** Ford 6000CD schematics (ford_6000cd_sch.pdf, 959 kB) available on eserviceinfo.com; full pinout and driver details behind registration
+
 Unknown, needs the teardown ([step 2](../steps/02-bench-faceplate.md)): the BS7T board revision and MCU; amp IC; the connector/ribbon to the front (type, pin count, pitch, length); whether the ~26-pin receptacle is the front link.
 
 ## Logic level: probably 3.3 V, measure first

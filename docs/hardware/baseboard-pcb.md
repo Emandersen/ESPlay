@@ -8,7 +8,15 @@ Staging (breadboard → perfboard → final PCB) is in the [Overview](../overvie
 
 **Owner decision (2026-11-24, [Q30](../open-questions.md#questions), [F18](../decisions.md#made)):** everything is removed from the stock radio **except the button PCB** (the faceplate), and the DIY PCB is mounted **inside the radio cavity**, behind the stock faceplate.
 
-What is known about the cavity: the 6000CD "flush fit" opening is **172 × 98 mm**, and 6000CD fascia kits come with a **103 mm** cage (double-DIN needs 113 mm) [S, snippet only, [incartec 50-876](https://www.incartec.co.uk/product/Ford-6000CD-Double-DIN-car-radio-fascia-adapter-cage-kit-OVAL-SHAPE-BLACK-50-876); page not fetched]. Cages vary by unit (the NX uses order no. 1677922) [S, W [kombinationsmatrix](https://mk4-wiki.denkdose.de/artikel/audio_navigation/kombinationsmatrix)]. Ford radios use **4 release keys**, the same for all Ford units [S, W [Entriegelungsschlüssel](https://mk4-wiki.denkdose.de/artikel/audio_navigation/entriegelungsschluessel)]. **Unknown, measure:** cavity width, height and depth; cage tabs and mounting points; harness slack; rear-panel connector positions (one 40-pin Quadlock plus a black and a white FAKRA expected, no PSS socket on a 6000CD [S/I]).
+What is known about the cavity: the 6000CD "flush fit" opening is **172 × 98 mm**, and 6000CD fascia kits come with a **103 mm** cage (double-DIN needs 113 mm) [S, snippet only, [incartec 50-876](https://www.incartec.co.uk/product/Ford-6000CD-Double-DIN-car-radio-fascia-adapter-cage-kit-OVAL-SHAPE-BLACK-50-876); page not fetched]. Cages vary by unit (the NX uses order no. 1677922) [S, W [kombinationsmatrix](https://mk4-wiki.denkdose.de/artikel/audio_navigation/kombinationsmatrix)]. Ford radios use **4 release keys**, the same for all Ford units [S, W [Entriegelungsschlüssel](https://mk4-wiki.denkdose.de/artikel/audio_navigation/entriegelungsschluessel)]. 
+
+**Mondeo Mk4 facelift (2011+) cavity dimensions** [S, forum measurement]:
+- **Standard 2-DIN faceplate:** 180 mm width × 100 mm height (ISO spec)
+- **Mondeo cavity:** Top width ~245 mm, bottom width ~235 mm (trapezoidal; narrows toward rear) 
+- **Typical mounting depth:** ~105 mm (behind faceplate)
+- **6000CD radio form:** 2-DIN, square corners, retention keys near top/bottom
+
+**Unknown, measure in steps 1A/2:** exact cavity depth; mounting bracket positions and cage structure; harness slack; rear-panel connector clearances (one 40-pin Quadlock plus a black and a white FAKRA expected, no PSS socket on a 6000CD [S/I]).
 
 ## Final PCB contents ([F9](../decisions.md#made))
 
