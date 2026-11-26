@@ -1,42 +1,31 @@
 {
-  "title": "Probing guide — display connector (6 pads by R181)",
-  "intro": "Everything UNPOWERED. 200 Ω range: ~1 Ω = connected, \"1\"/OL = not; if nothing reads low, try 20k and write any value. Known: display connector = 6 pads, pad 1 = end nearest R181; pad 2 = GND (~1.1 Ω to J1 pin 1). J1 pins 5-8 did NOT read low to any display pad; J1 pin 3 reaches no pad. Display module marked MAJ050T001A / VP7S7F-ASY105A-AB. Type readings, press Copy, paste to Claude.",
+  "title": "Probing guide — display pads 1, 3, 6",
+  "intro": "Everything UNPOWERED. Known: display connector 6 pads (pad 1 nearest R181). Pad 2 = GND. Pad 4 = J1 pin 12 via ~150 Ω, pad 5 = J1 pin 11 via ~150 Ω (R181/R182). J1 pins 5-8 and 3 did not read low (200 Ω) to any pad. Now find what pads 1, 3, 6 are. Use the 20k range and write ANY value. Type readings, press Copy, paste to Claude.",
   "images": {
     "lower": {"src": "docs/hardware/photos/faceplate-back-ic1-lower.jpg", "caption": "Faceplate back, lower half: display pads by R181/R182"}
   },
   "steps": [
     {
-      "id": "j1-11-12",
-      "title": "1. J1 pins 11 and 12 → display pads 1-6",
-      "text": "One probe on J1 pin 11, touch display pads 1 to 6. Then the same for J1 pin 12. Write the pad and the value (200 Ω, else 20k).",
+      "id": "pads-to-j1",
+      "title": "1. Pads 1, 3, 6 → J1 pins 3, 5, 6, 7, 8 (20k range)",
+      "text": "One probe on display pad 1, touch J1 pins 3, 5, 6, 7, 8 one by one; write every value that is not \"1\"/OL. Repeat for pad 3 and pad 6.",
       "image": "lower",
       "marks": [{"x": 31.5, "y": 77.1, "r": 6, "label": "display pads 1-6"}],
-      "fields": ["J1 11 →", "J1 12 →"]
+      "fields": ["Pad 1 →", "Pad 3 →", "Pad 6 →"]
     },
     {
-      "id": "pads-r181",
-      "title": "2. Display pads → R181 / R182 ends",
-      "text": "R181 and R182 are the two small resistors marked 151 (= 150 Ω) right of the pads. For each display pad (1, 3, 4, 5, 6), touch both ends of R181 and R182. Write e.g. \"pad 4 = R181 left end\".",
+      "id": "pads-to-gnd",
+      "title": "2. Pads 1, 3, 6 → GND (pad 2), both directions (20k range)",
+      "text": "Red on the pad, black on pad 2; write the value. Then swap the probes and write it again.",
       "image": "lower",
-      "marks": [
-        {"x": 31.5, "y": 77.1, "r": 6, "label": "pads"},
-        {"x": 42.7, "y": 78.7, "r": 3, "label": "R181 / R182"}
-      ],
-      "fields": ["Pad 1 →", "Pad 3 →", "Pad 4 →", "Pad 5 →", "Pad 6 →"]
+      "marks": [{"x": 31.5, "y": 77.1, "r": 6, "label": "pads"}],
+      "fields": ["Pad 1 (→ / swapped)", "Pad 3 (→ / swapped)", "Pad 6 (→ / swapped)"]
     },
     {
-      "id": "j1-5-8-r",
-      "title": "3. J1 pins 5-8 → R181 / R182 other ends",
-      "text": "One probe on J1 pin 5, touch both ends of R181, R182 and any resistor right next to the display pads. Repeat for 6, 7, 8. Write any low reading.",
-      "image": "lower",
-      "marks": [{"x": 42.7, "y": 78.7, "r": 3, "label": "R181 / R182"}],
-      "fields": ["J1 5 →", "J1 6 →", "J1 7 →", "J1 8 →"]
-    },
-    {
-      "id": "display-photos",
-      "title": "4. Display photos",
-      "text": "Front glass, all four edges (look for a black blob or small chip along an edge), and a sharp close-up of the 6-pin end.",
-      "fields": ["Done? (y/n)"]
+      "id": "pads-each-other",
+      "title": "3. Pads to each other (200 Ω)",
+      "text": "Check 1↔3, 1↔6, 3↔6. Any ~1 Ω means two pads are the same net.",
+      "fields": ["1↔3", "1↔6", "3↔6"]
     }
   ]
 }
