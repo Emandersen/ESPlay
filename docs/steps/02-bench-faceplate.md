@@ -74,7 +74,7 @@ ESP32 inputs take at most VDD + 0.3 V ≈ 3.6 V and are not 5 V tolerant [S, ESP
 
 ## Fallback: in-car faceplate session
 
-**Chosen as the primary route by the owner (2026-11-26)**: no bench supply and no CAN capture needed. Wires are soldered at the main board's ribbon-socket legs (underside), which carry the same 14 J1 signals. Radio pulled out of the cavity but **still connected** to the car ([Q36](../open-questions.md#questions)), covers off, ignition on: the real cluster wakes it, so nothing is transmitted. Same classification, tapping rules and captures as bench-session items 3-6. Antennas are not needed.
+**Chosen as the primary route by the owner (2026-11-26)**: no bench supply and no CAN capture needed. Tap wires are soldered on **faceplate J1, top side** (pins 2-14, Dupont leads; map in the [Faceplate log](../logs/faceplate-log.md#j1-tap-wires-2026-11-26)). To the ESP32 (through 10 kΩ, after the voltage check): 4, 9, 10, 11, 12, 13. Measure-only until their voltage is known: 3, 5, 6, 7, 8. Radio pulled out of the cavity but **still connected** to the car ([Q36](../open-questions.md#questions)), covers off, ignition on: the real cluster wakes it, so nothing is transmitted. Same classification, tapping rules and captures as bench-session items 3-6. Antennas are not needed.
 
 ## Exit criteria
 

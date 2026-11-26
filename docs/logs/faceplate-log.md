@@ -48,6 +48,25 @@ Unpowered continuity map, owner 2026-11-25/26, faceplate only (radio main board 
 | 13 | Main board → IC1 interrupt ("data coming"/wake) [I] | | | | | IC1 pin 1 (IRQ) via **1 kΩ** | | | [M] |
 | 14 | **GND** | | | | | IC1 pin 3 (VSS), 0.9 Ω | | | [M] |
 
+## J1 tap wires (2026-11-26)
+
+Dupont leads soldered on faceplate J1, top side; pin 1 not wired (same GND as 2 and 14). Same-colour pairs: the even pin (12, 8) is the wire pointing towards the larger side of the PCB. Unpowered checks (200 Ω): each wire ↔ its pin ~1 Ω, all neighbours OL, all signals ↔ GND OL, 14 ↔ 2 ~1 Ω, blue ↔ blue and red ↔ red OL — **39/39 passed** [M].
+
+| J1 pin | Wire | Use in the in-car session |
+|---|---|---|
+| 14, 2 | black | GND (no resistor) |
+| 13 | orange | ESP32 via 10 kΩ |
+| 12 | blue (points up) | ESP32 via 10 kΩ — display |
+| 11 | blue | ESP32 via 10 kΩ — display |
+| 10 | yellow | ESP32 via 10 kΩ |
+| 9 | white | ESP32 via 10 kΩ |
+| 8 | red (points up) | measure first |
+| 7 | red | measure first |
+| 6 | green | measure first |
+| 5 | grey | measure first |
+| 4 | brown | ESP32 via 10 kΩ |
+| 3 | purple | measure first (IC1 supply) |
+
 ## Signal captures
 
 Method ([Q29](../open-questions.md#questions), answered 2026-11-25; no logic analyser, [F16](../decisions.md#made)): an ESP32 as a sampler with the **ok-home/logic_analyzer** ESP-IDF component (16 ch, up to 40 MHz, about 50 000 samples, so set a trigger [S, [README](https://github.com/ok-home/logic_analyzer)]), files opened in PulseView; plus the ESP32's own **UART RX** for long streams if the link is UART. Never through the TXS0108E.
