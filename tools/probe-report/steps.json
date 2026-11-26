@@ -1,31 +1,34 @@
 {
-  "title": "Probing guide — display pads 1, 3, 6",
-  "intro": "Everything UNPOWERED. Known: display connector 6 pads (pad 1 nearest R181). Pad 2 = GND. Pad 4 = J1 pin 12 via ~150 Ω, pad 5 = J1 pin 11 via ~150 Ω (R181/R182). J1 pins 5-8 and 3 did not read low (200 Ω) to any pad. Now find what pads 1, 3, 6 are. Use the 20k range and write ANY value. Type readings, press Copy, paste to Claude.",
+  "title": "Probing guide — display pads 1/3 and 6",
+  "intro": "Everything UNPOWERED. Display pad map so far: pad 1 = pad 3 (joined), 2 = GND, 4 = J1 12 via 150 Ω, 5 = J1 11 via 150 Ω, 6 = ?. Pads 1/3 and 6 reach nothing at 20k (not GND, not J1 3/5-8) — probably fed through a transistor/regulator or from IC1. Type readings, press Copy, paste to Claude.",
   "images": {
-    "lower": {"src": "docs/hardware/photos/faceplate-back-ic1-lower.jpg", "caption": "Faceplate back, lower half: display pads by R181/R182"}
+    "lower": {"src": "docs/hardware/photos/faceplate-back-ic1-lower.jpg", "caption": "Faceplate back: IC1, display pads by R181/R182"},
+    "q": {"src": "docs/hardware/photos/faceplate-back-ic1-transistors.jpg", "caption": "Faceplate back: transistors Q3, Q103, Q104, Q171 (top), IC1 (middle)"}
   },
   "steps": [
     {
-      "id": "pads-to-j1",
-      "title": "1. Pads 1, 3, 6 → J1 pins 3, 5, 6, 7, 8 (20k range)",
-      "text": "One probe on display pad 1, touch J1 pins 3, 5, 6, 7, 8 one by one; write every value that is not \"1\"/OL. Repeat for pad 3 and pad 6.",
+      "id": "diode",
+      "title": "1. Diode mode: pads to GND (pad 2), both ways",
+      "text": "Meter on the diode setting (as yesterday). Red on pad 1, black on pad 2: write mV (or OL). Swap probes, write again. Same for pad 6.",
       "image": "lower",
-      "marks": [{"x": 31.5, "y": 77.1, "r": 6, "label": "display pads 1-6"}],
-      "fields": ["Pad 1 →", "Pad 3 →", "Pad 6 →"]
+      "marks": [{"x": 31.5, "y": 77.1, "r": 6, "label": "display pads"}],
+      "fields": ["Pad 1 (red pad / swapped)", "Pad 6 (red pad / swapped)"]
     },
     {
-      "id": "pads-to-gnd",
-      "title": "2. Pads 1, 3, 6 → GND (pad 2), both directions (20k range)",
-      "text": "Red on the pad, black on pad 2; write the value. Then swap the probes and write it again.",
+      "id": "ic1",
+      "title": "2. Pads 1 and 6 → IC1 legs (200 Ω)",
+      "text": "IC1 = 28-leg chip; leg 1 at the dot/notch corner, 1-14 down that side, 15-28 back up the other side. One probe on pad 1, touch each leg; write any leg that reads low and the value. Same for pad 6.",
       "image": "lower",
-      "marks": [{"x": 31.5, "y": 77.1, "r": 6, "label": "pads"}],
-      "fields": ["Pad 1 (→ / swapped)", "Pad 3 (→ / swapped)", "Pad 6 (→ / swapped)"]
+      "marks": [{"x": 58.5, "y": 20, "r": 7, "label": "IC1"}, {"x": 31.5, "y": 77.1, "r": 6, "label": "pads"}],
+      "fields": ["Pad 1 → IC1 leg", "Pad 6 → IC1 leg"]
     },
     {
-      "id": "pads-each-other",
-      "title": "3. Pads to each other (200 Ω)",
-      "text": "Check 1↔3, 1↔6, 3↔6. Any ~1 Ω means two pads are the same net.",
-      "fields": ["1↔3", "1↔6", "3↔6"]
+      "id": "q",
+      "title": "3. Pads 1 and 6 → transistor legs (200 Ω)",
+      "text": "Touch each leg of Q3, Q103, Q104, Q171 (3 small legs each) from pad 1, then from pad 6. Write the transistor and which leg reads low.",
+      "image": "q",
+      "marks": [{"x": 38, "y": 9, "r": 9, "label": "Q103 / Q104 / Q171 / Q3"}],
+      "fields": ["Pad 1 →", "Pad 6 →"]
     }
   ]
 }
