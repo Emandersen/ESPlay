@@ -1,138 +1,48 @@
 {
-  "title": "Main board probing guide",
-  "intro": "Ford 6000CD (Visteon VPAELF-14A608-AD) main board, out of the radio. All steps are UNPOWERED: meter on Ω only (200 Ω range; ~1 Ω = connected, \"1\"/OL = not; leads alone ≈ 0.9 Ω), nothing connected to 12 V. Faceplate unplugged from the grey ribbon. Tick steps and type readings as you go (saved in this browser only); then send the readings to Claude.",
+  "title": "Probing guide — current steps",
+  "intro": "Everything UNPOWERED. Meter on 200 Ω: ~1 Ω = connected, \"1\"/OL = not (leads alone ≈ 0.9 Ω). Use 20k only where a step says so. Done so far: ribbon is 14 wires, straight-through, pins 1/2/14 = GND, pin 3 ≈ 4.2 kΩ; pins 5-8, 11, 12 not found on the V850 or near the main-board socket. Type readings below, then press Copy and paste to Claude.",
   "images": {
-    "overview": {
-      "src": "docs/hardware/photos/mainboard-top-overview.jpg",
-      "caption": "Main board, top side"
-    },
-    "ribbon": {
-      "src": "docs/hardware/photos/mainboard-ic900-tc94a34fg-y900-j602-closeup.jpg",
-      "caption": "Close-up: IC900, J602 (CD), V850"
-    }
+    "fpj1": {"src": "docs/hardware/photos/faceplate-back-j1-14pin.jpg", "caption": "Faceplate back: J1 (14-pin), spring contacts, plated-hole rows"},
+    "fpic1": {"src": "docs/hardware/photos/faceplate-back-ic1-transistors.jpg", "caption": "Faceplate back: IC1, transistors, CL1 pads"}
   },
   "steps": [
     {
-      "id": "gnd",
-      "title": "1. Find a ground reference",
-      "text": "Meter on 200 Ω. Black on the metal ring of a mounting hole (bottom-left). Red on the metal tab of IC1160 (3-leg ON Semi regulator right of the ribbon socket). ~1 Ω = both are ground; keep black on the ring from now on.",
-      "image": "overview",
+      "id": "fp-pin1",
+      "title": "1. Faceplate J1: find pin 1 and pin 5",
+      "text": "On the faceplate board, J1 pin 1 is the end nearest IC1 (bottom end in this photo). Check: J1 pin 1 to any ground pad should read ~1 Ω. Then count up to pin 5 — J1's pins alternate left/right of the white body, so count the solder pads in order along the connector, not one side only.",
+      "image": "fpj1",
       "marks": [
-        {
-          "x": 10.3,
-          "y": 94.3,
-          "r": 2.2,
-          "label": "GND hole"
-        },
-        {
-          "x": 40.3,
-          "y": 91.5,
-          "r": 2.2,
-          "label": "IC1160 tab"
-        }
+        {"x": 62.3, "y": 39.7, "r": 7, "label": "J1 14-pin"},
+        {"x": 58.5, "y": 51.5, "r": 2.2, "label": "pin 1 end (towards IC1)"}
       ],
-      "fields": [
-        "Hole ↔ IC1160 tab (Ω)"
-      ]
+      "fields": ["J1 pin 1 → GND (Ω)"]
     },
     {
-      "id": "ribbon-gnd",
-      "title": "2. Ribbon ground pins 1, 2, 14",
-      "text": "Probe the ribbon's free end (the plug that went into the faceplate). Red wire = pin 1. Pins 1, 2 and 14 should read ~1 Ω to the ground ring (200 Ω range). If the probe will not reach a contact, push a needle or thin wire into the slot and probe that — this proves the ribbon is straight-through and the numbering matches yesterday's faceplate map.",
-      "image": "overview",
+      "id": "fp-pin5-holes",
+      "title": "2. Does J1 pin 5 go to the display holes?",
+      "text": "200 Ω range. One probe on J1 pin 5, touch the other along the rows of plated holes (green-ringed holes in lines — right edge and around the centre). ~1 Ω = pin 5 goes straight to the display. Note roughly which hole (e.g. \"right edge, 3rd from top\"). Then repeat for pins 6, 7, 8.",
+      "image": "fpj1",
       "marks": [
-        {
-          "x": 32.6,
-          "y": 93.3,
-          "r": 4.5,
-          "label": "Faceplate ribbon (red = pin 1)"
-        }
+        {"x": 80.5, "y": 50, "r": 8, "label": "hole rows (right)"},
+        {"x": 59, "y": 75.7, "r": 9, "label": "spring contacts / centre holes"}
       ],
-      "fields": [
-        "Pin 1 → GND (Ω)",
-        "Pin 2 → GND (Ω)",
-        "Pin 14 → GND (Ω)"
-      ]
+      "fields": ["Pin 5 →", "Pin 6 →", "Pin 7 →", "Pin 8 →"]
     },
     {
-      "id": "pin3",
-      "title": "3. Pin 3 (faceplate MCU power) to ground",
-      "text": "20k range, red on pin 3, black on the ground ring. Should NOT read ~1 Ω. Write the reading, then swap the leads and write it again.",
-      "image": "overview",
+      "id": "fp-pin11-12",
+      "title": "3. J1 pins 11 and 12 — which transistor?",
+      "text": "200 Ω range. One probe on J1 pin 11, touch the legs of Q3, Q103, Q104, Q171 and the resistors next to them (R24, R170, R171, R26). Write the part it reads lowest to, and the value. Same for pin 12.",
+      "image": "fpic1",
       "marks": [
-        {
-          "x": 32.6,
-          "y": 93.3,
-          "r": 4.5,
-          "label": "Ribbon"
-        }
+        {"x": 38, "y": 9, "r": 9, "label": "Q103 / Q104 / Q171 / Q3"}
       ],
-      "fields": [
-        "Pin 3 → GND (Ω)",
-        "Swapped (Ω)"
-      ]
+      "fields": ["Pin 11 →", "Pin 12 →"]
     },
     {
-      "id": "display-lines",
-      "title": "4. Display lines 5, 6, 7, 8, 11, 12 — where do they go?",
-      "text": "One probe on the ribbon pin, sweep the other along the V850 (IC701) legs first (the green box), then the parts near the ribbon socket, then the board underside. Only touch the foot of one leg at a time. Note the chip + leg (count from the dot corner) or the part ref (R…, Q…) it lands on, and the reading; on 200 Ω, ~1 Ω = direct connection; if nothing reads low, try 20k and write any value.",
-      "image": "overview",
-      "marks": [
-        {
-          "x": 53.2,
-          "y": 64.7,
-          "r": 6.2,
-          "label": "IC701 V850 legs"
-        },
-        {
-          "x": 32.6,
-          "y": 93.3,
-          "r": 4.5,
-          "label": "Ribbon"
-        }
-      ],
-      "fields": [
-        "Pin 5 →",
-        "Pin 6 →",
-        "Pin 7 →",
-        "Pin 8 →",
-        "Pin 11 →",
-        "Pin 12 →"
-      ]
-    },
-    {
-      "id": "ic1-lines",
-      "title": "5. Faceplate-MCU lines 4, 9, 10, 13",
-      "text": "Same sweep. Expect them to land on V850 legs, maybe through small series resistors — if it does not read ~1 Ω, write the Ω value and the nearby R number.",
-      "image": "overview",
-      "marks": [
-        {
-          "x": 53.2,
-          "y": 64.7,
-          "r": 6.2,
-          "label": "IC701 V850 legs"
-        },
-        {
-          "x": 32.6,
-          "y": 93.3,
-          "r": 4.5,
-          "label": "Ribbon"
-        }
-      ],
-      "fields": [
-        "Pin 4 →",
-        "Pin 9 →",
-        "Pin 10 →",
-        "Pin 13 →"
-      ]
-    },
-    {
-      "id": "underside",
-      "title": "6. Photos of the board underside",
-      "text": "If step 4 finds nothing on the top side: photograph the whole underside plus close-ups of every chip, and drop them in Downloads.",
-      "fields": [
-        "Done? (y/n)"
-      ]
+      "id": "photos",
+      "title": "4. Photos to take",
+      "text": "(a) Front of the faceplate board (display side), display in place, plus a close-up of any chip or flex on/behind the display. (b) Main board underside: whole board + close-up of the grey-ribbon socket's solder pins (so the tracks from each pin can be followed) + any chips. Drop them in Downloads.",
+      "fields": ["Faceplate front done? (y/n)", "Main board underside done? (y/n)"]
     }
   ]
 }
