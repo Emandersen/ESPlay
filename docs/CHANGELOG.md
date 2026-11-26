@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-26 — Plan (owner): in-car powered faceplate session promoted from fallback to primary next step; taps soldered at the main board's ribbon-socket underside; 10 kΩ series resistors for the first capture (1 kΩ to order); status "Phase/Next" and done log updated (status.md, steps/02-bench-faceplate.md)
 - 2026-11-26 — Display pad map completed (display removed, unpowered) [M]: pads 1=3 → IC1 pin 16 (PTD0/ADC11) via ~1 kΩ, 2 GND, 4/5 = J1 12/11 via 150 Ω, 6 unknown; meanings [I] (logs/faceplate-log.md, car/faceplate-display.md)
 - 2026-11-26 — **Correction:** J1 pins 11/12 are display signals (→ display pads 5/4 via ~150 Ω R181/R182) [M], not "transistor/backlight" as guessed; display pad map recorded (2 = GND, 4/5 = signals, 1/3/6 unknown); likely 2-wire serial link [I] (logs/faceplate-log.md, car/faceplate-display.md)
 - 2026-11-26 — Display found: separate 6-pin module VP7S7F-ASY105A-AB (MAJ050T001A), connects at 6 pads by R181, pad 2 = GND [M]; driver probably inside the module [I]; spring contacts = dial / display holders (owner); 3 display photos added; earlier "through-hole rows = display pins" guess removed (car/faceplate-display.md, logs/faceplate-log.md)

@@ -65,7 +65,7 @@ Other ESP32 samplers looked at: EUA/ESP32_LogicAnalyzer and the fbiego fork (20 
 
 ESP32 inputs take at most VDD + 0.3 V ≈ 3.6 V and are not 5 V tolerant [S, ESP32 datasheet v5.3].
 - Measure every line first; connect only lines that read ≤ 3.3 V with no higher rail nearby.
-- **1-2.2 kΩ series resistor at the tap end** of every channel (limits current if a GPIO is mis-set as an output, and into the clamp diodes) [I].
+- **1-2.2 kΩ series resistor at the tap end** of every channel (first in-car capture: **10 kΩ**, the only value on hand — still safe; may round off edges above a few hundred kHz [I], redo with 1 kΩ if captures look smeared) (limits current if a GPIO is mis-set as an output, and into the clamp diodes) [I].
 - **5 V lines: divider 10 kΩ (series) / 20 kΩ (to GND)** → 3.33 V, 30 kΩ load, fine for push-pull lines up to a few hundred kHz [I]. Above 6 V: don't connect.
 - **Power the ESP32 before connecting it** (and before or together with the radio); never connect to a live radio with the ESP32 off (back-powering through the clamp diodes) [I].
 - Common ground: one short wire from the ESP32 GND to the radio ground near the ribbon.
@@ -74,7 +74,7 @@ ESP32 inputs take at most VDD + 0.3 V ≈ 3.6 V and are not 5 V tolerant [S, ESP
 
 ## Fallback: in-car faceplate session
 
-Only if the bench wake fails. Radio pulled out of the cavity but **still connected** to the car ([Q36](../open-questions.md#questions)), covers off, ignition on: the real cluster wakes it, so nothing is transmitted. Same classification, tapping rules and captures as bench-session items 3-6. Antennas are not needed.
+**Chosen as the primary route by the owner (2026-11-26)**: no bench supply and no CAN capture needed. Wires are soldered at the main board's ribbon-socket legs (underside), which carry the same 14 J1 signals. Radio pulled out of the cavity but **still connected** to the car ([Q36](../open-questions.md#questions)), covers off, ignition on: the real cluster wakes it, so nothing is transmitted. Same classification, tapping rules and captures as bench-session items 3-6. Antennas are not needed.
 
 ## Exit criteria
 
