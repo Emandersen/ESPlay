@@ -13,7 +13,7 @@
 | Driver chip(s) and markings (photo) | **IC1 = Freescale MC68HRC908JL3E** (marking `MC68HRC98JL3E / CDWE / 2L19ECTGZ1051`), 28-pin SOIC, RC-oscillator variant [M, photo 2026-11-25; part decoded per [NXP fact sheet](https://NXP.com/docs/en/fact-sheet/908JK1JK3JL3F.pdf)]. 8-bit HC08 MCU, 4 KB flash, 128 B RAM, 23 I/O, 12-ch ADC, 7 KBI pins, 2-ch timer, **no UART/SPI/I2C hardware, no LCD driver**, runs at 5 V (8 MHz) or 3 V (4 MHz) [S, [MC68HC908JL3E Family Data Sheet Rev. 4](https://datasheet.chipsmall.com/MC908JL3ECPE/325222.pdf)]. **No other chip on the visible side of the board** [M, owner]; the display side was not inspected |
 | Driver on faceplate or main board | Display driver **not found**. IC1 cannot drive the display [S, datasheet]; 6 connector pins (5-8, 11, 12) bypass IC1, so the display is probably fed over those pins to a driver not visible from the back (behind/on the display, or chip-on-glass) [I]. Open |
 | Faceplate has its own microcontroller? | **Yes: IC1** (above). Probably keys/encoder/LEDs and a software serial link to the main board over pins 4, 9, 10, 13 [I] |
-| Connector type (FFC / FPC / board-to-board / wires), pin count, pitch (mm, calipers) | White SMD header, **14 contacts in one row**, solder tails alternating front/back [M, photo]; pitch not measured (≈1.25 mm guess [U]). Pin 1 = end nearest IC1 |
+| Connector type (FFC / FPC / board-to-board / wires), pin count, pitch (mm, calipers) | White SMD header, **14 contacts in one row**, solder tails alternating front/back [M, photo]; pitch not measured (≈1.25 mm guess [U]). Pin 1 = end nearest IC1. Main-board side: **14-wire grey ribbon, red = pin 1, straight-through** (ribbon pins 1, 2, 14 ~1 Ω to main-board GND; pin 3 ~4.2 kΩ to GND both ways) [M, 2026-11-26] |
 | Logic level (3.3 V / 5 V); expected 3.3 V [I] | Not measured. IC1 runs at 5 V or 3 V [S, datasheet]; an automotive HC08 at full speed suggests 5 V is possible, so the "expected 3.3 V" lead is weakened [I]. Measure before any ESP32 wire |
 | Supplies needed (V, mA) | |
 | Backlight type (LED/bulb) and supply | |
@@ -63,3 +63,8 @@ Method ([Q29](../open-questions.md#questions), answered 2026-11-25; no logic ana
 | [faceplate-rear-shield-window-ic1-connector.jpg](../hardware/photos/faceplate-rear-shield-window-ic1-connector.jpg) | Faceplate PCB rear through the shield window (shield stamped VP7S7F-18923-BC): IC1, 47 µF/16 V cap, RN2/RN3, 14-pin connector |
 | [faceplate-ic1-mc68hrc908jl3e.jpg](../hardware/photos/faceplate-ic1-mc68hrc908jl3e.jpg) | IC1 marking close-up, MC68HRC98JL3E |
 | [faceplate-14pin-connector.jpg](../hardware/photos/faceplate-14pin-connector.jpg) | 14-pin connector side view (Q3, R24, C160, R160 nearby) |
+| [faceplate-back-j1-14pin.jpg](../hardware/photos/faceplate-back-j1-14pin.jpg) | Back side: J1 14-pin connector, transistors Q3/Q103/Q104/Q171, spring contacts (2026-11-26) |
+| [faceplate-back-ic1-transistors.jpg](../hardware/photos/faceplate-back-ic1-transistors.jpg) | Back side: IC1, test points TP300-TP308, CL1 pads, transistor group (2026-11-26) |
+| [faceplate-back-ic1-lower.jpg](../hardware/photos/faceplate-back-ic1-lower.jpg) | Back side: IC1 and lower area, key-switch row (2026-11-26) |
+| [faceplate-back-upper-label.jpg](../hardware/photos/faceplate-back-upper-label.jpg) | Back side: upper area, key switches, J1 top (2026-11-26) |
+| [faceplate-label-is3911ab02989.jpg](../hardware/photos/faceplate-label-is3911ab02989.jpg) | Label BC1: IS3911AB02989 "Island Bezel Satin" (2026-11-26) |
