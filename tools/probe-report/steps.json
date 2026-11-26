@@ -1,53 +1,41 @@
 {
-  "title": "Probing guide — faceplate → display connector",
-  "intro": "Everything UNPOWERED, faceplate PCB out of its plastic. Meter on 200 Ω: ~1 Ω = connected, \"1\"/OL = not (tips together ≈ 1 Ω). Known: the display connects at the pad strip by R181/R182; the centre spring contacts are the dial; the other springs hold the display. Earlier J1 readings were all \"nothing\" even for pin 1 → GND, so step 1 checks the setup first. Type readings below, press Copy, paste to Claude.",
+  "title": "Probing guide — display connector (6 pads by R181)",
+  "intro": "Everything UNPOWERED. 200 Ω range: ~1 Ω = connected, \"1\"/OL = not; if nothing reads low, try 20k and write any value. Known: display connector = 6 pads, pad 1 = end nearest R181; pad 2 = GND (~1.1 Ω to J1 pin 1). J1 pins 5-8 did NOT read low to any display pad; J1 pin 3 reaches no pad. Display module marked MAJ050T001A / VP7S7F-ASY105A-AB. Type readings, press Copy, paste to Claude.",
   "images": {
-    "lower": {"src": "docs/hardware/photos/faceplate-back-ic1-lower.jpg", "caption": "Faceplate back, lower half: IC1, display pad strip by R181/R182"},
-    "j1": {"src": "docs/hardware/photos/faceplate-back-j1-14pin.jpg", "caption": "Faceplate back: J1 14-pin"}
+    "lower": {"src": "docs/hardware/photos/faceplate-back-ic1-lower.jpg", "caption": "Faceplate back, lower half: display pads by R181/R182"}
   },
   "steps": [
     {
-      "id": "j1-gnd",
-      "title": "1. Setup check: J1 pin 1 ↔ pin 2 ↔ pin 14",
-      "text": "Pins 1, 2 and 14 are all ground and joined, so these must read ~1 Ω. Easiest: plug the grey ribbon into J1 — the red wire marks pin 1 — and probe J1's solder tails (they alternate on both long sides of the white body; count pads in order, not one side only). If these do not read ~1 Ω you are not on J1's pins yet — stop and send a close-up photo with the probe on the spot.",
-      "image": "j1",
-      "marks": [{"x": 62.3, "y": 39.7, "r": 7, "label": "J1"}],
-      "fields": ["J1 pin 1 ↔ pin 2 (Ω)", "J1 pin 1 ↔ pin 14 (Ω)"]
+      "id": "j1-11-12",
+      "title": "1. J1 pins 11 and 12 → display pads 1-6",
+      "text": "One probe on J1 pin 11, touch display pads 1 to 6. Then the same for J1 pin 12. Write the pad and the value (200 Ω, else 20k).",
+      "image": "lower",
+      "marks": [{"x": 31.5, "y": 77.1, "r": 6, "label": "display pads 1-6"}],
+      "fields": ["J1 11 →", "J1 12 →"]
     },
     {
-      "id": "strip-count",
-      "title": "2. Count the display pad strip",
-      "text": "Count the contacts in the long narrow pad strip by R181/R182, and note which end is nearest R181. Call the end nearest R181 \"strip pad 1\".",
+      "id": "pads-r181",
+      "title": "2. Display pads → R181 / R182 ends",
+      "text": "R181 and R182 are the two small resistors marked 151 (= 150 Ω) right of the pads. For each display pad (1, 3, 4, 5, 6), touch both ends of R181 and R182. Write e.g. \"pad 4 = R181 left end\".",
       "image": "lower",
       "marks": [
-        {"x": 31.5, "y": 77.1, "r": 6, "label": "display strip"},
-        {"x": 41, "y": 79, "r": 2.5, "label": "R181/R182"}
+        {"x": 31.5, "y": 77.1, "r": 6, "label": "pads"},
+        {"x": 42.7, "y": 78.7, "r": 3, "label": "R181 / R182"}
       ],
-      "fields": ["Number of contacts", "Strip pad 1 is the (left/right) end"]
+      "fields": ["Pad 1 →", "Pad 3 →", "Pad 4 →", "Pad 5 →", "Pad 6 →"]
     },
     {
-      "id": "j1-to-strip",
-      "title": "3. J1 pins 5, 6, 7, 8 → which strip pad?",
-      "text": "200 Ω. One probe on J1 pin 5, touch each strip pad in turn. ~1 Ω = direct. If no pad reads ~1 Ω, check R181 and R182 ends (they may sit in between: then you will read ~150 Ω — R181/R182 are marked 151 = 150 Ω) and write that. Repeat for pins 6, 7, 8.",
+      "id": "j1-5-8-r",
+      "title": "3. J1 pins 5-8 → R181 / R182 other ends",
+      "text": "One probe on J1 pin 5, touch both ends of R181, R182 and any resistor right next to the display pads. Repeat for 6, 7, 8. Write any low reading.",
       "image": "lower",
-      "marks": [
-        {"x": 31.5, "y": 77.1, "r": 6, "label": "strip"},
-        {"x": 41, "y": 79, "r": 2.5, "label": "R181/R182"}
-      ],
-      "fields": ["Pin 5 →", "Pin 6 →", "Pin 7 →", "Pin 8 →"]
-    },
-    {
-      "id": "strip-gnd",
-      "title": "4. Strip pads to ground and to J1 pin 3",
-      "text": "For each strip pad: does it read ~1 Ω to J1 pin 1 (GND)? Does any read low to J1 pin 3 (supply)? Write e.g. \"pad 2 = GND, pad 4 = pin 3\".",
-      "image": "lower",
-      "marks": [{"x": 31.5, "y": 77.1, "r": 6, "label": "strip"}],
-      "fields": ["Strip pads = GND", "Strip pads = J1 pin 3"]
+      "marks": [{"x": 42.7, "y": 78.7, "r": 3, "label": "R181 / R182"}],
+      "fields": ["J1 5 →", "J1 6 →", "J1 7 →", "J1 8 →"]
     },
     {
       "id": "display-photos",
-      "title": "5. Display photos",
-      "text": "Front and back of the display, its connector/flex, and a sharp close-up of any chip or marking on it (on the glass, a flex, or a small board).",
+      "title": "4. Display photos",
+      "text": "Front glass, all four edges (look for a black blob or small chip along an edge), and a sharp close-up of the 6-pin end.",
       "fields": ["Done? (y/n)"]
     }
   ]
