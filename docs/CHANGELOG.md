@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-26 — Sampler firmware built (probe/sampler), channel map recorded; desk test pending (status.md)
 - 2026-11-26 — Open questions Q19-Q22 updated with today's findings (ribbon, no driver chip, 3.3 V main MCU, key path lead); roadmap row 11 marks the in-car session as primary (open-questions.md, steps/roadmap.md)
 - 2026-11-26 — Annotated photos (5 labelled images + interface diagram SVG) and 5 main-board underside photos added; "cd-ribbon" photo renamed to "faceplate-ribbon" (it shows the faceplate ribbon); D2 → F23 "no factory amp" [M, visual] (car/faceplate-display.md, logs/faceplate-log.md, decisions.md)
 - 2026-11-26 — Plan (owner): J1 is the complete faceplate interface — ESP32 reproduces J1 data (4, 9-13) and J1 power (3, 5-8); display pad 6 dropped from tracing; in-car check measures 3/5-8 at headlights off / dimmer max / dimmer min (status.md, steps/02-bench-faceplate.md, car/faceplate-display.md)
