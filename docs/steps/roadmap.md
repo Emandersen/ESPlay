@@ -53,7 +53,7 @@ The CAN tap is at the radio: **Quadlock A9 (CAN-H) / A10 (CAN-L) on MM-CAN, by p
 | 8 | Remove the radio **intact** | Car | — | No |
 | 9 | Open the radio unpowered: photos, chips, ribbon pin count/pitch, continuity map | Bench | [2](02-bench-faceplate.md#unpowered-teardown-bench) | No |
 | 10 | **Powered bench session:** A15 12 V / A12 GND, desk ESP32 replays this car's wake frames on the isolated desk bus, DMM classification, sampler captures; optional 0x287 dimming replay | Bench | [2](02-bench-faceplate.md#powered-bench-session-before-gutting) | **Yes** |
-| 11 | (Fallback, only if the bench wake fails) in-car faceplate session: radio out of the cavity but still connected, real cluster wakes it, nothing transmitted | Car | [2](02-bench-faceplate.md#fallback-in-car-faceplate-session) | **Yes** |
+| 11 | **(Chosen as primary, owner 2026-11-26)** in-car faceplate session: radio out of the cavity but still connected, real cluster wakes it, nothing transmitted | Car | [2](02-bench-faceplate.md#fallback-in-car-faceplate-session) | **Yes** |
 | 12 | Markings (amp IC etc.); keep the main board bagged | Bench | [2](02-bench-faceplate.md) | No |
 | 13 | **Gut** the radio, only after the checklist below is complete | Bench | — | — |
 
