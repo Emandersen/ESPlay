@@ -50,6 +50,27 @@ Full pin table and photos: [Faceplate log](../logs/faceplate-log.md).
 
 So the D3 fork is not settled yet: the key/LED half sits on the faceplate (fork (a)-like), but the display path is unknown and needs the **powered** capture with the intact main board ([step 2](../steps/02-bench-faceplate.md#powered-bench-session-before-gutting), or the [in-car fallback](../steps/02-bench-faceplate.md#fallback-in-car-faceplate-session)) [I].
 
+## This car's main board (photos, 2026-11-26)
+
+Board marked **Visteon VPAELF-14A608-AD / PWB17133**, edge marking "GTC18 V-0 1138-72-04" [M, photo]. Labels below are read from photos, not measured.
+
+![Main board, top side, annotated](../hardware/photos/mainboard-top-annotated.jpg)
+
+| Ref | Marking / what | Notes |
+|---|---|---|
+| IC701 | `D70F3357GJ(A)` `V850ES/SJ3` `1119KE404` — Renesas (NEC) µPD70F3357GJ(A), **main MCU** | 144-pin LQFP, supply 2.85–3.6 V (3.3 V part), 1× CAN [S, [Renesas](https://www.renesas.com/en/products/v850es-sg3/part-details/upd70f3357gj%28a%29-uen-a), [DigiKey](https://www.digikey.de/en/products/detail/renesas-electronics-corporation/UPD70F3357GJ-A-GAE-AX/21409712)]. No on-chip LCD driver found [I]. This unit is V850, not the TMS470 seen in the Galaxy teardown above |
+| IC501 | `NXP 70184SC` `SV0347.1` `ZSD11441`, ~128–144-pin QFP beside the tuner cans | Not in any NXP listing (custom number?); probably the radio/audio DSP [I] |
+| IC900 | 64-pin QFP `…94A34F…` `JAPAN`, with **Y900 = 16.934 MHz** crystal, next to the CD ribbon | Probably a Toshiba TC94A-series single-chip CD processor [I; family uses 16.9344 MHz, [Toshiba TC94A datasheets](https://dtsheet.com/model/3549688)]. **Not a display driver** [I] |
+| J602 | White FPC/FFC socket at the board edge | **Faceplate link** [stated by owner]; pin count not yet counted |
+| CD ribbon | Grey ribbon, red stripe, white socket | To the CD mechanism [stated by owner] |
+| Rear board | Vertical board on pins in front of the heatsink | Rear connector (Quadlock) / power-amp board [I]; amp IC not yet read |
+| HSOP IC | Heatsink-tab HSOP near the rear board | Marking not read |
+| J701, IC850 | Empty footprints | Not fitted |
+
+Display driver: still **not found** on the main board top side [I]; next step is meter continuity from J602 pins to the chips, and the board underside.
+
+Photos: [overview](../hardware/photos/mainboard-top-overview.jpg), [IC501 + IC701](../hardware/photos/mainboard-ic501-nxp-ic701-v850.jpg), [IC701 close-up](../hardware/photos/mainboard-ic701-v850es-sj3-closeup.jpg), [IC900 / J602 / CD ribbon](../hardware/photos/mainboard-ic900-j602-cd-ribbon.jpg), [tuner cans + IC501](../hardware/photos/mainboard-tuner-cans-ic501.jpg).
+
 ## Logic level: probably 3.3 V, measure first
 
 The main MCU seen is 3.3 V [S, GR], so the front link is **probably 3.3 V logic** [I, medium]. **Weakened 2026-11-26:** the faceplate MCU (IC1, MC68HRC908JL3E) runs at 5 V or 3 V [S, datasheet], so 5 V on the faceplate side is possible [I]; measure. The LED/backlight supply on the ribbon is probably higher (around 8-12 V switched) [U]. So **level shifters are not the default: they wait for the step-2 measurement** ([Q21](../open-questions.md#questions), [Level shifters](../hardware/level-shifters.md#when-needed)). Because the MCU is 3.3 V, an ESP32 input can probably watch the lines directly through a 1-2.2 kΩ series resistor (ESP32 powered first; never through the TXS0108E, [Level shifters](../hardware/level-shifters.md#not-for-tapping-a-live-link)), but only **after** a multimeter check shows no line above 3.3 V [I] (ESP32 max input VDD + 0.3 V ≈ 3.6 V [S], [ESP32](../hardware/esp32.md#electrical-limits-esp32-d0wd-v3)).

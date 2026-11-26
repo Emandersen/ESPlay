@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-26 — Main board photographed: annotated top-side image + 5 photos added; chips recorded (IC701 Renesas V850ES/SJ3 µPD70F3357 [S], IC501 NXP 70184SC unidentified, IC900 likely Toshiba TC94A CD processor [I]); J602 = faceplate link, grey ribbon = CD mech (owner); display driver still not found (car/faceplate-display.md)
 - 2026-11-26 — Faceplate unpowered teardown recorded: IC1 = MC68HRC908JL3E (datasheet facts, no LCD driver), 14-pin connector pin map [M], display driver not found, 3 photos added; Q19/Q20 partly answered, Q21 and the "probably 3.3 V" lead weakened (5 V possible), ~26-contact lead flagged as not matching; new F22: self-built radio confirmed, CD-changer and internal-CD-drive routes rejected; status updated (logs/faceplate-log.md, car/faceplate-display.md, open-questions.md, decisions.md, status.md)
 
 - 2026-11-25 — Applied the approved faceplate-first re-plan: new **F21** (faceplate-first order, CAN/Convers+ deferred to a later milestone, prototype on fused 12 V); D3 reframed as the gating fork "G1"; roadmap "Revised execution order" section (phases 1–4) + CAN-tap fix (pull A-block insert / Quadlock pigtail); step-2 dependency softened (unpowered teardown needs no CAN); emulation stage A marked deferred; inventory adds Quadlock pigtail, 2.8 mm tap, prototype 4+1 audio (decisions.md, steps/roadmap.md, steps/02-bench-faceplate.md, emulation/convers-plus-emulation.md, hardware/inventory.md, status.md)
