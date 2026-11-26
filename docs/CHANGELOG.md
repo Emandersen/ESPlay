@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-26 — Plan (owner): J1 is the complete faceplate interface — ESP32 reproduces J1 data (4, 9-13) and J1 power (3, 5-8); display pad 6 dropped from tracing; in-car check measures 3/5-8 at headlights off / dimmer max / dimmer min (status.md, steps/02-bench-faceplate.md, car/faceplate-display.md)
 - 2026-11-26 — J1 tap wires soldered on faceplate J1 top side (not the main-board socket as planned), colour map + 39/39 checks recorded; status/step-2 updated (logs/faceplate-log.md, status.md, steps/02-bench-faceplate.md). ADMIN_RULES rule 2: hands-on tasks get an interactive checklist page opened in Chrome
 - 2026-11-26 — Plan (owner): in-car powered faceplate session promoted from fallback to primary next step; taps soldered at the main board's ribbon-socket underside; 10 kΩ series resistors for the first capture (1 kΩ to order); status "Phase/Next" and done log updated (status.md, steps/02-bench-faceplate.md)
 - 2026-11-26 — Display pad map completed (display removed, unpowered) [M]: pads 1=3 → IC1 pin 16 (PTD0/ADC11) via ~1 kΩ, 2 GND, 4/5 = J1 12/11 via 150 Ω, 6 unknown; meanings [I] (logs/faceplate-log.md, car/faceplate-display.md)
