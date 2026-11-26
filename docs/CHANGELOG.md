@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-26 — Display found: separate 6-pin module VP7S7F-ASY105A-AB (MAJ050T001A), connects at 6 pads by R181, pad 2 = GND [M]; driver probably inside the module [I]; spring contacts = dial / display holders (owner); 3 display photos added; earlier "through-hole rows = display pins" guess removed (car/faceplate-display.md, logs/faceplate-log.md)
 - 2026-11-26 — Faceplate back-side photos (5) added: no chip besides IC1, label IS3911AB02989, through-hole rows probably the display pins [I]; ribbon measured: 14 wires, red = pin 1, straight-through, pins 1/2/14 GND, pin 3 ~4.2 kΩ to GND [M]; pins 5-8/11/12 not found on V850 / near socket (car/faceplate-display.md, logs/faceplate-log.md)
 - 2026-11-26 — Corrected main-board connectors (owner): grey ribbon = faceplate link, J602 = CD mechanism (was swapped); IC900 read as Toshiba TC94A34FG CD processor [I], Y900 16.934 MHz; annotated image redrawn, IC900 close-up added (car/faceplate-display.md)
 - 2026-11-26 — Main board photographed: annotated top-side image + 5 photos added; chips recorded (IC701 Renesas V850ES/SJ3 µPD70F3357 [S], IC501 NXP 70184SC unidentified, IC900 likely Toshiba TC94A CD processor [I]); J602 = faceplate link, grey ribbon = CD mech (owner); display driver still not found (car/faceplate-display.md)
