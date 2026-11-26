@@ -1,21 +1,40 @@
 {
   "title": "Probing guide — current steps",
-  "intro": "Everything UNPOWERED. Meter on 200 Ω: ~1 Ω = connected, \"1\"/OL = not (leads alone ≈ 0.9 Ω). Use 20k only where a step says so. Done so far: ribbon is 14 wires, straight-through, pins 1/2/14 = GND, pin 3 ≈ 4.2 kΩ; pins 5-8, 11, 12 not found on the V850 or near the main-board socket. Type readings below, then press Copy and paste to Claude.",
+  "intro": "Everything UNPOWERED. Meter on 200 Ω: ~1 Ω = connected, \"1\"/OL = not (leads alone ≈ 0.9 Ω). Use 20k only where a step says so. Done so far: ribbon is 14 wires, straight-through, pins 1/2/14 = GND, pin 3 ≈ 4.2 kΩ; pins 5-8, 11, 12 not found on the V850 or near the main-board socket. Earlier pass read \"nothing\" everywhere incl. J1 pin 1 → GND, so redo step 1 first. Type readings below, then press Copy and paste to Claude.",
   "images": {
-    "fpj1": {"src": "docs/hardware/photos/faceplate-back-j1-14pin.jpg", "caption": "Faceplate back: J1 (14-pin), spring contacts, plated-hole rows"},
-    "fpic1": {"src": "docs/hardware/photos/faceplate-back-ic1-transistors.jpg", "caption": "Faceplate back: IC1, transistors, CL1 pads"}
+    "fpj1": {
+      "src": "docs/hardware/photos/faceplate-back-j1-14pin.jpg",
+      "caption": "Faceplate back: J1 (14-pin), spring contacts, plated-hole rows"
+    },
+    "fpic1": {
+      "src": "docs/hardware/photos/faceplate-back-ic1-transistors.jpg",
+      "caption": "Faceplate back: IC1, transistors, CL1 pads"
+    }
   },
   "steps": [
     {
       "id": "fp-pin1",
-      "title": "1. Faceplate J1: find pin 1 and pin 5",
-      "text": "On the faceplate board, J1 pin 1 is the end nearest IC1 (bottom end in this photo). Check: J1 pin 1 to any ground pad should read ~1 Ω. Then count up to pin 5 — J1's pins alternate left/right of the white body, so count the solder pads in order along the connector, not one side only.",
+      "title": "1. Check the setup: J1 pin 1 to IC1 pin 3 (GND)",
+      "text": "Ground reference on the faceplate = IC1 pin 3 (VSS): IC1 is the 28-leg chip; pin 1 is at the corner with the small dot/notch, count down that side to the 3rd leg. 200 Ω range: touch the probe tips together first (~0.9 Ω). Then black on IC1 pin 3, red on J1 pin 1 (end of J1 nearest IC1): must read ~1 Ω (it did yesterday). Press onto the solder, not the plastic. If this does not read ~1 Ω, stop and tell Claude — the later steps would not be trustworthy.",
       "image": "fpj1",
       "marks": [
-        {"x": 62.3, "y": 39.7, "r": 7, "label": "J1 14-pin"},
-        {"x": 58.5, "y": 51.5, "r": 2.2, "label": "pin 1 end (towards IC1)"}
+        {
+          "x": 62.3,
+          "y": 39.7,
+          "r": 7,
+          "label": "J1 14-pin"
+        },
+        {
+          "x": 58.5,
+          "y": 51.5,
+          "r": 2.2,
+          "label": "pin 1 end (towards IC1)"
+        }
       ],
-      "fields": ["J1 pin 1 → GND (Ω)"]
+      "fields": [
+        "Tips together (Ω)",
+        "J1 pin 1 → IC1 pin 3 (Ω)"
+      ]
     },
     {
       "id": "fp-pin5-holes",
@@ -23,10 +42,25 @@
       "text": "200 Ω range. One probe on J1 pin 5, touch the other along the rows of plated holes (green-ringed holes in lines — right edge and around the centre). ~1 Ω = pin 5 goes straight to the display. Note roughly which hole (e.g. \"right edge, 3rd from top\"). Then repeat for pins 6, 7, 8.",
       "image": "fpj1",
       "marks": [
-        {"x": 80.5, "y": 50, "r": 8, "label": "hole rows (right)"},
-        {"x": 59, "y": 75.7, "r": 9, "label": "spring contacts / centre holes"}
+        {
+          "x": 80.5,
+          "y": 50,
+          "r": 8,
+          "label": "hole rows (right)"
+        },
+        {
+          "x": 59,
+          "y": 75.7,
+          "r": 9,
+          "label": "spring contacts / centre holes"
+        }
       ],
-      "fields": ["Pin 5 →", "Pin 6 →", "Pin 7 →", "Pin 8 →"]
+      "fields": [
+        "Pin 5 →",
+        "Pin 6 →",
+        "Pin 7 →",
+        "Pin 8 →"
+      ]
     },
     {
       "id": "fp-pin11-12",
@@ -34,15 +68,26 @@
       "text": "200 Ω range. One probe on J1 pin 11, touch the legs of Q3, Q103, Q104, Q171 and the resistors next to them (R24, R170, R171, R26). Write the part it reads lowest to, and the value. Same for pin 12.",
       "image": "fpic1",
       "marks": [
-        {"x": 38, "y": 9, "r": 9, "label": "Q103 / Q104 / Q171 / Q3"}
+        {
+          "x": 38,
+          "y": 9,
+          "r": 9,
+          "label": "Q103 / Q104 / Q171 / Q3"
+        }
       ],
-      "fields": ["Pin 11 →", "Pin 12 →"]
+      "fields": [
+        "Pin 11 →",
+        "Pin 12 →"
+      ]
     },
     {
       "id": "photos",
       "title": "4. Photos to take",
       "text": "(a) Front of the faceplate board (display side), display in place, plus a close-up of any chip or flex on/behind the display. (b) Main board underside: whole board + close-up of the grey-ribbon socket's solder pins (so the tracks from each pin can be followed) + any chips. Drop them in Downloads.",
-      "fields": ["Faceplate front done? (y/n)", "Main board underside done? (y/n)"]
+      "fields": [
+        "Faceplate front done? (y/n)",
+        "Main board underside done? (y/n)"
+      ]
     }
   ]
 }
