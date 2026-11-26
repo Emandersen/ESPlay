@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="DejaVu Sans, Arial, sans-serif" font-size="13">
+  <rect width="900" height="360" fill="#ffffff"/>
+  <text x="20" y="24" font-size="16" font-weight="bold" fill="#111">Faceplate interface (measured unpowered 2026-11-26)</text>
+  <rect x="10" y="40" width="200" height="300" rx="8" fill="#f0efeb" stroke="#999"/>
+  <text x="24" y="64" font-weight="bold" fill="#111">Main board</text>
+  <text x="24" y="84" fill="#111">IC701 V850ES/SJ3 (3.3 V)</text>
+  <text x="24" y="102" fill="#111">IC501 NXP 70184SC</text>
+  <text x="24" y="120" fill="#111">IC900 TC94A34FG (CD)</text>
+  <text x="24" y="140" fill="#666">no display driver</text>
+  <text x="250" y="52" fill="#666">14-wire ribbon → J1 (red wire = pin 1, straight-through)</text>
+  <rect x="460" y="40" width="170" height="130" rx="8" fill="#f0efeb" stroke="#999"/>
+  <text x="472" y="64" font-weight="bold" fill="#111">IC1 MC68HRC908JL3E</text>
+  <text x="472" y="84" fill="#666">keys · dial · LEDs?</text>
+  <rect x="460" y="200" width="170" height="130" rx="8" fill="#f0efeb" stroke="#999"/>
+  <text x="472" y="224" font-weight="bold" fill="#111">Display pads (6)</text>
+  <text x="472" y="244" fill="#666">by R181/R182</text>
+  <rect x="690" y="200" width="200" height="130" rx="8" fill="#f0efeb" stroke="#999"/>
+  <text x="702" y="224" font-weight="bold" fill="#111">Display module</text>
+  <text x="702" y="244" fill="#111">VP7S7F-ASY105A-AB</text>
+  <text x="702" y="262" fill="#666">red, 6 pins, no chip seen</text>
+  <path d="M210 120 H460" stroke="#d68910" stroke-width="3" fill="none"/>
+  <text x="222" y="114" fill="#111">J1 4 · 9 · 10 · 13 (1 kΩ / 150 Ω)</text>
+  <path d="M210 150 H460" stroke="#111" stroke-width="1.5" fill="none"/>
+  <text x="222" y="145" fill="#111">J1 3 = IC1 supply (≈4.2 kΩ to GND)</text>
+  <path d="M210 245 H460" stroke="#2e6da4" stroke-width="3" fill="none"/>
+  <text x="222" y="239" fill="#111">J1 11 → pad 5 (150 Ω)</text>
+  <path d="M210 272 H460" stroke="#2e6da4" stroke-width="3" fill="none"/>
+  <text x="222" y="266" fill="#111">J1 12 → pad 4 (150 Ω)</text>
+  <path d="M210 310 H460" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+  <text x="222" y="304" fill="#111">J1 1 · 2 · 14 GND → pad 2</text>
+  <path d="M545 170 V200" stroke="#d68910" stroke-width="3" fill="none"/>
+  <text x="553" y="190" fill="#111">IC1 pin 16 → pads 1=3 (1 kΩ)</text>
+  <path d="M630 265 H690" stroke="#111" stroke-width="1.5" fill="none"/>
+  <path d="M210 200 H300" stroke="#c0392b" stroke-width="2" stroke-dasharray="2 3" fill="none"/>
+  <text x="222" y="194" fill="#c0392b">J1 5–8 = power/illumination? (measure powered)</text>
+  <text x="640" y="320" fill="#c0392b">pad 6: not traced</text>
+</svg>

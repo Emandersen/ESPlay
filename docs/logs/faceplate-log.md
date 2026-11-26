@@ -89,4 +89,11 @@ Method ([Q29](../open-questions.md#questions), answered 2026-11-25; no logic ana
 | [display-module-back-6pin.jpg](../hardware/photos/display-module-back-6pin.jpg) | Display module, back: white housing, 6 pins at one end (2026-11-26) |
 | [display-module-label-vp7s7f-asy105a-ab.jpg](../hardware/photos/display-module-label-vp7s7f-asy105a-ab.jpg) | Display frame print MAJ050T001A M11G28704 VP7S7F-ASY105A-AB |
 | [display-module-housing-yh-bl06083.jpg](../hardware/photos/display-module-housing-yh-bl06083.jpg) | Housing moulding P9384 YH-BL06083 4 / MAKROLON 2858 |
+| [faceplate-j1-connection-diagram.svg](../hardware/photos/faceplate-j1-connection-diagram.svg) | Diagram: main board ↔ J1 ↔ IC1 / display pads (2026-11-26) |
+| [faceplate-back-j1-annotated.jpg](../hardware/photos/faceplate-back-j1-annotated.jpg) | Annotated: J1 pin ends, transistors, dial contacts, holder springs, CL1, IC1 |
+| [faceplate-back-display-annotated.jpg](../hardware/photos/faceplate-back-display-annotated.jpg) | Annotated: IC1, display pads (pad 1), R181/R182, test points |
+| [display-module-annotated.jpg](../hardware/photos/display-module-annotated.jpg) | Annotated: display module, 6 pins |
+| [mainboard-ic900-closeup-annotated.jpg](../hardware/photos/mainboard-ic900-closeup-annotated.jpg) | Annotated: IC900 / Y900 / J602 / IC701 |
+| [mainboard-underside-ribbon-annotated.jpg](../hardware/photos/mainboard-underside-ribbon-annotated.jpg) | Annotated: main-board underside, ribbon socket legs |
+| [mainboard-underside-ribbon-socket.jpg](../hardware/photos/mainboard-underside-ribbon-socket.jpg), [-top](../hardware/photos/mainboard-underside-top.jpg), [-centre](../hardware/photos/mainboard-underside-centre.jpg), [-bottom-ribbon](../hardware/photos/mainboard-underside-bottom-ribbon.jpg), [-upper-left](../hardware/photos/mainboard-underside-upper-left.jpg) | Main board underside, unannotated originals |
 | [faceplate-label-is3911ab02989.jpg](../hardware/photos/faceplate-label-is3911ab02989.jpg) | Label BC1: IS3911AB02989 "Island Bezel Satin" (2026-11-26) |

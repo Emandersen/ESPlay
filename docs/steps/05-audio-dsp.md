@@ -3,7 +3,7 @@
 [Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Step 4](04-in-car-integration.md) · Next: [Step 6](06-final-pcb-polish.md)
 
 **Depends on:** [Step 4](04-in-car-integration.md).
-**Uses:** [Audio and DSP](../hardware/audio-dsp.md) · [Speakers and sub](../hardware/speakers-and-sub.md) · [Power](../hardware/power.md#amp-remote-sequencing-no-pops) · [Radio variants and amp](../car/radio-variants-and-amp.md#factory-amp-d2) · [Decisions](../decisions.md#open) (D2, D6)
+**Uses:** [Audio and DSP](../hardware/audio-dsp.md) · [Speakers and sub](../hardware/speakers-and-sub.md) · [Power](../hardware/power.md#amp-remote-sequencing-no-pops) · [Radio variants and amp](../car/radio-variants-and-amp.md#factory-amp-d2) · [Decisions](../decisions.md#open) (D6; D2 decided as F23, no factory amp)
 
 **Goal:** replace the radio's amp with the DSP + external amps; then go active.
 

@@ -71,7 +71,22 @@ Board marked **Visteon VPAELF-14A608-AD / PWB17133**, edge marking "GTC18 V-0 11
 
 Display driver: still **not found** on the main board top side [I]; next step is meter continuity from the faceplate-ribbon socket pins to the chips, and the board underside.
 
-Photos: [overview](../hardware/photos/mainboard-top-overview.jpg), [IC501 + IC701](../hardware/photos/mainboard-ic501-nxp-ic701-v850.jpg), [IC701 close-up](../hardware/photos/mainboard-ic701-v850es-sj3-closeup.jpg), [IC900 / J602 / faceplate ribbon](../hardware/photos/mainboard-ic900-j602-cd-ribbon.jpg), [IC900 TC94A34FG + Y900 close-up](../hardware/photos/mainboard-ic900-tc94a34fg-y900-j602-closeup.jpg), [tuner cans + IC501](../hardware/photos/mainboard-tuner-cans-ic501.jpg).
+Photos: [overview](../hardware/photos/mainboard-top-overview.jpg), [IC501 + IC701](../hardware/photos/mainboard-ic501-nxp-ic701-v850.jpg), [IC701 close-up](../hardware/photos/mainboard-ic701-v850es-sj3-closeup.jpg), [IC900 / J602 / faceplate ribbon](../hardware/photos/mainboard-ic900-j602-faceplate-ribbon.jpg), [IC900 TC94A34FG + Y900 close-up](../hardware/photos/mainboard-ic900-tc94a34fg-y900-j602-closeup.jpg), [tuner cans + IC501](../hardware/photos/mainboard-tuner-cans-ic501.jpg).
+
+## Annotated photos (2026-11-26)
+
+Labels are drawn on the photos; meanings follow the tables above (measured [M] unless marked).
+
+![Faceplate interface diagram](../hardware/photos/faceplate-j1-connection-diagram.svg)
+
+| Image | Shows |
+|---|---|
+| ![](../hardware/photos/mainboard-top-annotated.jpg) | Main board top: IC701 V850, IC501 NXP, IC900 CD DSP, J602 (CD), grey faceplate ribbon, tuner cans, rear board/heatsink |
+| ![](../hardware/photos/mainboard-ic900-closeup-annotated.jpg) | IC900 TC94A34FG, Y900 16.934 MHz, J602 → CD mechanism, IC701, J701 (empty) |
+| ![](../hardware/photos/mainboard-underside-ribbon-annotated.jpg) | Main board underside: faceplate ribbon socket legs [I], 2×8 holes (unknown), IC1180; no large chips |
+| ![](../hardware/photos/faceplate-back-j1-annotated.jpg) | Faceplate back: J1 (pin 1 = GND end, pin 14), Q103/Q171/Q104/Q3, dial contacts, display holder springs, CL1, IC1 |
+| ![](../hardware/photos/faceplate-back-display-annotated.jpg) | Faceplate back: IC1, display connector (6 pads, pad 1 nearest R181), R181/R182 150 Ω, TP3xx test points |
+| ![](../hardware/photos/display-module-annotated.jpg) | Display module VP7S7F-ASY105A-AB, 6 pins |
 
 ## Logic level: probably 3.3 V, measure first
 
