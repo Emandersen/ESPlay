@@ -1,0 +1,3 @@
+dependencies:
+  logic_analyzer:
+    git: https://github.com/ok-home/logic_analyzer.git

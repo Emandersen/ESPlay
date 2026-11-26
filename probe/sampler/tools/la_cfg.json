@@ -1,0 +1,33 @@
+{
+ "PyCfg": {
+  "dataFile": "capture.bin",
+  "PortName": "/dev/ttyUSB0",
+  "PortSpeed": "921600",
+  "PortTimeout": "120"
+ },
+ "EspCfg": {
+  "pin0": "34",
+  "pin1": "35",
+  "pin2": "36",
+  "pin3": "39",
+  "pin4": "32",
+  "pin5": "25",
+  "pin6": "-1",
+  "pin7": "-1",
+  "pin8": "-1",
+  "pin9": "-1",
+  "pin10": "-1",
+  "pin11": "-1",
+  "pin12": "-1",
+  "pin13": "-1",
+  "pin14": "-1",
+  "pin15": "-1",
+  "trg": "-1",
+  "edg": "1",
+  "smp": "40000",
+  "clk": "1000000",
+  "tmo": "20",
+  "chn": "8",
+  "ram": "0"
+ }
+}

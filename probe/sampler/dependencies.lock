@@ -1,0 +1,18 @@
+dependencies:
+  idf:
+    source:
+      type: idf
+    version: 5.5.2
+  logic_analyzer:
+    component_hash: 66d8d94049cde66c6d3e90700ceaad55c71e23f14445de235cb3f1e8cff4bf38
+    dependencies: []
+    source:
+      git: https://github.com/ok-home/logic_analyzer.git
+      path: .
+      type: git
+    version: bfb15c22e7abebe5349db296f4c6f37169363b3f
+direct_dependencies:
+- logic_analyzer
+manifest_hash: e852d86c3307fa837f525c10bb5c59f826f4bf7e850822353b190268dd29aac6
+target: esp32
+version: 2.0.0
