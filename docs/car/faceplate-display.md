@@ -60,16 +60,16 @@ Board marked **Visteon VPAELF-14A608-AD / PWB17133**, edge marking "GTC18 V-0 11
 |---|---|---|
 | IC701 | `D70F3357GJ(A)` `V850ES/SJ3` `1119KE404` — Renesas (NEC) µPD70F3357GJ(A), **main MCU** | 144-pin LQFP, supply 2.85–3.6 V (3.3 V part), 1× CAN [S, [Renesas](https://www.renesas.com/en/products/v850es-sg3/part-details/upd70f3357gj%28a%29-uen-a), [DigiKey](https://www.digikey.de/en/products/detail/renesas-electronics-corporation/UPD70F3357GJ-A-GAE-AX/21409712)]. No on-chip LCD driver found [I]. This unit is V850, not the TMS470 seen in the Galaxy teardown above |
 | IC501 | `NXP 70184SC` `SV0347.1` `ZSD11441`, ~128–144-pin QFP beside the tuner cans | Not in any NXP listing (custom number?); probably the radio/audio DSP [I] |
-| IC900 | 64-pin QFP `…94A34F…` `JAPAN`, with **Y900 = 16.934 MHz** crystal, next to the CD ribbon | Probably a Toshiba TC94A-series single-chip CD processor [I; family uses 16.9344 MHz, [Toshiba TC94A datasheets](https://dtsheet.com/model/3549688)]. **Not a display driver** [I] |
-| J602 | White FPC/FFC socket at the board edge | **Faceplate link** [stated by owner]; pin count not yet counted |
-| CD ribbon | Grey ribbon, red stripe, white socket | To the CD mechanism [stated by owner] |
+| IC900 | `TC94A34FG` `1139 HAL` `009 JAPAN` `675972`, Toshiba logo, 64-pin QFP; **Y900 = 16.934 MHz** (`KDS`) beside it | Toshiba TC94A-series CD processor [I; part listed by Toshiba, no datasheet found; family = single-chip CD processors on 16.9344 MHz, [TC94A29FB](https://dtsheet.com/model/3549688)]. **Not a display driver** |
+| J602 | White FPC/FFC socket at the board edge, beside IC900 | **CD mechanism** connector [stated by owner] |
+| Faceplate ribbon | Grey ribbon, red stripe, white socket (J130x, bottom left) | **Faceplate link** [stated by owner]; wire count not yet counted (faceplate end = 14 pins) |
 | Rear board | Vertical board on pins in front of the heatsink | Rear connector (Quadlock) / power-amp board [I]; amp IC not yet read |
 | HSOP IC | Heatsink-tab HSOP near the rear board | Marking not read |
 | J701, IC850 | Empty footprints | Not fitted |
 
-Display driver: still **not found** on the main board top side [I]; next step is meter continuity from J602 pins to the chips, and the board underside.
+Display driver: still **not found** on the main board top side [I]; next step is meter continuity from the faceplate-ribbon socket pins to the chips, and the board underside.
 
-Photos: [overview](../hardware/photos/mainboard-top-overview.jpg), [IC501 + IC701](../hardware/photos/mainboard-ic501-nxp-ic701-v850.jpg), [IC701 close-up](../hardware/photos/mainboard-ic701-v850es-sj3-closeup.jpg), [IC900 / J602 / CD ribbon](../hardware/photos/mainboard-ic900-j602-cd-ribbon.jpg), [tuner cans + IC501](../hardware/photos/mainboard-tuner-cans-ic501.jpg).
+Photos: [overview](../hardware/photos/mainboard-top-overview.jpg), [IC501 + IC701](../hardware/photos/mainboard-ic501-nxp-ic701-v850.jpg), [IC701 close-up](../hardware/photos/mainboard-ic701-v850es-sj3-closeup.jpg), [IC900 / J602 / faceplate ribbon](../hardware/photos/mainboard-ic900-j602-cd-ribbon.jpg), [IC900 TC94A34FG + Y900 close-up](../hardware/photos/mainboard-ic900-tc94a34fg-y900-j602-closeup.jpg), [tuner cans + IC501](../hardware/photos/mainboard-tuner-cans-ic501.jpg).
 
 ## Logic level: probably 3.3 V, measure first
 
