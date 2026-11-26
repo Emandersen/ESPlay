@@ -1,67 +1,138 @@
 {
   "title": "Main board probing guide",
-  "intro": "Ford 6000CD (Visteon VPAELF-14A608-AD) main board, out of the radio. All steps are UNPOWERED: meter on beep / Ω only, nothing connected to 12 V. Faceplate unplugged from the grey ribbon. Tick steps and type readings as you go (saved in this browser only); then send the readings to Claude.",
+  "intro": "Ford 6000CD (Visteon VPAELF-14A608-AD) main board, out of the radio. All steps are UNPOWERED: meter on Ω only (200 Ω range; ~1 Ω = connected, \"1\"/OL = not; leads alone ≈ 0.9 Ω), nothing connected to 12 V. Faceplate unplugged from the grey ribbon. Tick steps and type readings as you go (saved in this browser only); then send the readings to Claude.",
   "images": {
-    "overview": {"src": "docs/hardware/photos/mainboard-top-overview.jpg", "caption": "Main board, top side"},
-    "ribbon": {"src": "docs/hardware/photos/mainboard-ic900-tc94a34fg-y900-j602-closeup.jpg", "caption": "Close-up: IC900, J602 (CD), V850"}
+    "overview": {
+      "src": "docs/hardware/photos/mainboard-top-overview.jpg",
+      "caption": "Main board, top side"
+    },
+    "ribbon": {
+      "src": "docs/hardware/photos/mainboard-ic900-tc94a34fg-y900-j602-closeup.jpg",
+      "caption": "Close-up: IC900, J602 (CD), V850"
+    }
   },
   "steps": [
     {
       "id": "gnd",
       "title": "1. Find a ground reference",
-      "text": "Use the metal mounting-hole rings (bottom-left) or the metal tab of IC1160 (the 3-leg ON Semi regulator right of the ribbon socket). Check they beep to each other.",
+      "text": "Meter on 200 Ω. Black on the metal ring of a mounting hole (bottom-left). Red on the metal tab of IC1160 (3-leg ON Semi regulator right of the ribbon socket). ~1 Ω = both are ground; keep black on the ring from now on.",
       "image": "overview",
       "marks": [
-        {"x": 10.3, "y": 94.3, "r": 2.2, "label": "GND hole"},
-        {"x": 40.3, "y": 91.5, "r": 2.2, "label": "IC1160 tab"}
+        {
+          "x": 10.3,
+          "y": 94.3,
+          "r": 2.2,
+          "label": "GND hole"
+        },
+        {
+          "x": 40.3,
+          "y": 91.5,
+          "r": 2.2,
+          "label": "IC1160 tab"
+        }
       ],
-      "fields": ["Hole ↔ IC1160 tab beeps? (y/n)"]
+      "fields": [
+        "Hole ↔ IC1160 tab (Ω)"
+      ]
     },
     {
       "id": "ribbon-gnd",
       "title": "2. Ribbon ground pins 1, 2, 14",
-      "text": "Probe the ribbon's free end (the plug that went into the faceplate). Red wire = pin 1. Pins 1, 2 and 14 should beep to the ground from step 1 — this proves the ribbon is straight-through and the numbering matches yesterday's faceplate map.",
+      "text": "Probe the ribbon's free end (the plug that went into the faceplate). Red wire = pin 1. Pins 1, 2 and 14 should read ~1 Ω to the ground ring (200 Ω range). If the probe will not reach a contact, push a needle or thin wire into the slot and probe that — this proves the ribbon is straight-through and the numbering matches yesterday's faceplate map.",
       "image": "overview",
       "marks": [
-        {"x": 32.6, "y": 93.3, "r": 4.5, "label": "Faceplate ribbon (red = pin 1)"}
+        {
+          "x": 32.6,
+          "y": 93.3,
+          "r": 4.5,
+          "label": "Faceplate ribbon (red = pin 1)"
+        }
       ],
-      "fields": ["Pin 1 → GND", "Pin 2 → GND", "Pin 14 → GND"]
+      "fields": [
+        "Pin 1 → GND (Ω)",
+        "Pin 2 → GND (Ω)",
+        "Pin 14 → GND (Ω)"
+      ]
     },
     {
       "id": "pin3",
       "title": "3. Pin 3 (faceplate MCU power) to ground",
-      "text": "Meter on 20k range, red on pin 3, black on ground. Should NOT beep. Write the reading (Ω), then swap the leads and write it again.",
+      "text": "20k range, red on pin 3, black on the ground ring. Should NOT read ~1 Ω. Write the reading, then swap the leads and write it again.",
       "image": "overview",
-      "marks": [{"x": 32.6, "y": 93.3, "r": 4.5, "label": "Ribbon"}],
-      "fields": ["Pin 3 → GND (Ω)", "Swapped (Ω)"]
+      "marks": [
+        {
+          "x": 32.6,
+          "y": 93.3,
+          "r": 4.5,
+          "label": "Ribbon"
+        }
+      ],
+      "fields": [
+        "Pin 3 → GND (Ω)",
+        "Swapped (Ω)"
+      ]
     },
     {
       "id": "display-lines",
       "title": "4. Display lines 5, 6, 7, 8, 11, 12 — where do they go?",
-      "text": "One probe on the ribbon pin, sweep the other along the V850 (IC701) legs first (the green box), then the parts near the ribbon socket, then the board underside. Only touch the foot of one leg at a time. Note the chip + leg (count from the dot corner) or the part ref (R…, Q…) it lands on, and the reading if it's not a clean beep.",
+      "text": "One probe on the ribbon pin, sweep the other along the V850 (IC701) legs first (the green box), then the parts near the ribbon socket, then the board underside. Only touch the foot of one leg at a time. Note the chip + leg (count from the dot corner) or the part ref (R…, Q…) it lands on, and the reading; on 200 Ω, ~1 Ω = direct connection; if nothing reads low, try 20k and write any value.",
       "image": "overview",
       "marks": [
-        {"x": 53.2, "y": 64.7, "r": 6.2, "label": "IC701 V850 legs"},
-        {"x": 32.6, "y": 93.3, "r": 4.5, "label": "Ribbon"}
+        {
+          "x": 53.2,
+          "y": 64.7,
+          "r": 6.2,
+          "label": "IC701 V850 legs"
+        },
+        {
+          "x": 32.6,
+          "y": 93.3,
+          "r": 4.5,
+          "label": "Ribbon"
+        }
       ],
-      "fields": ["Pin 5 →", "Pin 6 →", "Pin 7 →", "Pin 8 →", "Pin 11 →", "Pin 12 →"]
+      "fields": [
+        "Pin 5 →",
+        "Pin 6 →",
+        "Pin 7 →",
+        "Pin 8 →",
+        "Pin 11 →",
+        "Pin 12 →"
+      ]
     },
     {
       "id": "ic1-lines",
       "title": "5. Faceplate-MCU lines 4, 9, 10, 13",
-      "text": "Same sweep. Expect them to land on V850 legs, maybe through small series resistors — if it's not a clean beep, write the Ω value and the nearby R number.",
+      "text": "Same sweep. Expect them to land on V850 legs, maybe through small series resistors — if it does not read ~1 Ω, write the Ω value and the nearby R number.",
       "image": "overview",
       "marks": [
-        {"x": 53.2, "y": 64.7, "r": 6.2, "label": "IC701 V850 legs"},
-        {"x": 32.6, "y": 93.3, "r": 4.5, "label": "Ribbon"}
+        {
+          "x": 53.2,
+          "y": 64.7,
+          "r": 6.2,
+          "label": "IC701 V850 legs"
+        },
+        {
+          "x": 32.6,
+          "y": 93.3,
+          "r": 4.5,
+          "label": "Ribbon"
+        }
       ],
-      "fields": ["Pin 4 →", "Pin 9 →", "Pin 10 →", "Pin 13 →"]
+      "fields": [
+        "Pin 4 →",
+        "Pin 9 →",
+        "Pin 10 →",
+        "Pin 13 →"
+      ]
     },
     {
       "id": "underside",
       "title": "6. Photos of the board underside",
       "text": "If step 4 finds nothing on the top side: photograph the whole underside plus close-ups of every chip, and drop them in Downloads.",
-      "fields": ["Done? (y/n)"]
+      "fields": [
+        "Done? (y/n)"
+      ]
     }
   ]
 }
