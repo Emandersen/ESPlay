@@ -56,7 +56,7 @@ Toggle with a serial command: prints a table per ID (count, average period ms, l
 
 ## Laptop side
 
-`probe/tools/capture.py` (run in the probe shell: `canpy tools/capture.py --port /dev/ttyUSBx --label 1D_idle --expect-mac c8:f0:9e:30:5b:00`) refuses to record unless the board's banner says listen-only (and, with `--expect-mac`, that it is the probe board). It writes `captures/YYYYMMDD_HHMM_label/`:
+`probe/tools/capture.py` (run in the probe shell: `canpy tools/capture.py --port /dev/ttyUSBx --label 1D_idle`) refuses to record unless the board's banner says listen-only (and supports an optional `--expect-mac` check if you want to verify a specific board MAC). It writes `captures/YYYYMMDD_HHMM_label/`:
 
 - `frames.log`: candump log format, `(epoch.usec) slcan0 ID#DATA` (works with canplayer, cantools, python-can, SavvyCAN import)
 - `marks.log`: every key pressed while recording, with device time (write in `meta.md` what each key meant)

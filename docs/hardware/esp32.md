@@ -55,19 +55,21 @@ Sources: ESP32 chip guide 2026 (randomnerdtutorials), JLCPCB ESP32 versions guid
 
 ## Boards in hand
 
-| Board | Role |
+Both ESP32 boards are **used interchangeably** (owner, 2026-11-27: the earlier idea of dedicating one ESP32 permanently as the CAN probe was scrapped; either board can be flashed with the sniffer, sampler, desk-sender, or prototype firmware as needed).
+
+| Board | Notes |
 |---|---|
-| Older ESP32 CH340 dev board (30 pins, [Q24](../open-questions.md#questions)) | CAN sniffer during probing; can later be the "fake cluster" in [step 3](../steps/03-bench-emulation.md) |
-| New ESP32 TypeC CH340C 30-pin (ZAVE) | Main development board |
+| Older ESP32 CH340 dev board (30 pins, [Q24](../open-questions.md#questions)), micro-USB | MAC `c8:f0:9e:30:5b:00`; interchangeable |
+| New ESP32 TypeC CH340C 30-pin (ZAVE), USB-C | MAC `40:22:d8:ff:43:50`; interchangeable |
 
 ### Identified on the desk (2026-11-24)
 
 Measured 2026-11-24 with esptool (`esptool.py flash_id`) and USB descriptors, two boards connected. Both boards: **ESP32-D0WD-V3, chip revision v3.0**, dual core 240 MHz, Wi-Fi + BT, **4 MB flash**, 40 MHz crystal, **CH340 USB-serial** (measured on the desk; not a car measurement). **PSRAM: none expected** on D0WD modules [I], **not verified** (check, e.g. with a PSRAM-enabled ESP-IDF boot log, only if it ever matters [I]). Both show up as CH340 (USB ID 1a86:7523) with no unique serial number, and `/dev/ttyUSB0/1` swap between replugs: **identify boards by MAC**.
 
-| MAC | Flash maker ID | CH340 bcdDevice | Desk role (as wired 2026-11-24) | Which board |
+| MAC | Flash maker ID | CH340 bcdDevice | Which board | Role |
 |---|---|---|---|---|
-| `c8:f0:9e:30:5b:00` | 0x5E | 81.33 | **PROBE**: listen-only sniffer, module "CAR" | **Older CH340 board** (2026-11-25) |
-| `40:22:d8:ff:43:50` | 0xC4 | 2.64 | **BENCH**: desk-only test sender, module "BENCH" | **New ZAVE board** (2026-11-25) |
+| `c8:f0:9e:30:5b:00` | 0x5E | 81.33 | **Older CH340 board** (micro-USB, 2026-11-25) | Interchangeable (2026-11-27) |
+| `40:22:d8:ff:43:50` | 0xC4 | 2.64 | **New ZAVE board** (USB-C, 2026-11-25) | Interchangeable (2026-11-27) |
 
 Matched 2026-11-25: the owner unplugged the ZAVE board and esptool read `c8:f0:9e:30:5b:00` on the board left connected ([Q34](../open-questions.md#questions)). The MAC is a permanent ID: Espressif's base MAC is "pre-programmed into the ESP32 eFuse in the factory" [S, [ESP-IDF misc system API](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/misc_system_api.html)], so it is the same on any PC or USB port. Firmware can override the MAC it uses, but `esptool.py read_mac` reads the eFuse value, so it always identifies the board. `probe/tools/desk-check.sh` finds the boards by these MACs.
 

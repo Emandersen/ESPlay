@@ -8,7 +8,7 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 
 | Item | Use | Notes |
 |---|---|---|
-| ESP32 dev board, CH340 (older) | Sacrificial CAN sniffer for probing; later the "fake cluster" | ESP32-D0WD-V3 rev v3.0, 4 MB flash, 40 MHz crystal, CH340 (esptool, 2026-11-24, [ESP32](esp32.md#identified-on-the-desk-2026-11-24)); PSRAM none expected, not verified. 30 pins ([Q24](../open-questions.md#questions)). MAC `c8:f0:9e:30:5b:00`; this is the PROBE board with the listen-only sniffer ([Q34](../open-questions.md#questions)) |
+| ESP32 dev board, CH340 (older, micro-USB) | Interchangeable with the ZAVE board (sniffer, sampler, desk sender, prototype) | ESP32-D0WD-V3 rev v3.0, 4 MB flash, 40 MHz crystal, CH340 (esptool, 2026-11-24, [ESP32](esp32.md#identified-on-the-desk-2026-11-24)); PSRAM none expected, not verified. 30 pins ([Q24](../open-questions.md#questions)). MAC `c8:f0:9e:30:5b:00`; boards are used interchangeably (owner, 2026-11-27, [Q34](../open-questions.md#questions)) |
 | 2× LM-series buck converter (LM2596 class) | Bench / perfboard 12 V → 5 V | 40 V operating / 45 V abs max (TI LM2596) [S]; bench and perfboard only, not load-dump safe ([Power](power.md#component-rules)) |
 | 600-piece resistor kit | 68k + 10k ignition divider (if a wire tap is used; not 47k + 10k, [Power](power.md#component-rules)), pull-ups, series resistors | |
 | Multimeter | All probing | |
@@ -20,7 +20,7 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 
 | Item | Qty | Paid (DKK) | Use |
 |---|---|---|---|
-| ESP32 TypeC CH340C 30-pin (ZAVE Official Store), classic ESP32 | 1 | 47.06 | Main development board (BT, CAN, faceplate). Measured 2026-11-24 with esptool: ESP32-D0WD-V3 rev v3.0, dual core 240 MHz, Wi-Fi + BT, 40 MHz crystal, 4 MB flash, CH340; PSRAM none expected on D0WD, not verified. MAC `40:22:d8:ff:43:50` ([Q34](../open-questions.md#questions), [ESP32](esp32.md#identified-on-the-desk-2026-11-24)) |
+| ESP32 TypeC CH340C 30-pin (ZAVE Official Store), classic ESP32 | 1 | 47.06 | Interchangeable with the older board (sniffer, sampler, desk sender, prototype). Measured 2026-11-24 with esptool: ESP32-D0WD-V3 rev v3.0, dual core 240 MHz, Wi-Fi + BT, 40 MHz crystal, 4 MB flash, CH340; PSRAM none expected on D0WD, not verified. MAC `40:22:d8:ff:43:50` ([Q34](../open-questions.md#questions), [ESP32](esp32.md#identified-on-the-desk-2026-11-24)) |
 | SN65HVD230 CAN transceiver module (3.3 V) | 2 | 53.54 | Probing + prototype CAN. **Soldered pins-up** for Dupont. Labelled "CAR" (probe, CTX tied to 3V3) and "BENCH" (desk sender) |
 | TXS0108E 8-ch level shifter | 2 | 32.46 | Kept for **driving** 5 V faceplate lines after gutting (ESP32 the only driver); **not** for tapping a live link ([Level shifters](level-shifters.md#not-for-tapping-a-live-link)). Being soldered |
 | Dupont jumper kit, 40-pin | 1 | 26.88 | Probing and breadboard |

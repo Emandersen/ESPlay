@@ -11,7 +11,7 @@
 
 ## Needs
 
-ESP32 devkit with the listen-only sniffer (the probe board, MAC `c8:f0:9e:30:5b:00`), SN65HVD230 module marked "CAR, no term", Dupont pins for back-probing the car-side Quadlock, short twisted leads, laptop on battery.
+ESP32 devkit flashed with the listen-only sniffer (either ESP32 board; boards are interchangeable, [Q34](../open-questions.md#questions)), SN65HVD230 module marked "CAR, no term", Dupont pins for back-probing the car-side Quadlock, short twisted leads, laptop on battery.
 
 ## Wiring
 

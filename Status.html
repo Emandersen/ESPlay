@@ -42,7 +42,7 @@ Labels: <span class="tag M">M</span> measured on this car/radio · <span class="
  <div class="card"><h3>Phase</h3><div class="big">1 · Faceplate</div><span class="mut">unpowered mapping + J1 taps + sampler FW built</span></div>
  <div class="card"><h3>Next</h3><div class="big ok">Desk test &amp; car</div><span class="mut">flash sampler on an ESP32 → 10 kΩ → in-car capture</span></div>
  <div class="card"><h3>Gating fork</h3><div class="big warn">D3 (G1)</div><span class="mut">decode J1 11/12 display &amp; 4/9/10/13 key protocols</span></div>
- <div class="card"><h3>Radio</h3><div class="big">Apart</div><span class="mut">not gutted — hard gate until 1E CAN + step 2 done</span></div>
+ <div class="card"><h3>Radio</h3><div class="big ok">Reassembled</div><span class="mut">ready for in-car session (not gutted — hard gate)</span></div>
 </div>
 
 <h2>Where we are in the plan</h2>
@@ -62,7 +62,7 @@ Labels: <span class="tag M">M</span> measured on this car/radio · <span class="
 <tr><td>11-26</td><td>Main board mapped: <b>V850ES/SJ3</b> µPD70F3357 (3.3 V) <span class="tag M">M</span> <span class="tag S">S</span>, NXP 70184SC, Toshiba TC94A34FG CD processor; 14-wire grey ribbon straight-through (red = pin 1) <span class="tag M">M</span>; no display driver on either board <span class="tag M">M</span></td></tr>
 <tr><td>11-26</td><td>Display module identified: separate 6-pin module <code>VP7S7F-ASY105A-AB</code> (<code>MAJ050T001A</code>); J1 11/12 → display pads 5/4 via 150 Ω <span class="tag M">M</span>; IC1 pin 16 (PTD0) → display pads 1=3 via 1 kΩ <span class="tag M">M</span>; pad 2 = GND <span class="tag M">M</span></td></tr>
 <tr><td>11-26</td><td>Plan simplified: <b>J1 is the complete faceplate interface</b> — ESP32 replaces the main board on J1 (data on 4, 9–13 + power on 3, 5–8); internal display pad 6 tracing dropped</td></tr>
-<tr><td>11-26</td><td><b>J1 tap wires soldered</b> on faceplate J1 top side (pins 2–14, Dupont), <b class="ok">39/39 continuity &amp; bridge checks passed</b> <span class="tag M">M</span></td></tr>
+<tr><td>11-26</td><td><b>J1 tap wires soldered</b> on faceplate J1 top side (pins 2–14, Dupont), <b class="ok">39/39 continuity &amp; bridge checks passed</b> <span class="tag M">M</span>; radio reassembled enough to run for the in-car session</td></tr>
 <tr><td>11-26</td><td><b>Sampler firmware built</b> (<code>probe/sampler</code>, ok-home/logic_analyzer CLI on UART0 921600, ESP-IDF 5.5.2) with J1 channel map in <code>la_cfg.json</code></td></tr>
 <tr><td>11-27</td><td>Repo &amp; plan housekeeping: <b>ESP32 boards are now interchangeable</b> (dedicated CAN-probe ESP32 idea scrapped; neither board is locked to one job); direct GitHub remote for <code>origin</code>; research delegated to sandboxed <code>agy</code> CLI (Rule 7); permanent <code>Status.html</code> (Rule 8)</td></tr>
 </table></div>
@@ -123,17 +123,17 @@ Labels: <span class="tag M">M</span> measured on this car/radio · <span class="
 <tr><td>9</td><td><b>white</b></td><td>IC1 pin 2 (PTA0/KBI0) via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO39</b> (ch 3, input-only)</td></tr>
 <tr><td>10</td><td><b>yellow</b></td><td>IC1 pin 12 (PTB5) via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO32</b> (ch 4)</td></tr>
 <tr><td>13</td><td><b>orange</b></td><td>IC1 pin 1 (IRQ) via 1 kΩ <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO25</b> (ch 5)</td></tr>
-<tr><td>3</td><td><b>purple</b></td><td>IC1 pin 7 (VDD, ≈4.2 kΩ to GND) <span class="tag M">M</span></td><td><b>Measure only</b> (insulate; check 3 dimmer states)</td></tr>
-<tr><td>5, 6, 7, 8</td><td><b>grey, green, red, red (up)</b></td><td>Power / illumination rails? <span class="tag I">I</span></td><td><b>Measure only</b> (insulate; check headlights off / dimmer max / dimmer min)</td></tr>
+<tr><td>3</td><td><b>purple</b></td><td>IC1 pin 7 (VDD, ≈4.2 kΩ to GND) <span class="tag M">M</span></td><td><b>Measure with DMM only</b> (check 3 dimmer states; do not connect to ESP32 until voltage is known)</td></tr>
+<tr><td>5, 6, 7, 8</td><td><b>grey, green, red, red (up)</b></td><td>Power / illumination rails? <span class="tag I">I</span></td><td><b>Measure with DMM only</b> (check headlights off / dimmer max / dimmer min; do not connect to ESP32)</td></tr>
 </table></div>
 
 <h2>Next steps</h2>
 <div class="scroll"><table>
 <tr><th>#</th><th>Who</th><th>What</th><th>Status</th></tr>
 <tr><td>1</td><td>Claude</td><td>Build sampler firmware (<code>probe/sampler</code>, ok-home/logic_analyzer CLI) + J1 channel map (<code>la_cfg.json</code>)</td><td><span class="pill ok">done 11-26</span></td></tr>
-<tr><td>2</td><td>Both</td><td>Flash sampler onto an ESP32 and run desk test (no radio connected)</td><td><span class="pill warn">next</span></td></tr>
-<tr><td>3</td><td>You</td><td>Put 10 kΩ in-line on J1 signal taps (4, 9, 10, 11, 12, 13); insulate measure-only wires (3, 5, 6, 7, 8)</td><td><span class="pill warn">to do</span></td></tr>
-<tr><td>4</td><td>You</td><td>Reassemble radio enough to run (display on its 6 pads, faceplate on the 14-wire ribbon)</td><td><span class="pill warn">to do</span></td></tr>
+<tr><td>2</td><td>You</td><td>Reassemble radio enough to run (display on its 6 pads, faceplate on the 14-wire ribbon, J1 taps out)</td><td><span class="pill ok">done</span></td></tr>
+<tr><td>3</td><td>Both</td><td>Flash sampler onto an ESP32 and run desk test (no radio connected)</td><td><span class="pill warn">next</span></td></tr>
+<tr><td>4</td><td>You</td><td>Put 10 kΩ series resistors in-line on the 6 signal taps (J1 4, 9, 10, 11, 12, 13); leave power/dimmer wires (3, 5, 6, 7, 8) unplugged for the multimeter (keep bare metal pins from touching GND/each other while powered)</td><td><span class="pill warn">to do</span></td></tr>
 <tr><td>5</td><td>Both</td><td>In car (radio plugged in, ignition on, nothing transmitted): measure DC V on all wired J1 pins first (incl. 3 &amp; 5–8 at headlights off / dimmer max / dimmer min); if data lines ≤3.3 V (or 5 V via 10k/2×10k divider), connect ESP32 sampler (powered first) and capture boot, keys, dial, text changes, dimming</td><td><span class="pill warn">to do</span></td></tr>
 <tr><td>6</td><td>Claude</td><td>Decode captures → settle D3 (G1) → propose docs update → start ESP32 display + key firmware</td><td><span class="pill warn">later</span></td></tr>
 <tr><td>—</td><td>You</td><td>Order 1 kΩ resistor pack (for cleaner edges if 10 kΩ rounds off fast signals) &amp; bench supply</td><td><span class="pill warn">shopping</span></td></tr>
