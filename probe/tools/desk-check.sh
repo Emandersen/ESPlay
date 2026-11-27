@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Desk CAN test: flash sniffer + desk-sender, record with capture.py, verify with soakcheck.py.
 # Run inside `nix develop` from probe/:  bash tools/desk-check.sh <seconds> <label> [noflash]
-# Boards are found by MAC (ttyUSB numbers move around):
-#   PROBE (sniffer, listen-only)  40:22:d8:ff:43:50  ZAVE USB-C board (owner, 2026-11-25)
-#   BENCH (desk-sender, desk only) c8:f0:9e:30:5b:00  older micro-USB board
+# Boards are interchangeable (owner, 2026-11-27); for this two-board desk test, default MAC mapping:
+#   sniffer (listen-only)  40:22:d8:ff:43:50  ZAVE USB-C board (override with SNIFFER_MAC)
+#   sender (desk only)     c8:f0:9e:30:5b:00  older micro-USB board (override with SENDER_MAC)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 secs=${1:-120}; label=${2:-desk}; flash=${3:-flash}
-PROBE_MAC=40:22:d8:ff:43:50; BENCH_MAC=c8:f0:9e:30:5b:00
+PROBE_MAC=${SNIFFER_MAC:-40:22:d8:ff:43:50}; BENCH_MAC=${SENDER_MAC:-c8:f0:9e:30:5b:00}
 PROBE=""; BENCH=""
 for p in /dev/ttyUSB*; do
   mac=$(esptool.py --port "$p" read_mac 2>/dev/null | grep -m1 "MAC:" | awk '{print $2}')

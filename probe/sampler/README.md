@@ -1,9 +1,9 @@
-# Faceplate sampler (BENCH ESP32)
+# Faceplate sampler (ESP32)
 
 Passive logic analyser for the step-2 in-car faceplate session
 ([docs/steps/02-bench-faceplate.md](../../docs/steps/02-bench-faceplate.md)).
 Firmware = [ok-home/logic_analyzer](https://github.com/ok-home/logic_analyzer) in CLI mode, UART0 921600.
-It only reads pins; nothing is driven.
+It only reads pins; nothing is driven. Either ESP32 board can be flashed with this firmware.
 
 ## Channel map (`tools/la_cfg.json`)
 
@@ -24,7 +24,7 @@ J1 3, 5, 6, 7, 8 are **not** connected.
 
 ```sh
 cd probe/sampler
-idf.py build flash            # BENCH board, e.g. -p /dev/ttyUSB0
+idf.py build flash            # either ESP32 board, e.g. -p /dev/ttyUSB0
 cd tools
 canpy logic_analyzer_cli.py la_cfg.json   # writes capture.bin
 ```
