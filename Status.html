@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project status</title>
+<title>Project status — ESP32-hijack</title>
 <style>
 :root{--bg:#fbfbf9;--fg:#1c1c1a;--mut:#666;--card:#f0efeb;--line:#d6d4cc;--ok:#1e8449;--warn:#b9770e;--bad:#c0392b;--blue:#2e6da4}
 @media (prefers-color-scheme:dark){:root{--bg:#151514;--fg:#ecebe6;--mut:#a09f99;--card:#20201e;--line:#3a3935;--ok:#52c47e;--warn:#e3a33b;--bad:#ff6b5b;--blue:#6aa7e0}}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0 auto;max-width:980px;padding:24px 16px 64px}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;margin:0 auto;max-width:980px;padding:24px 16px 64px}
 h1{font-size:1.6em;margin:0 0 4px} h2{font-size:1.2em;margin:30px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .sub,.mut{color:var(--mut)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .card{background:var(--card);border-radius:8px;padding:12px 16px}
 .card h3{margin:0 0 4px;font-size:1em}
 .big{font-size:1.5em;font-weight:700}
-.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)} .blue{color:var(--blue)}
 table{border-collapse:collapse;width:100%;font-size:.93em}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mut);font-weight:600}
@@ -21,80 +21,133 @@ th{color:var(--mut);font-weight:600}
 .ph{flex:1;min-width:150px;border-radius:8px;padding:10px;border:2px solid var(--line)}
 .ph.now{border-color:var(--ok)} .ph b{display:block}
 .pill{display:inline-block;font-size:.75em;font-weight:700;padding:1px 7px;border-radius:10px;border:1px solid currentColor}
+.tag{display:inline-block;font-size:.75em;font-weight:700;padding:1px 6px;border-radius:4px;border:1px solid currentColor}
+.M{color:var(--ok)} .S{color:var(--blue)} .I{color:var(--warn)} .U{color:var(--bad)}
+svg{width:100%;min-width:640px;height:auto;display:block;margin:8px 0}
+svg text{fill:var(--fg);font:12px system-ui,sans-serif}
+svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .w{stroke:var(--fg);stroke-width:1.5;fill:none}
+svg .sig{stroke:var(--blue);stroke-width:2.5;fill:none}
+svg .ic{stroke:var(--warn);stroke-width:2.5;fill:none}
+svg .gnd{stroke:var(--mut);stroke-width:1.5;fill:none;stroke-dasharray:4 3}
+svg .unk{stroke:var(--bad);stroke-width:2;fill:none;stroke-dasharray:2 3}
+svg .mut{fill:var(--mut)}
+code{background:var(--card);padding:1px 5px;border-radius:4px;font-size:.9em}
 </style></head><body>
 <h1>ESP32-hijack — status</h1>
-<p class="sub">Ford Mondeo Mk4 · 6000CD (BS7T-18C815-AF) · 2026-11-26 · source: docs/status.md, roadmap, decisions.</p>
+<p class="sub">Ford Mondeo Mk4 · 6000CD (BS7T-18C815-AF, serial V014474, code 6701) · 2026-11-27 · source: docs/status.md, roadmap, decisions.<br>
+Labels: <span class="tag M">M</span> measured on this car/radio · <span class="tag S">S</span> sourced · <span class="tag I">I</span> inferred · <span class="tag U">U</span> unverified / unknown.</p>
 
 <div class="grid">
- <div class="card"><h3>Phase</h3><div class="big">1 · Faceplate</div><span class="mut">unpowered mapping done</span></div>
- <div class="card"><h3>Next</h3><div class="big ok">In-car capture</div><span class="mut">radio out, plugged in, ignition on</span></div>
- <div class="card"><h3>Blocker</h3><div class="big warn">Recorder FW</div><span class="mut">BENCH ESP32 sampler not set up yet</span></div>
- <div class="card"><h3>Radio</h3><div class="big">Apart</div><span class="mut">not gutted — hard gate</span></div>
+ <div class="card"><h3>Phase</h3><div class="big">1 · Faceplate</div><span class="mut">unpowered mapping + J1 taps + sampler FW built</span></div>
+ <div class="card"><h3>Next</h3><div class="big ok">Desk test &amp; car</div><span class="mut">flash sampler on BENCH → 10 kΩ → in-car capture</span></div>
+ <div class="card"><h3>Gating fork</h3><div class="big warn">D3 (G1)</div><span class="mut">decode J1 11/12 display &amp; 4/9/10/13 key protocols</span></div>
+ <div class="card"><h3>Radio</h3><div class="big">Apart</div><span class="mut">not gutted — hard gate until 1E CAN + step 2 done</span></div>
 </div>
 
 <h2>Where we are in the plan</h2>
 <div class="phase">
- <div class="ph now"><b>1 · Faceplate</b><span class="mut">teardown ✔ → capture → decide D3 → ESP32 drives display + buttons</span></div>
- <div class="ph"><b>2 · Core app</b><span class="mut">BT audio/calls, metadata on display, nav (parallel, desk)</span></div>
- <div class="ph"><b>3 · CAN</b><span class="mut">capture + Convers+ emulation (deferred)</span></div>
- <div class="ph"><b>4 · Car</b><span class="mut">integration, audio/DSP, final PCB</span></div>
+ <div class="ph now"><b>1 · Faceplate (Step 2)</b><span class="mut">unpowered teardown ✔ → J1 taps ✔ → sampler FW ✔ → desk test → in-car voltage &amp; capture → decide D3</span></div>
+ <div class="ph"><b>2 · Core app (Step 3)</b><span class="mut">BT audio/calls, metadata on stock red display, buttons/SWC, nav (parallel on breadboard, fused 12 V)</span></div>
+ <div class="ph"><b>3 · CAN (1D/1E, Stages A–F)</b><span class="mut">deferred milestone: fix A9/A10 tap (pull A-block / 2.8 mm / pigtail) → capture → Convers+ emulation</span></div>
+ <div class="ph"><b>4 · Car (Steps 4–6)</b><span class="mut">in-car perfboard integration, audio/DSP/amps (no factory amp, F23), final cavity PCB</span></div>
 </div>
 
 <h2>Done</h2>
 <div class="scroll"><table>
 <tr><th>When</th><th>What</th></tr>
-<tr><td>11-24/25</td><td>CAN probe rig built and desk-tested (1 h soak, 0 lost); boards identified</td></tr>
-<tr><td>11-25</td><td>First car session: radio ID'd, code 6701 works, grounds/+12 V measured; CAN tap had no contact → CAN deferred</td></tr>
-<tr><td>11-25/26</td><td>Faceplate teardown: IC1 = MC68HRC908JL3E, J1 14-pin map</td></tr>
-<tr><td>11-26</td><td>Main board mapped: V850ES/SJ3 (3.3 V), NXP 70184SC, Toshiba TC94A34FG CD; no display driver anywhere</td></tr>
-<tr><td>11-26</td><td>Display = separate 6-pin module; J1 11/12 → display via 150 Ω; IC1 → display pads 1/3 via 1 kΩ</td></tr>
-<tr><td>11-26</td><td>14-wire ribbon straight-through (red = pin 1); docs corrected (11/12 = display, not backlight)</td></tr>
-<tr><td>11-26</td><td><b>J1 tap wires soldered</b> (pins 2–14, Dupont), <b class="ok">39/39 checks passed</b></td></tr>
-<tr><td>11-26</td><td>Rules: lean researcher subagent; interactive checklist pages opened in Chrome</td></tr>
+<tr><td>11-24/25</td><td>CAN probe rig built and desk-tested (1 h soak: 2,038,216 frames, 0 lost); R2 desoldered from CAR module and re-tested (33,361 frames, 0 lost); boards ID'd: ZAVE <code>40:22:d8:ff:43:50</code> = PROBE (listen-only), older <code>c8:f0:9e:30:5b:00</code> = BENCH</td></tr>
+<tr><td>11-25</td><td>First car session: Convers+ filmed; radio ID'd (Visteon 6000CD <code>BS7T-18C815-AF</code>, serial <code>V014474</code>); <b>code <code>6701</code> confirmed working</b> <span class="tag M">M</span>; no DTCs; no factory amp <span class="tag M">M</span> (F23); A11/A12 GND = BK/BU <span class="tag M">M</span>, A15 +12 V = plain grey <span class="tag M">M</span>; CAN tap had no contact (0 frames) → CAN deferred, faceplate moved first (F21)</td></tr>
+<tr><td>11-25/26</td><td>Faceplate unpowered teardown: IC1 = <b>MC68HRC908JL3E</b> (no LCD driver, runs at 3 V or 5 V) <span class="tag M">M</span> <span class="tag S">S</span>; J1 14-pin connector mapped; self-built radio confirmed, CD-changer/CD-drive routes rejected (F22)</td></tr>
+<tr><td>11-26</td><td>Main board mapped: <b>V850ES/SJ3</b> µPD70F3357 (3.3 V) <span class="tag M">M</span> <span class="tag S">S</span>, NXP 70184SC, Toshiba TC94A34FG CD processor; 14-wire grey ribbon straight-through (red = pin 1) <span class="tag M">M</span>; no display driver on either board <span class="tag M">M</span></td></tr>
+<tr><td>11-26</td><td>Display module identified: separate 6-pin module <code>VP7S7F-ASY105A-AB</code> (<code>MAJ050T001A</code>); J1 11/12 → display pads 5/4 via 150 Ω <span class="tag M">M</span>; IC1 pin 16 (PTD0) → display pads 1=3 via 1 kΩ <span class="tag M">M</span>; pad 2 = GND <span class="tag M">M</span></td></tr>
+<tr><td>11-26</td><td>Plan simplified: <b>J1 is the complete faceplate interface</b> — ESP32 replaces the main board on J1 (data on 4, 9–13 + power on 3, 5–8); internal display pad 6 tracing dropped</td></tr>
+<tr><td>11-26</td><td><b>J1 tap wires soldered</b> on faceplate J1 top side (pins 2–14, Dupont), <b class="ok">39/39 continuity &amp; bridge checks passed</b> <span class="tag M">M</span></td></tr>
+<tr><td>11-26</td><td><b>Sampler firmware built</b> (<code>probe/sampler</code>, ok-home/logic_analyzer CLI on UART0 921600, ESP-IDF 5.5.2) with J1 channel map in <code>la_cfg.json</code></td></tr>
+<tr><td>11-27</td><td>Repo &amp; rules housekeeping: direct GitHub remote for <code>origin</code>; research delegated to sandboxed <code>agy</code> CLI (Rule 7); permanent <code>Status.html</code> (Rule 8)</td></tr>
 </table></div>
 
-<h2>Faceplate — known vs unknown</h2>
-<div class="grid">
- <div class="card"><h3 class="ok">Known</h3>
+<h2>Faceplate J1 interface &amp; sampler channel map</h2>
+<div class="scroll"><svg viewBox="0 0 900 310" role="img" aria-label="Connection diagram: main board to faceplate J1 to IC1 and display">
+  <rect class="box" x="10" y="20" width="205" height="270" rx="8"/>
+  <text x="24" y="44" font-weight="700">Main board (3.3 V MCU)</text>
+  <text x="24" y="64">IC701 V850ES/SJ3</text>
+  <text x="24" y="82">IC501 NXP · IC900 CD DSP</text>
+  <text x="24" y="100" class="mut">replaced by ESP32 on J1</text>
+  <rect class="box" x="450" y="20" width="170" height="120" rx="8"/>
+  <text x="462" y="44" font-weight="700">IC1 MC68HRC908JL3E</text>
+  <text x="462" y="62" class="mut">keys · dial · LEDs?</text>
+  <rect class="box" x="450" y="165" width="170" height="125" rx="8"/>
+  <text x="462" y="189" font-weight="700">Display pads (1–6)</text>
+  <text x="462" y="207" class="mut">by R181/R182 (150 Ω)</text>
+  <rect class="box" x="680" y="165" width="210" height="125" rx="8"/>
+  <text x="692" y="189" font-weight="700">Display module (6-pin)</text>
+  <text x="692" y="207">VP7S7F-ASY105A-AB</text>
+  <text x="692" y="225" class="mut">driver inside module [I]</text>
+  <text x="240" y="15" class="mut">14-wire ribbon → J1 (red = pin 1, straight-through; tapped on faceplate J1 top)</text>
+  <path class="ic" d="M215 105 H450"/><text x="225" y="99">J1 4, 9, 10, 13 → IC1 (1 kΩ / 150 Ω) [data]</text>
+  <path class="w" d="M215 132 H450"/><text x="225" y="126">J1 3 → IC1 VDD (≈4.2 kΩ to GND) [measure V]</text>
+  <path class="sig" d="M215 210 H450"/><text x="225" y="204">J1 11 → pad 5 (150 Ω) [display data/clk]</text>
+  <path class="sig" d="M215 237 H450"/><text x="225" y="231">J1 12 → pad 4 (150 Ω) [display data/clk]</text>
+  <path class="gnd" d="M215 275 H450"/><text x="225" y="269">J1 1, 2, 14 = GND → pad 2</text>
+  <path class="ic" d="M535 140 V165"/><text x="543" y="157">IC1 PTD0 → pads 1=3 (1 kΩ)</text>
+  <path class="w" d="M620 225 H680"/>
+  <path class="unk" d="M215 172 H330"/><text x="225" y="166">J1 5–8: power / illumination? [measure 3 dimmer states]</text>
+</svg></div>
+
+<div class="grid" style="margin-top:12px">
+ <div class="card"><h3 class="ok">Known <span class="tag M">M</span></h3>
  <ul style="margin:4px 0 0 18px;padding:0">
-  <li>J1 pin map: GND 1/2/14, IC1 supply 3, IC1 lines 4/9/10/13</li>
-  <li>Display lines 11/12 (likely 2-wire serial)</li>
-  <li>Display pads: 2 GND, 4/5 signals, 1=3 IC1</li>
-  <li>No display driver on either board</li></ul></div>
- <div class="card"><h3 class="warn">Unknown</h3>
+  <li>J1 pin map: GND 1/2/14, IC1 VDD 3, IC1 lines 4/9/10/13</li>
+  <li>Display lines J1 11/12 → pads 5/4 via 150 Ω (likely 2-wire serial <span class="tag I">I</span>)</li>
+  <li>IC1 PTD0 (pin 16) → display pads 1=3 via 1 kΩ; pad 2 = GND</li>
+  <li>No display driver chip on faceplate or main board</li>
+  <li>J1 tap wires soldered (pins 2–14) &amp; 39/39 verified</li>
+ </ul></div>
+ <div class="card"><h3 class="warn">Unknown (for in-car session)</h3>
  <ul style="margin:4px 0 0 18px;padding:0">
-  <li>Logic voltage (3.3 or 5 V)</li>
-  <li>Display + key protocols</li>
-  <li>J1 5–8 and display pad 6 (power / illumination?)</li>
-  <li>LCD vs VFD, character set</li></ul></div>
+  <li>Voltages on J1 3, 5–8 (3.3 V, 5 V, or 8–14 V LED rail?)</li>
+  <li>Which pin among 3, 5–8 changes across the 3 dimmer states</li>
+  <li>Logic level on data lines 4, 9–13 (3.3 V vs 5 V)</li>
+  <li>Display protocol on 11/12 &amp; key/dial protocol on 4/9/10/13</li>
+  <li>Display type (LCD vs VFD) and character set (K11)</li>
+ </ul></div>
 </div>
+
+<div class="scroll" style="margin-top:12px"><table>
+<tr><th>J1 pin</th><th>Tap wire colour</th><th>Faceplate target</th><th>In-car action / BENCH ESP32 sampler</th></tr>
+<tr><td>14, 2 (1)</td><td><b>black</b></td><td>GND (IC1 VSS, display pad 2) <span class="tag M">M</span></td><td>Common GND to BENCH ESP32 (no resistor)</td></tr>
+<tr><td>11</td><td><b>blue</b></td><td>Display pad 5 via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO34</b> (ch 0, input-only)</td></tr>
+<tr><td>12</td><td><b>blue (points up)</b></td><td>Display pad 4 via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO35</b> (ch 1, input-only)</td></tr>
+<tr><td>4</td><td><b>brown</b></td><td>IC1 pin 15 (PTB4) via 1 kΩ <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO36</b> (ch 2, input-only)</td></tr>
+<tr><td>9</td><td><b>white</b></td><td>IC1 pin 2 (PTA0/KBI0) via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO39</b> (ch 3, input-only)</td></tr>
+<tr><td>10</td><td><b>yellow</b></td><td>IC1 pin 12 (PTB5) via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO32</b> (ch 4)</td></tr>
+<tr><td>13</td><td><b>orange</b></td><td>IC1 pin 1 (IRQ) via 1 kΩ <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO25</b> (ch 5)</td></tr>
+<tr><td>3</td><td><b>purple</b></td><td>IC1 pin 7 (VDD, ≈4.2 kΩ to GND) <span class="tag M">M</span></td><td><b>Measure only</b> (insulate; check 3 dimmer states)</td></tr>
+<tr><td>5, 6, 7, 8</td><td><b>grey, green, red, red (up)</b></td><td>Power / illumination rails? <span class="tag I">I</span></td><td><b>Measure only</b> (insulate; check headlights off / dimmer max / dimmer min)</td></tr>
+</table></div>
 
 <h2>Next steps</h2>
 <div class="scroll"><table>
 <tr><th>#</th><th>Who</th><th>What</th><th>Status</th></tr>
-<tr><td>1</td><td>You</td><td>10 kΩ in-line on 4, 9, 10, 11, 12, 13; insulate 3, 5, 6, 7, 8</td><td><span class="pill warn">to do</span></td></tr>
-<tr><td>2</td><td>Claude</td><td>Recorder firmware (ok-home/logic_analyzer) on BENCH ESP32 + colour → GPIO wiring sheet</td><td><span class="pill warn">to do</span></td></tr>
-<tr><td>3</td><td>Both</td><td>Desk test of the recorder (no radio)</td><td><span class="pill warn">to do</span></td></tr>
-<tr><td>4</td><td>You</td><td>Reassemble radio enough to run (display, faceplate on ribbon)</td><td><span class="pill warn">to do</span></td></tr>
-<tr><td>5</td><td>Both</td><td>In car: voltage check page first, then capture (boot, keys, dial, text, dimming)</td><td><span class="pill warn">to do</span></td></tr>
-<tr><td>6</td><td>Claude</td><td>Decode captures → decide D3 → docs</td><td><span class="pill warn">later</span></td></tr>
-<tr><td>—</td><td>You</td><td>Order 1 kΩ resistors (cleaner captures)</td><td><span class="pill warn">shopping</span></td></tr>
+<tr><td>1</td><td>Claude</td><td>Build sampler firmware (<code>probe/sampler</code>, ok-home/logic_analyzer CLI) + J1 channel map (<code>la_cfg.json</code>)</td><td><span class="pill ok">done 11-26</span></td></tr>
+<tr><td>2</td><td>Both</td><td>Flash sampler onto BENCH ESP32 (<code>c8:f0:9e:30:5b:00</code>) and run desk test (no radio connected)</td><td><span class="pill warn">next</span></td></tr>
+<tr><td>3</td><td>You</td><td>Put 10 kΩ in-line on J1 signal taps (4, 9, 10, 11, 12, 13); insulate measure-only wires (3, 5, 6, 7, 8)</td><td><span class="pill warn">to do</span></td></tr>
+<tr><td>4</td><td>You</td><td>Reassemble radio enough to run (display on its 6 pads, faceplate on the 14-wire ribbon)</td><td><span class="pill warn">to do</span></td></tr>
+<tr><td>5</td><td>Both</td><td>In car (radio plugged in, ignition on, nothing transmitted): measure DC V on all wired J1 pins first (incl. 3 &amp; 5–8 at headlights off / dimmer max / dimmer min); if data lines ≤3.3 V (or 5 V via 10k/2×10k divider), connect BENCH ESP32 (powered first) and capture boot, keys, dial, text changes, dimming</td><td><span class="pill warn">to do</span></td></tr>
+<tr><td>6</td><td>Claude</td><td>Decode captures → settle D3 (G1) → propose docs update → start ESP32 display + key firmware</td><td><span class="pill warn">later</span></td></tr>
+<tr><td>—</td><td>You</td><td>Order 1 kΩ resistor pack (for cleaner edges if 10 kΩ rounds off fast signals) &amp; bench supply</td><td><span class="pill warn">shopping</span></td></tr>
 </table></div>
 
-<h2>Open decisions</h2>
+<h2>Open decisions &amp; key questions</h2>
 <div class="scroll"><table>
-<tr><th>#</th><th>Decision</th><th>Decided by</th></tr>
-<tr><td>D3</td><td>Faceplate protocol / driver location — gating fork G1</td><td>The in-car capture</td></tr>
-<tr><td>D2</td><td>Factory amp present?</td><td>Looked "no amp" in car session; formal check pending</td></tr>
-<tr><td>D4 / D7</td><td>Call quality / one ESP32 or two</td><td>Bench + road tests</td></tr>
-<tr><td>D5</td><td>How far Convers+ emulation gets</td><td>CAN milestone (deferred)</td></tr>
-<tr><td>D6</td><td>Audio chain (DSP/amps)</td><td>Step 5, budget</td></tr>
-<tr><td>D8</td><td>Mic: reuse factory or new</td><td>Step 1C bias check</td></tr>
+<tr><th>#</th><th>Decision / question</th><th>Current state &amp; how it is decided</th></tr>
+<tr><td><b>D3 (G1)</b></td><td>Faceplate protocol speed &amp; driver architecture</td><td>Main board drives display over J1 11/12; IC1 scans keys/dial over J1 4/9/10/13 <span class="tag M">M</span> <span class="tag I">I</span>. In-car capture settles whether one ESP32 drives J1 directly.</td></tr>
+<tr><td><b>D1</b></td><td>Resistive vs CAN radio plug</td><td>Sourced as CAN plug <span class="tag S">S</span>; step 1C measurement on A16 confirms.</td></tr>
+<tr><td><b>D4 / D7</b></td><td>Call quality / one ESP32 vs two on final PCB</td><td>Decided by bench CPU/heap tests (step 3) and road test (step 4).</td></tr>
+<tr><td><b>D5</b></td><td>Convers+ emulation depth</td><td>Deferred to Phase 3 (CAN milestone, stages A–F).</td></tr>
+<tr><td><b>D6</b></td><td>Audio chain (DSP / amps)</td><td>No factory amp (<b>F23</b> <span class="tag M">M</span>, was D2); 4-ch vs 8-ch DSP decided in step 5.</td></tr>
+<tr><td><b>D8</b></td><td>Hands-free mic (factory C12 vs new INMP441/MAX9814)</td><td>Decided by step 1C bias check on C12.</td></tr>
+<tr><td><b>Q1</b></td><td>Casing MODEL "CD345 - MCA PREMIUM" vs 6000CD <code>BS7T-18C815-AF</code></td><td>Unresolved label conflict <span class="tag M">M</span>; unit is physically a 6000CD oval (V850ES/SJ3 + MC68HRC908JL3E) with no factory amp (F23).</td></tr>
 </table></div>
-
-<h2>Housekeeping</h2>
-<ul>
-<li>GitHub mirror fails on push (needs your login) — you're updating it by hand.</li>
-<li>Reports in the project root: faceplate-status, mainboard-probing, j1-soldering (checker), this one.</li>
-</ul>
 </body></html>
