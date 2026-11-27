@@ -4,6 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-27 — Recorded in-car powered faceplate J1 DC voltage measurements (3 dimmer states on J1-3/5/6/7 + signal voltages on J1-4/9/10/11/12/13; J1-8 tap detached [U]; radio metal frame confirmed same GND as J1-2 [M]): J1-11/12 (4.9 V, active on key/dial), J1-4 (4.3 V), J1-9/10 (4.9 V) require 10k/20k dividers; J1-13 (3.3 V) requires 10 kΩ series only; J1-5 is 11.49–12.05 V rail; J1-3/6/7 are ~3.07 V steady (logs/faceplate-log.md, car/faceplate-display.md, status.md)
 - 2026-11-27 — Dedicated CAN-probe ESP32 idea scrapped (owner): both ESP32 boards (ZAVE `40:22:d8:ff:43:50` and older `c8:f0:9e:30:5b:00`) are used interchangeably for any role; radio reassembled enough for the in-car J1 session; sampler desk test skipped; status.md updated with 2026-11-26/27 progress (status.md, hardware/esp32.md, hardware/inventory.md, open-questions.md, steps/00-desk-prep.md, steps/01d-can-listen.md, firmware/can-sniffer-spec.md)
 - 2026-11-26 — Sampler firmware built (probe/sampler), channel map recorded; desk test pending (status.md)
 - 2026-11-26 — Open questions Q19-Q22 updated with today's findings (ribbon, no driver chip, 3.3 V main MCU, key path lead); roadmap row 11 marks the in-car session as primary (open-questions.md, steps/roadmap.md)

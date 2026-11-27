@@ -14,8 +14,8 @@
 | Driver on faceplate or main board | Neither: no driver chip on the faceplate or main-board PCBs (both sides photographed) [M, photos 2026-11-26]. The display is a **separate 6-pin module** (`VP7S7F-ASY105A-AB`) connecting at 6 pads by R181 (pad 1 nearest R181, pad 2 = GND [M]); driver probably inside the module [I]. Display pad map [M, display removed, unpowered]: **1 = 3** (joined, ~1 Ω) → **IC1 pin 16 (PTD0/ADC11) via ~1 kΩ** (20k range; diode mode ~990 mV; ~1.9 V one way to GND, OL the other); **2 GND**; **4 = J1 12 via ~150 Ω**; **5 = J1 11 via ~150 Ω**; **6 = unknown** (no low reading to GND, J1 3/5-8, any IC1 leg or Q3/Q103/Q104/Q171; no diode reading to GND). Meaning [I]: 1/3 = a display control/sense line from IC1 (PTD0 is I/O or ADC per the [datasheet](https://datasheet.chipsmall.com/MC908JL3ECPE/325222.pdf) pin table) — the ~1.9 V is probably IC1's protection diodes seen through 1 kΩ; 6 = probably display supply or backlight fed through a part not yet probed. J1 pins 3 and 5-8 do not reach the pads at 200 Ω [M]. No chip or blob visible on the display module [M, owner]. Two signal lines suggest a 2-wire serial link (clock + data) to a driver inside the module [I] |
 | Faceplate has its own microcontroller? | **Yes: IC1** (above). Probably keys/encoder/LEDs and a software serial link to the main board over pins 4, 9, 10, 13 [I] |
 | Connector type (FFC / FPC / board-to-board / wires), pin count, pitch (mm, calipers) | White SMD header, **14 contacts in one row**, solder tails alternating front/back [M, photo]; pitch not measured (≈1.25 mm guess [U]). Pin 1 = end nearest IC1. Main-board side: **14-wire grey ribbon, red = pin 1, straight-through** (ribbon pins 1, 2, 14 ~1 Ω to main-board GND; pin 3 ~4.2 kΩ to GND both ways) [M, 2026-11-26] |
-| Logic level (3.3 V / 5 V); expected 3.3 V [I] | Not measured. IC1 runs at 5 V or 3 V [S, datasheet]; an automotive HC08 at full speed suggests 5 V is possible, so the "expected 3.3 V" lead is weakened [I]. Measure before any ESP32 wire |
-| Supplies needed (V, mA) | |
+| Logic level (3.3 V / 5 V); expected 3.3 V [I] | **Mixed 3.3 V / 5 V [M, 2026-11-27]:** J1-3 (IC1 pin 7), J1-6 and J1-7 read **3.06–3.09 V** steady; J1-13 (IC1 IRQ, driven by main board V850) reads **3.3 V**; but display lines **J1-11, 12** and IC1 lines **J1-9, 10** idle at **4.9 V** (and **J1-4** at **4.3 V**), so 5 of the 6 data lines are **5 V logic** (require 10k/20k voltage dividers to ESP32; J1-13 uses 10 kΩ series only). (Note: J1-8 `red-up` tap wire detached before measurement, so whether J1-8 carries a 5 V rail is still [U]) |
+| Supplies needed (V, mA) | J1-3 = **3.07 V** steady; J1-6 = **3.07–3.09 V** steady; J1-7 = **3.06–3.07 V** steady; J1-5 = **12.05 V** (lights off) / **11.49 V** (lights on, dim max) / **11.55 V** (lights on, dim min) [M, 2026-11-27]; J1-8 unmeasured (tap wire detached) [U] |
 | Backlight type (LED/bulb) and supply | |
 | Buttons: matrix / ladder / serial from a faceplate MCU | |
 | Knobs: rotary encoders (A/B) or pots | |
@@ -33,20 +33,20 @@ Unpowered continuity map, owner 2026-11-25/26, faceplate only (radio main board 
 
 | Pin | Function (guess → confirmed) | V unpowered | V powered | DMM class | Ω to GND | Connects to | Tap (series R / divider / none) | Signal (file, level, rate) | Label |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | **GND** | | | | | IC1 pin 3 (VSS), 1.0 Ω | | | [M] |
-| 2 | **GND** | | | | | IC1 pin 3 (VSS), 0.9 Ω | | | [M] |
-| 3 | **IC1 supply** (5 V or 3 V, unknown) | | | | | IC1 pin 7 (VDD), 3.2 Ω (≈2 Ω above leads: small series R or ferrite [I]) | | | [M] |
-| 4 | Signal IC1 ↔ main board [I] | | | | | IC1 pin 15 (PTB4/ADC4) via **1 kΩ** | | | [M] |
-| 5 | Display line? [I] | | | | | Not IC1 (OL on all 28 legs, 20k); not joined to 6/7/8; diode OL both ways | | | [M] |
-| 6 | Display line? [I] | | | | | Same as pin 5 | | | [M] |
-| 7 | Display line? [I] | | | | | Same as pin 5 | | | [M] |
-| 8 | Display line? [I] | | | | | Same as pin 5 | | | [M] |
-| 9 | Signal IC1 ↔ main board (interrupt-capable) [I] | | | | | IC1 pin 2 (PTA0/KBI0) via **150 Ω** | | | [M] |
-| 10 | Signal IC1 ↔ main board [I] | | | | | IC1 pin 12 (PTB5/ADC5) via **150 Ω** | | | [M] |
-| 11 | **Display signal** → display pad 5 via ~150 Ω (R181/R182) [M, 2026-11-26]; was guessed "transistor/backlight" (corrected) | | | | | Not IC1; diode 1058 mV (GND→pin), OL swapped (probably protection on the line [I]); **~150 Ω to display pad 5** (≈ two junctions) | | | [M] |
-| 12 | **Display signal** → display pad 4 via ~150 Ω (R181/R182) [M, 2026-11-26] | | | | | Not IC1; diode 1196 mV, OL swapped; **~150 Ω to display pad 4** | | | [M] |
-| 13 | Main board → IC1 interrupt ("data coming"/wake) [I] | | | | | IC1 pin 1 (IRQ) via **1 kΩ** | | | [M] |
-| 14 | **GND** | | | | | IC1 pin 3 (VSS), 0.9 Ω | | | [M] |
+| 1 | **GND** | 0 V | 0 V | GND | 1.0 Ω | IC1 pin 3 (VSS), 1.0 Ω; common with radio metal frame [M] | Common GND (via 2/14/frame) | | [M] |
+| 2 | **GND** | 0 V | 0 V | GND | 0.9 Ω | IC1 pin 3 (VSS), 0.9 Ω; **same GND as radio metal frame/chassis [M, 2026-11-27]** | Common GND (no R) | | [M] |
+| 3 | **IC1 supply** (3.07 V confirmed) | 0 V | **3.07 V** (off / max / min) | Steady supply (~3.1 V) | ~4.2 kΩ (ribbon attached) | IC1 pin 7 (VDD), 3.2 Ω (≈2 Ω above leads: small series R or ferrite [I]) | none (supply) | | [M] |
+| 4 | Signal IC1 ↔ main board [I] | 0 V | **4.3 V** | 5 V-class idle logic | OL | IC1 pin 15 (PTB4/ADC4) via **1 kΩ** | **10 kΩ / 20 kΩ divider** → GPIO36 | | [M] |
+| 5 | **~12 V power / backlight rail** [M] | 0 V | **12.05 V** (lights off) / **11.49 V** (dim max) / **11.55 V** (dim min) | 8–14 V rail (never connect) | OL | Not IC1 (OL on all 28 legs, 20k); not joined to 6/7/8; diode OL both ways | **none (12 V — do not connect)** | | [M] |
+| 6 | **~3.1 V steady rail** [M] | 0 V | **3.07 V** (off) / **3.07 V** (max) / **3.09 V** (min) | Steady supply (~3.1 V) | OL | Same as pin 5 | none (supply) | | [M] |
+| 7 | **~3.1 V steady rail** [M] | 0 V | **3.06 V** (off) / **3.07 V** (max) / **3.07 V** (min) | Steady supply (~3.1 V) | OL | Same as pin 5 | none (supply) | | [M] |
+| 8 | Display / 5 V line? (tap wire detached before measurement) [U] | 0 V | not measured (tap detached) [U] | [U] | OL | Same as pin 5 | none | | [M/U] |
+| 9 | Signal IC1 ↔ main board (interrupt-capable) [I] | 0 V | **4.9 V** | 5 V idle logic | OL | IC1 pin 2 (PTA0/KBI0) via **150 Ω** | **10 kΩ / 20 kΩ divider** → GPIO39 | | [M] |
+| 10 | Signal IC1 ↔ main board [I] | 0 V | **4.9 V** | 5 V idle logic | OL | IC1 pin 12 (PTB5/ADC5) via **150 Ω** | **10 kΩ / 20 kΩ divider** → GPIO32 | | [M] |
+| 11 | **Display signal** → display pad 5 via ~150 Ω (R181/R182) [M] | 0 V | **4.9 V** (jumps on key/dial activity) | Active 5 V data/clock | OL | Not IC1; diode 1058 mV (GND→pin), OL swapped; **~150 Ω to display pad 5** | **10 kΩ / 20 kΩ divider** → GPIO34 | | [M] |
+| 12 | **Display signal** → display pad 4 via ~150 Ω (R181/R182) [M] | 0 V | **4.9 V** (jumps on key/dial activity) | Active 5 V data/clock | OL | Not IC1; diode 1196 mV, OL swapped; **~150 Ω to display pad 4** | **10 kΩ / 20 kΩ divider** → GPIO35 | | [M] |
+| 13 | Main board → IC1 interrupt ("data coming"/wake) [I] | 0 V | **3.3 V** | 3.3 V idle logic | OL | IC1 pin 1 (IRQ) via **1 kΩ** | **10 kΩ series only** → GPIO25 | | [M] |
+| 14 | **GND** | 0 V | 0 V | GND | 0.9 Ω | IC1 pin 3 (VSS), 0.9 Ω | Common GND (no R) | | [M] |
 
 ## J1 tap wires (2026-11-26)
 

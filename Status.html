@@ -65,6 +65,7 @@ Labels: <span class="tag M">M</span> measured on this car/radio · <span class="
 <tr><td>11-26</td><td><b>J1 tap wires soldered</b> on faceplate J1 top side (pins 2–14, Dupont), <b class="ok">39/39 continuity &amp; bridge checks passed</b> <span class="tag M">M</span>; radio reassembled enough to run for the in-car session</td></tr>
 <tr><td>11-26</td><td><b>Sampler firmware built</b> (<code>probe/sampler</code>, ok-home/logic_analyzer CLI on UART0 921600, ESP-IDF 5.5.2) with J1 channel map in <code>la_cfg.json</code></td></tr>
 <tr><td>11-27</td><td>Repo &amp; plan housekeeping: <b>ESP32 boards are now interchangeable</b> (dedicated CAN-probe ESP32 idea scrapped; neither board is locked to one job); direct GitHub remote for <code>origin</code>; research delegated to sandboxed <code>agy</code> CLI (Rule 7); permanent <code>Status.html</code> (Rule 8)</td></tr>
+<tr><td>11-27</td><td><b>In-car J1 voltage check done</b> <span class="tag M">M</span>: <b>J1-3 (Purple) = 3.07 V</b> steady; <b>J1-5 (Grey) = 12.05 V (off) / 11.49 V (dim max) / 11.55 V (dim min)</b>; <b>J1-6 (Green) = 3.07–3.09 V</b> steady; <b>J1-7 (Red) = 3.06–3.07 V</b> steady; J1-8 (Red-up) tap detached <span class="tag U">U</span>. Signal lines: <b>J1-11 &amp; J1-12 (Blue/Blue-up) = 4.9 V</b> (fluctuate on key/dial activity — active 2-wire display bus!); <b>J1-4 (Brown) = 4.3 V</b>; <b>J1-9 (White) = 4.9 V</b>; <b>J1-10 (Yellow) = 4.9 V</b>; <b>J1-13 (Orange, IC1 IRQ) = 3.3 V</b>. Five 4.3–4.9 V lines use 10k/20k dividers; J1-13 uses 10 kΩ series only</td></tr>
 </table></div>
 
 <h2>Faceplate J1 interface &amp; sampler channel map</h2>
@@ -115,16 +116,18 @@ Labels: <span class="tag M">M</span> measured on this car/radio · <span class="
 </div>
 
 <div class="scroll" style="margin-top:12px"><table>
-<tr><th>J1 pin</th><th>Tap wire colour</th><th>Faceplate target</th><th>In-car action / ESP32 sampler</th></tr>
-<tr><td>14, 2 (1)</td><td><b>black</b></td><td>GND (IC1 VSS, display pad 2) <span class="tag M">M</span></td><td>Common GND to ESP32 (no resistor)</td></tr>
-<tr><td>11</td><td><b>blue</b></td><td>Display pad 5 via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO34</b> (ch 0, input-only)</td></tr>
-<tr><td>12</td><td><b>blue (points up)</b></td><td>Display pad 4 via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO35</b> (ch 1, input-only)</td></tr>
-<tr><td>4</td><td><b>brown</b></td><td>IC1 pin 15 (PTB4) via 1 kΩ <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO36</b> (ch 2, input-only)</td></tr>
-<tr><td>9</td><td><b>white</b></td><td>IC1 pin 2 (PTA0/KBI0) via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO39</b> (ch 3, input-only)</td></tr>
-<tr><td>10</td><td><b>yellow</b></td><td>IC1 pin 12 (PTB5) via 150 Ω <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO32</b> (ch 4)</td></tr>
-<tr><td>13</td><td><b>orange</b></td><td>IC1 pin 1 (IRQ) via 1 kΩ <span class="tag M">M</span></td><td>After V check (≤3.3 V): via 10 kΩ → <b>GPIO25</b> (ch 5)</td></tr>
-<tr><td>3</td><td><b>purple</b></td><td>IC1 pin 7 (VDD, ≈4.2 kΩ to GND) <span class="tag M">M</span></td><td><b>Measure with DMM only</b> (check 3 dimmer states; do not connect to ESP32 until voltage is known)</td></tr>
-<tr><td>5, 6, 7, 8</td><td><b>grey, green, red, red (up)</b></td><td>Power / illumination rails? <span class="tag I">I</span></td><td><b>Measure with DMM only</b> (check headlights off / dimmer max / dimmer min; do not connect to ESP32)</td></tr>
+<tr><th>J1 pin</th><th>Tap wire colour</th><th>Faceplate target</th><th>Measured DC V <span class="tag M">M</span></th><th>In-car action / ESP32 sampler</th></tr>
+<tr><td>14, 2 (1)</td><td><b>black</b></td><td>GND (IC1 VSS, display pad 2, <b>radio metal frame</b>) <span class="tag M">M</span></td><td>0 V</td><td>Common GND to ESP32 (no resistor; radio frame is also GND)</td></tr>
+<tr><td>11</td><td><b>blue</b></td><td>Display pad 5 via 150 Ω <span class="tag M">M</span></td><td><b>4.9 V</b> (active on key/dial!)</td><td><b>10 kΩ / 20 kΩ divider</b> → <b>GPIO34</b> (ch 0, input-only)</td></tr>
+<tr><td>12</td><td><b>blue (points up)</b></td><td>Display pad 4 via 150 Ω <span class="tag M">M</span></td><td><b>4.9 V</b> (active on key/dial!)</td><td><b>10 kΩ / 20 kΩ divider</b> → <b>GPIO35</b> (ch 1, input-only)</td></tr>
+<tr><td>4</td><td><b>brown</b></td><td>IC1 pin 15 (PTB4) via 1 kΩ <span class="tag M">M</span></td><td><b>4.3 V</b></td><td><b>10 kΩ / 20 kΩ divider</b> → <b>GPIO36</b> (ch 2, input-only)</td></tr>
+<tr><td>9</td><td><b>white</b></td><td>IC1 pin 2 (PTA0/KBI0) via 150 Ω <span class="tag M">M</span></td><td><b>4.9 V</b></td><td><b>10 kΩ / 20 kΩ divider</b> → <b>GPIO39</b> (ch 3, input-only)</td></tr>
+<tr><td>10</td><td><b>yellow</b></td><td>IC1 pin 12 (PTB5) via 150 Ω <span class="tag M">M</span></td><td><b>4.9 V</b></td><td><b>10 kΩ / 20 kΩ divider</b> → <b>GPIO32</b> (ch 4)</td></tr>
+<tr><td>13</td><td><b>orange</b></td><td>IC1 pin 1 (IRQ) via 1 kΩ <span class="tag M">M</span></td><td><b>3.3 V</b></td><td><b>10 kΩ series only</b> → <b>GPIO25</b> (ch 5)</td></tr>
+<tr><td>3</td><td><b>purple</b></td><td>IC1 pin 7 (VDD, ≈4.2 kΩ to GND) <span class="tag M">M</span></td><td><b>3.07 V</b> (steady off/max/min)</td><td>Power supply rail (do not connect to ESP32 GPIO)</td></tr>
+<tr><td>5</td><td><b>grey</b></td><td>Bypasses IC1 <span class="tag M">M</span></td><td><b>12.05 V</b> (off) / <b>11.49 V</b> (max) / <b>11.55 V</b> (min)</td><td><b>~12 V rail — never connect to ESP32</b></td></tr>
+<tr><td>6, 7</td><td><b>green, red</b></td><td>Bypasses IC1 <span class="tag M">M</span></td><td><b>3.07–3.09 V</b> / <b>3.06–3.07 V</b> steady</td><td>~3.1 V rails (do not connect to ESP32 GPIO)</td></tr>
+<tr><td>8</td><td><b>red (points up)</b></td><td>Bypasses IC1 <span class="tag M">M</span></td><td>Not measured (tap wire detached) <span class="tag U">U</span></td><td>Unmeasured tonight</td></tr>
 </table></div>
 
 <h2>Next steps</h2>

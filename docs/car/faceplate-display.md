@@ -88,9 +88,21 @@ Labels are drawn on the photos; meanings follow the tables above (measured [M] u
 | ![](../hardware/photos/faceplate-back-display-annotated.jpg) | Faceplate back: IC1, display connector (6 pads, pad 1 nearest R181), R181/R182 150 Ω, TP3xx test points |
 | ![](../hardware/photos/display-module-annotated.jpg) | Display module VP7S7F-ASY105A-AB, 6 pins |
 
-## Logic level: probably 3.3 V, measure first
+## Logic level: mixed 3.3 V and 5 V (measured 2026-11-27)
 
-The main MCU seen is 3.3 V [S, GR], so the front link is **probably 3.3 V logic** [I, medium]. **Weakened 2026-11-26:** the faceplate MCU (IC1, MC68HRC908JL3E) runs at 5 V or 3 V [S, datasheet], so 5 V on the faceplate side is possible [I]; measure. The LED/backlight supply on the ribbon is probably higher (around 8-12 V switched) [U]. So **level shifters are not the default: they wait for the step-2 measurement** ([Q21](../open-questions.md#questions), [Level shifters](../hardware/level-shifters.md#when-needed)). Because the MCU is 3.3 V, an ESP32 input can probably watch the lines directly through a 1-2.2 kΩ series resistor (ESP32 powered first; never through the TXS0108E, [Level shifters](../hardware/level-shifters.md#not-for-tapping-a-live-link)), but only **after** a multimeter check shows no line above 3.3 V [I] (ESP32 max input VDD + 0.3 V ≈ 3.6 V [S], [ESP32](../hardware/esp32.md#electrical-limits-esp32-d0wd-v3)).
+In-car powered multimeter check on the J1 tap wires (2026-11-27) [M] ([Faceplate log](../logs/faceplate-log.md#connector-pin-table)):
+- **Power / illumination candidates (3 dimmer states — lights off / lights on + dim max / lights on + dim min):**
+  - **J1-3 (Purple, IC1 pin 7):** **3.07 V / 3.07 V / 3.07 V** (steady ~3.1 V supply) [M].
+  - **J1-5 (Grey):** **12.05 V / 11.49 V / 11.55 V** (~12 V rail; shifts slightly when headlights turn on) [M].
+  - **J1-6 (Green):** **3.07 V / 3.07 V / 3.09 V** (steady ~3.1 V rail) [M].
+  - **J1-7 (Red):** **3.06 V / 3.07 V / 3.07 V** (steady ~3.1 V rail) [M].
+  - **J1-8 (Red-up):** tap wire detached at solder joint before the in-car measurement; not yet measured [U].
+- **Signal lines (6 channels):**
+  - **J1-11 (Blue, display pad 5)** and **J1-12 (Blue-up, display pad 4):** both idle at **4.9 V** and **fluctuate on the DMM whenever buttons or the rotary dial are operated** [M] — confirms J1-11/12 are the active 2-wire display serial bus and run at **5 V logic** (require 10 kΩ / 20 kΩ dividers for the ESP32 sampler).
+  - **J1-4 (Brown, IC1 PTB4):** **4.3 V** [M]; **J1-9 (White, IC1 PTA0/KBI0):** **4.9 V** [M]; **J1-10 (Yellow, IC1 PTB5):** **4.9 V** [M] — **5 V-class logic** (require 10 kΩ / 20 kΩ dividers for the ESP32 sampler).
+  - **J1-13 (Orange, IC1 IRQ):** **3.3 V** [M] — driven by the 3.3 V main-board V850 MCU (safe with a 10 kΩ series resistor only).
+
+Because 5 of the 6 signal lines (`J1-4, 9, 10, 11, 12`) are 4.3–4.9 V, **button-PCB level shifting is needed** for 5 V lines when driving/reading J1 from the 3.3 V ESP32 ([Q21](../open-questions.md#questions), [Level shifters](../hardware/level-shifters.md#when-needed)), while tapping them with the ESP32 sampler uses passive **10 kΩ (series) / 20 kΩ (to GND)** dividers (never the TXS0108E, [Level shifters](../hardware/level-shifters.md#not-for-tapping-a-live-link)).
 
 Key reading: unknown. The GR binary UARTs at 3.3 V make a **serial front link plausible**: a key-scan LCD driver such as the Sanyo/ON LC758xx (the LC75806PT has 30-key scan and 304 segments [S, [datasheet](https://datasheetspdf.com/datasheet/LC75806PT.html)]) or a small front MCU [I, no Ford-specific evidence].
 
