@@ -4,7 +4,7 @@
 
 Docs changes only (project progress is in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
-- 2026-11-27 — Dedicated CAN-probe ESP32 idea scrapped (owner): both ESP32 boards (ZAVE `40:22:d8:ff:43:50` and older `c8:f0:9e:30:5b:00`) are used interchangeably for any role; radio reassembled enough for the in-car J1 session; status.md updated with 2026-11-26/27 progress (status.md, hardware/esp32.md, hardware/inventory.md, open-questions.md, steps/00-desk-prep.md, steps/01d-can-listen.md, firmware/can-sniffer-spec.md)
+- 2026-11-27 — Dedicated CAN-probe ESP32 idea scrapped (owner): both ESP32 boards (ZAVE `40:22:d8:ff:43:50` and older `c8:f0:9e:30:5b:00`) are used interchangeably for any role; radio reassembled enough for the in-car J1 session; sampler desk test skipped; status.md updated with 2026-11-26/27 progress (status.md, hardware/esp32.md, hardware/inventory.md, open-questions.md, steps/00-desk-prep.md, steps/01d-can-listen.md, firmware/can-sniffer-spec.md)
 - 2026-11-26 — Sampler firmware built (probe/sampler), channel map recorded; desk test pending (status.md)
 - 2026-11-26 — Open questions Q19-Q22 updated with today's findings (ribbon, no driver chip, 3.3 V main MCU, key path lead); roadmap row 11 marks the in-car session as primary (open-questions.md, steps/roadmap.md)
 - 2026-11-26 — Annotated photos (5 labelled images + interface diagram SVG) and 5 main-board underside photos added; "cd-ribbon" photo renamed to "faceplate-ribbon" (it shows the faceplate ribbon); D2 → F23 "no factory amp" [M, visual] (car/faceplate-display.md, logs/faceplate-log.md, decisions.md)

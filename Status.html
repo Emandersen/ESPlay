@@ -40,14 +40,14 @@ Labels: <span class="tag M">M</span> measured on this car/radio · <span class="
 
 <div class="grid">
  <div class="card"><h3>Phase</h3><div class="big">1 · Faceplate</div><span class="mut">unpowered mapping + J1 taps + sampler FW built</span></div>
- <div class="card"><h3>Next</h3><div class="big ok">Desk test &amp; car</div><span class="mut">flash sampler on an ESP32 → 10 kΩ → in-car capture</span></div>
+ <div class="card"><h3>Next</h3><div class="big ok">10 kΩ &amp; car</div><span class="mut">add 10 kΩ on 6 J1 taps + flash sampler → in-car capture</span></div>
  <div class="card"><h3>Gating fork</h3><div class="big warn">D3 (G1)</div><span class="mut">decode J1 11/12 display &amp; 4/9/10/13 key protocols</span></div>
  <div class="card"><h3>Radio</h3><div class="big ok">Reassembled</div><span class="mut">ready for in-car session (not gutted — hard gate)</span></div>
 </div>
 
 <h2>Where we are in the plan</h2>
 <div class="phase">
- <div class="ph now"><b>1 · Faceplate (Step 2)</b><span class="mut">unpowered teardown ✔ → J1 taps ✔ → sampler FW ✔ → desk test → in-car voltage &amp; capture → decide D3</span></div>
+ <div class="ph now"><b>1 · Faceplate (Step 2)</b><span class="mut">unpowered teardown ✔ → J1 taps ✔ → sampler FW ✔ → 10 kΩ + flash → in-car voltage &amp; capture → decide D3</span></div>
  <div class="ph"><b>2 · Core app (Step 3)</b><span class="mut">BT audio/calls, metadata on stock red display, buttons/SWC, nav (parallel on breadboard, fused 12 V)</span></div>
  <div class="ph"><b>3 · CAN (1D/1E, Stages A–F)</b><span class="mut">deferred milestone: fix A9/A10 tap (pull A-block / 2.8 mm / pigtail) → capture → Convers+ emulation</span></div>
  <div class="ph"><b>4 · Car (Steps 4–6)</b><span class="mut">in-car perfboard integration, audio/DSP/amps (no factory amp, F23), final cavity PCB</span></div>
@@ -132,10 +132,9 @@ Labels: <span class="tag M">M</span> measured on this car/radio · <span class="
 <tr><th>#</th><th>Who</th><th>What</th><th>Status</th></tr>
 <tr><td>1</td><td>Claude</td><td>Build sampler firmware (<code>probe/sampler</code>, ok-home/logic_analyzer CLI) + J1 channel map (<code>la_cfg.json</code>)</td><td><span class="pill ok">done 11-26</span></td></tr>
 <tr><td>2</td><td>You</td><td>Reassemble radio enough to run (display on its 6 pads, faceplate on the 14-wire ribbon, J1 taps out)</td><td><span class="pill ok">done</span></td></tr>
-<tr><td>3</td><td>Both</td><td>Flash sampler onto an ESP32 and run desk test (no radio connected)</td><td><span class="pill warn">next</span></td></tr>
-<tr><td>4</td><td>You</td><td>Put 10 kΩ series resistors in-line on the 6 signal taps (J1 4, 9, 10, 11, 12, 13); leave power/dimmer wires (3, 5, 6, 7, 8) unplugged for the multimeter (keep bare metal pins from touching GND/each other while powered)</td><td><span class="pill warn">to do</span></td></tr>
-<tr><td>5</td><td>Both</td><td>In car (radio plugged in, ignition on, nothing transmitted): measure DC V on all wired J1 pins first (incl. 3 &amp; 5–8 at headlights off / dimmer max / dimmer min); if data lines ≤3.3 V (or 5 V via 10k/2×10k divider), connect ESP32 sampler (powered first) and capture boot, keys, dial, text changes, dimming</td><td><span class="pill warn">to do</span></td></tr>
-<tr><td>6</td><td>Claude</td><td>Decode captures → settle D3 (G1) → propose docs update → start ESP32 display + key firmware</td><td><span class="pill warn">later</span></td></tr>
+<tr><td>3</td><td>You</td><td>Flash sampler (<code>probe/sampler</code>) onto an ESP32; put 10 kΩ series resistors in-line on the 6 signal taps (J1 4, 9, 10, 11, 12, 13); leave power/dimmer wires (3, 5, 6, 7, 8) unplugged for the multimeter</td><td><span class="pill warn">next</span></td></tr>
+<tr><td>4</td><td>Both</td><td>In car (radio plugged in, ignition on, nothing transmitted): measure DC V on all wired J1 pins first (incl. 3 &amp; 5–8 at headlights off / dimmer max / dimmer min); if data lines ≤3.3 V (or 5 V via 10k/2×10k divider), connect ESP32 sampler (powered first) and capture boot, keys, dial, text changes, dimming</td><td><span class="pill warn">to do</span></td></tr>
+<tr><td>5</td><td>Claude</td><td>Decode captures → settle D3 (G1) → propose docs update → start ESP32 display + key firmware</td><td><span class="pill warn">later</span></td></tr>
 <tr><td>—</td><td>You</td><td>Order 1 kΩ resistor pack (for cleaner edges if 10 kΩ rounds off fast signals) &amp; bench supply</td><td><span class="pill warn">shopping</span></td></tr>
 </table></div>
 
