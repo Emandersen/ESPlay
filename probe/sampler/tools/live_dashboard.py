@@ -86,9 +86,13 @@ def find_serial_port(preferred="/dev/ttyUSB0"):
     return preferred
 
 
-def analyze_bin(raw_bytes, clk_hz):
-    """Analyze 8-channel 1-byte-per-sample logic analyzer capture."""
-    n = len(raw_bytes)
+def analyze_bin(raw_bytes, clk_hz, chn=16):
+    """Analyze 16-channel (2 bytes/sample little-endian) or 8-channel logic analyzer capture."""
+    if chn == 16:
+        samples = [raw_bytes[i] | (raw_bytes[i + 1] << 8) for i in range(0, len(raw_bytes) - 1, 2)]
+    else:
+        samples = list(raw_bytes)
+    n = len(samples)
     if n == 0:
         return {"samples": 0, "channels": {}}
 
@@ -100,7 +104,7 @@ def analyze_bin(raw_bytes, clk_hz):
     out_ch = {}
     for ch_idx, info in channels.items():
         mask = 1 << info["bit"]
-        vals = [1 if (b & mask) else 0 for b in raw_bytes]
+        vals = [1 if (b & mask) else 0 for b in samples]
         high_cnt = sum(vals)
         edges = 0
         first_edge = None
@@ -179,7 +183,7 @@ def run_esp32_capture(port, trg_gpio, edg, clk_hz, smp, tmo_sec, out_filepath):
         "smp": str(smp),
         "clk": str(clk_hz),
         "tmo": str(tmo_sec),
-        "chn": "8",
+        "chn": "16",
         "ram": "0",
     }
     ser = serial.Serial(port, 921600, timeout=float(tmo_sec) + 8.0)
