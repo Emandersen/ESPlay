@@ -48,24 +48,35 @@ Unpowered continuity map, owner 2026-11-25/26, faceplate only (radio main board 
 | 13 | Main board → IC1 interrupt ("data coming"/wake) [I] | 0 V | **3.3 V** | 3.3 V idle logic | OL | IC1 pin 1 (IRQ) via **1 kΩ** | **10 kΩ series only** → GPIO25 | | [M] |
 | 14 | **GND** | 0 V | 0 V | GND | 0.9 Ω | IC1 pin 3 (VSS), 0.9 Ω | Common GND (no R) | | [M] |
 
-## J1 tap wires (2026-11-26)
+## J1 tap wires (2026-11-26) & 4-wire probing harness (2026-11-28)
 
-Dupont leads soldered on faceplate J1, top side; pin 1 not wired (same GND as 2 and 14). Same-colour pairs: the even pin (12, 8) is the wire pointing towards the larger side of the PCB. Unpowered checks (200 Ω): each wire ↔ its pin ~1 Ω, all neighbours OL, all signals ↔ GND OL, 14 ↔ 2 ~1 Ω, blue ↔ blue and red ↔ red OL — **39/39 passed** [M].
+Dupont leads soldered on faceplate J1, top side (**male Dupont pins `♂` at the free ends** [M]); pin 1 not wired (same GND as 2, 14, and the radio's metal frame/chassis [M]). Same-colour pairs: the even pin (12, 8) is the wire pointing towards the larger side of the PCB. Unpowered checks (200 Ω): each wire ↔ its pin ~1 Ω, all neighbours OL, all signals ↔ GND OL, 14 ↔ 2 ~1 Ω, blue ↔ blue and red ↔ red OL — **39/39 passed** [M]. Note: J1-8 (`red-up`) detached at its J1 solder joint before the 2026-11-27 car session and was removed to prevent shorts.
 
-| J1 pin | Wire | Use in the in-car session |
-|---|---|---|
-| 14, 2 | black | GND (no resistor) |
-| 13 | orange | ESP32 via 10 kΩ |
-| 12 | blue (points up) | ESP32 via 10 kΩ — display |
-| 11 | blue | ESP32 via 10 kΩ — display |
-| 10 | yellow | ESP32 via 10 kΩ |
-| 9 | white | ESP32 via 10 kΩ |
-| 8 | red (points up) | measure first |
-| 7 | red | measure first |
-| 6 | green | measure first |
-| 5 | grey | measure first |
-| 4 | brown | ESP32 via 10 kΩ |
-| 3 | purple | measure first (IC1 supply) |
+| J1 pin | Wire (male `♂` end) | Measured V (2026-11-27) [M] | Use in the in-car session |
+|---|---|---|---|
+| 14, 2 | black | 0 V (same GND as metal radio frame) | GND (no resistor) |
+| 13 | orange | **3.3 V** | ESP32 `GPIO 25` (`pin5`) via **10 kΩ inline only** |
+| 12 | blue (points up) | **4.9 V** (jumps on key/dial) | ESP32 via **10k/20k divider** — display pad 4 |
+| 11 | blue | **4.9 V** (jumps on key/dial) | ESP32 via **10k/20k divider** — display pad 5 |
+| 10 | yellow | **4.9 V** | ESP32 via **10k/20k divider** — IC1 PTB5 |
+| 9 | white | **4.9 V** | ESP32 via **10k/20k divider** — IC1 PTA0/KBI0 |
+| 8 | red (points up) | detached before measurement [U] | skipped |
+| 7 | red | **3.06–3.07 V** steady (off/max/min) | power rail (do not connect to ESP32) |
+| 6 | green | **3.07–3.09 V** steady (off/max/min) | power rail (do not connect to ESP32) |
+| 5 | grey | **12.05 V** (off) / **11.49 V** (max) / **11.55 V** (min) | **~12 V rail — never connect to ESP32** |
+| 4 | brown | **4.3 V** | ESP32 via **10k/20k divider** — IC1 PTB4 |
+| 3 | purple | **3.07 V** steady (off/max/min) | IC1 VDD supply (do not connect to ESP32) |
+
+### 4-wire soldered `♀ ↔ ♀` probing harness (2026-11-28) [M]
+
+Because both the J1 tap wires and the ESP32 dev-board headers have **male pins (`♂`)** and 9× `10 kΩ` resistors were on hand, a reusable **4-wire Female-to-Female (`♀ ↔ ♀`) probing harness** was soldered and verified on the desk using **7× `10 kΩ` resistors** (leaving 2 spares) — **9/9 ohm checks passed** [M, 2026-11-28]:
+
+| Harness wire (`♀ ↔ ♀`) | Circuit | Desk DMM readings [M] | ESP32 `♀` end ( stays connected) | Radio J1 `♀` end (3-run plan in car) |
+|---|---|---|---|---|
+| **Divider A (`Purple`)** | `10 kΩ` inline + `2× 10 kΩ` (`20 kΩ`) to `Black GND` | Inline = **8.7 kΩ**; **Taped ESP32 `♀` → GND = 19.6 kΩ**; **Untaped J1 `♀` → GND = 31 kΩ** | **Taped `♀`** → **`GPIO 34`** (`pin0`) | **Untaped `♀`** → Run A: `J1-11 (Blue)` · Run B: `J1-9 (White)` · Run C: `J1-4 (Brown)` |
+| **Divider B (`Yellow`)** | `10 kΩ` inline + `2× 10 kΩ` (`20 kΩ`) to `Black GND` | Inline = **9.4 kΩ**; **Taped ESP32 `♀` → GND = 19.6 kΩ**; **Untaped J1 `♀` → GND = 29.5 kΩ** | **Taped `♀`** → **`GPIO 35`** (`pin1`) | **Untaped `♀`** → Run A: `J1-12 (Blue-up)` · Run B: `J1-10 (Yellow)` · Run C: `J1-9 (White)` |
+| **3.3 V Line (`Orange`)** | `10 kΩ` inline only (no GND leg) | Inline = **9.1 kΩ**; to GND = **OL** | **`GPIO 25`** (`pin5`) | **`J1-13 (Orange)`** (stays connected for all runs) |
+| **Common GND (`Black`)** | `0 Ω` straight through + catches both `20 kΩ` pull-downs | End-to-end = **1.1 Ω** | **`ESP32 GND`** | **`J1-2` or `J1-14 (Black)`** (stays connected for all runs) |
 
 ## Signal captures
 
