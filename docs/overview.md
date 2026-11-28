@@ -21,13 +21,15 @@ Evidence labels ([S], [I], [U], [M], [stated], unknown) are explained in [Workin
 
 ## Goal
 
-Keep the stock **faceplate, display, buttons and knobs** (and cover), so the dash looks factory. Remove everything else in the radio (only the button PCB stays). The new electronics are **mounted inside the radio cavity**, behind the stock faceplate ([F18](decisions.md#made)). Put in:
+Keep the stock **faceplate, display, buttons and knobs** (and cover), so the dash looks factory. Remove everything else in the radio (only the button PCB stays). The new electronics are **mounted inside the radio cavity**, behind the stock faceplate ([F18](decisions.md#made)), using a **2-Board Universal Radio-Modernisation PCB stack** ([F9](decisions.md#made), [F25](decisions.md#made), all SMD parts factory-assembled via PCBA and only large through-hole parts hand-soldered):
 
-- an **ESP32** (classic ESP32, firmware in ESP-IDF, no Rust, no Arduino, [F17](decisions.md#made)) that drives the stock (red) display and reads the stock buttons ([F20](decisions.md#made): no replacement display)
-- **Bluetooth** music (A2DP) with track info (AVRCP) and hands-free calls (HFP)
-- simple **turn-by-turn prompts** from the phone (Android)
-- an **aftermarket DSP and amps**, with active speakers and a sub
-- **radio emulation on CAN** so the Convers+ cluster keeps showing source and track text (fixed requirement, added 2026-11-16)
+- **Board 1 — Universal Audio, Bluetooth, Mic, DSP & Built-in Power Amp Core (`ESP32 #1`):**
+  - **Bluetooth** music (`A2DP`) with track info (`AVRCP`), hands-free calls (`HFP`), **microphone front-end** (`I2S1`), simple **turn-by-turn navigation prompts** over `BLE`, and a **live `BLE` DSP & Amp Tuning App**
+  - **On-board all-digital `I²S + I²C` DSP & Class-D Amplifier Stage:** `1..4× TI TAS5825M` (`up to 8 channels × 50–65 W RMS` digital-input Class-D amps with built-in 96 kHz hardware DSP for active crossovers, 15-band EQ, time alignment, and limiters across all 8 Mondeo door speakers, powered by an on-board `12 V → 24 V` boost converter) + **`1× TI PCM5122/5142` Smart Subwoofer DAC → Sub RCA Line-Out** (digital bass level, crossover, and phase modulation right at the Sub RCA output, no analog inline bass knob)
+- **Board 2 — Universal Faceplate, Car Extremities & Extension-Host Board (`ESP32 #2`):**
+  - Drives the stock red segmented display (`125 kHz` I²C `0x70` on `J1-11/12`), reads all 25 buttons and controls backlight PWM (`2.4 kHz` I²C + `IRQ` on `J1-9/10/13`), and reads the rotary volume encoder (`J1-6/7/8`) ([F20](decisions.md#made), [F24](decisions.md#made)) — with multi-voltage digital/analog GPIO banks adaptable to any non-LED vintage faceplate
+  - Reads **SWC** (`B6/B8` ladder), controls stock-like outputs (`A13` GND, `B2` switched 12 V), and includes an **on-board MM-CAN transceiver (`A9/A10`)** for **Convers+ cluster emulation** ([F2](decisions.md#made)) that **can also be programmed OFF** for standalone/non-CAN operation
+  - Exposes an **Extension Module Bus (`SPI + UART + I²C + ADC/GPIO + Power`)** to plug in sensors, custom modules, or a **3rd ESP32 co-processor** (e.g. for digital TFT displays or offloading)
 
 It should be **as seamless and stock-seeming as possible**, and the stock radio must stay re-fittable during development.
 

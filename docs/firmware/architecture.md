@@ -8,7 +8,21 @@
 
 **ESP-IDF only, also for bench tests; no Arduino** (owner, 2026-11-24, [Q32](../open-questions.md#questions)). **Classic ESP32 only for now**; the S3 split below is a later option.
 
-## Tasks
+## Two-MCU Modular Split ([F25](../decisions.md#made), 2026-11-28)
+
+Under the **2-Board Universal Radio Modernisation Architecture** ([Baseboard and final PCB](../hardware/baseboard-pcb.md#universal-2-board-final-pcb-architecture-f9-f25)):
+
+1. **`ESP32 #1` — On Board 1 (Permanent Audio, Bluetooth, Mic & DSP/Amp Core):**
+   - **Core 0:** Bluetooth Classic (`Bluedroid`: `A2DP` audio sink, `AVRCP` track metadata/controls, `HFP` hands-free call client) + **`BLE` GATT server** (receives turn-by-turn navigation prompts AND hosts the live **BLE DSP & Amp Tuning App** for 8-channel crossovers, 15-band EQ, time alignment, and Sub RCA bass modulation).
+   - **Core 1:** Audio pipeline (`A2DP` PCM → `I2S0` stereo output to the `1..4× TAS5825M` digital Class-D amps and `PCM5122/5142` Sub DAC; `HFP` voice SCO ↔ `I2S1` microphone input; real-time `I²C` biquad filter coefficient calculation & register updates to `0x4A` and `0x4C..0x4F`; `NVS` preset storage for presets `1–6`; `UART` link to `ESP32 #2` on Board 2).
+2. **`ESP32 #2` — On Board 2 (Universal Faceplate, Car Extremities & Extension-Host Controller):**
+   - Runs **zero Bluetooth stack**, giving 100% deterministic real-time response for hardware interfaces:
+   - **Faceplate driver task:** drives the stock display and reads buttons/knobs/dimming (for the Ford 6000CD `J1` profile: `125 kHz` I²C master to `0x70` `PCF8576` display on `J1-11/12`; `2.4 kHz` 6-byte I²C + `3.3 V` active-LOW `IRQ` to `IC1` on `J1-9/10/13`; hardware `PCNT` quadrature decoder + button input for the rotary volume knob on `J1-6/7/8`; [F24](../decisions.md#made)).
+   - **Car extremities task:** reads the **SWC resistor ladder (`Quadlock B6/B8`)** on `ADC1`, controls **`B2` antenna remote** and amp-remote sequencing, and reads optional analog ignition/illumination inputs.
+   - **MM-CAN task (feature-flagged ON/OFF in firmware):** when CAN mode is enabled, receives `0x285` ignition and `0x287/0x289` illumination on `A9/A10` and runs Convers+ radio emulation (from Stage C onward); **when programmed OFF**, the radio runs standalone without requiring any CAN bus.
+   - **Extension Module Bus task (`SPI + UART + I²C + ADC/GPIO`):** communicates with any optional add-on modules plugged into Board 2's extension header — including a **3rd ESP32 co-processor** (e.g. for driving a digital TFT screen or gauges) or external sensors.
+
+## Tasks (Logical Breakdown Across Board 1 & Board 2)
 
 | Task | Core | Job |
 |---|---|---|

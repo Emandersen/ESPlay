@@ -1,8 +1,29 @@
-# Audio and DSP
+# Audio, DSP and On-Board Class-D Amplifiers
 
-[Index](../INDEX.md) · Decision D6 in [Decisions](../decisions.md#open) · See also: [Speakers and sub](speakers-and-sub.md) · [Bluetooth](../firmware/bluetooth.md) · [Pin plan](../firmware/pin-plan.md) · [Power](power.md)
+[Index](../INDEX.md) · Decision **F25** (was D6/D7) in [Decisions](../decisions.md#made) · See also: [Baseboard and final PCB](baseboard-pcb.md) · [Speakers and sub](speakers-and-sub.md) · [Bluetooth](../firmware/bluetooth.md) · [Pin plan](../firmware/pin-plan.md) · [Power](power.md)
 
-## Basics
+## Target Architecture (2026-11-28, [F25](../decisions.md#made)): All-Digital `I²S + I²C` Audio Backplane on Board 1
+
+To achieve the **cleanest possible sound (zero analog traces between MCU and speaker amplifiers)**, **full modularity (scales from 2 to 8 amplified channels + Sub RCA on the same PCB)**, and **simple software/BLE control without SigmaStudio**, **Board 1** integrates the Bluetooth MCU (`ESP32 #1`), the DSP, the 8-channel Class-D speaker amplifier, and the Subwoofer RCA line driver on one PCBA-assembled mainboard:
+
+1. **Shared 5-Wire Digital Audio & Control Bus from `ESP32 #1`:**
+   - **3-wire `I²S0` Stereo Audio Bus (`BCLK`, `LRCK`, `DOUT`, no `MCLK` needed):** broadcasts the 2-channel stereo audio stream in parallel to up to **4× `TI TAS5825M` digital-input Class-D stereo amplifier ICs** and **1× `TI PCM5122/5142` Subwoofer DAC**.
+   - **2-wire `I²C` Control Bus (`SDA`, `SCL`):** configures the internal hardware DSP inside each `TAS5825M` (`0x4C, 0x4D, 0x4E, 0x4F`) and the `PCM5122/5142` (`0x4A`) in real time.
+2. **Up to 8 Amplified Door Channels (`1..4× TI TAS5825M`, `8 × 50–65 W RMS` into `4 Ω` @ `24–26 V` Boost Rail):**
+   - Each **`TAS5825M`** integrates an `I²S` receiver (with internal PLL from `BCLK`, so no `MCLK` wire is required), a **96 kHz / 32-bit hardware audio DSP** (15 biquad parametric EQ bands per channel, 3-way active crossovers, per-channel volume/delay, 3-band dynamic range compression / AGL anti-clipping limiter, and PVDD ripple feedback), and a closed-loop stereo Class-D power stage (`> 110 dB` dynamic range, `< 0.03% THD+N`) [S, TI TAS5825M datasheet].
+   - **Full 8-Speaker Active Mondeo Mk4 Allocation ([F12](../decisions.md#made)):**
+     - `TAS5825M #1` (`0x4C`): **Front Left & Front Right Tweeters** (`~2.5 kHz` 24 dB/oct High-Pass + 15-band EQ + Tweeter AGL limiter).
+     - `TAS5825M #2` (`0x4D`): **Front Left & Front Right Door Woofers** (`~80 Hz – 2.5 kHz` Band-Pass + 15-band EQ).
+     - `TAS5825M #3` (`0x4E`): **Rear Left & Rear Right Tweeters** (`~2.5 kHz` High-Pass + 15-band EQ + Rear Fader).
+     - `TAS5825M #4` (`0x4F`): **Rear Left & Rear Right Door Woofers** (`~80 Hz – 2.5 kHz` Band-Pass + 15-band EQ + Rear Fader).
+   - **Modular population:** The same Board 1 PCB can be populated with 2, 3, or all 4 `TAS5825M` ICs (4, 6, or 8 channels); `ESP32 #1` auto-detects populated amplifiers on `I²C` at boot.
+3. **Subwoofer RCA Output & Digital Bass Modulation (`1× TI PCM5122 / PCM5142`):**
+   - Sits on the same `I²S + I²C` bus (`0x4A`) right next to the through-hole **Subwoofer RCA output jacks** on the rear edge of Board 1 (`112 dB SNR`, `2.1 V RMS` ground-centred output, internal PLL from `BCLK`).
+   - All subwoofer modulation — **Sub RCA level (`-100 dB` mute to `+12 dB`), low-pass crossover (`40–150 Hz`), subsonic high-pass filter (`15–35 Hz`), phase (`0°/180°`), time-alignment delay, and dynamic loudness** — is performed **digitally on the Sub RCA stage** (controlled from either the stock faceplate `SOUND` menu + rotary knob via Board 2, or live from the **BLE phone app**), eliminating noisy inline analog bass knobs.
+4. **Bench Prototype (Step 3 / Step 5 before final PCBA):**
+   - Uses the owned **`PCM5102A`** stereo `I²S` DAC board on the breadboard (`I2S0` on `GPIO 26/25/13`) to verify the `ESP32 #1` Bluetooth A2DP/HFP + `I²S` pipeline before ordering the PCBA-assembled Board 1.
+
+## Background & Alternative DSP Options Considered Earlier
 
 - Audio leaves the ESP32 over **I2S** (bit clock, word select, data). **I2C** is a separate control bus, used to configure a DSP or codec, not to carry audio.
 - Bluetooth music arrives as **SBC**, 16-bit and lossy [U: classic ESP32 receives SBC only]. So a 24-bit DAC gives no audible gain over Bluetooth. 24-bit (or more) matters **inside** the DSP, where filters and gain changes accumulate rounding; SigmaDSP chips use 28/56-bit internal precision [S].

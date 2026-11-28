@@ -58,7 +58,7 @@ This page is project progress (what was done on the car or bench). Changes to th
 - CAN capture (1D/1E): sniffer firmware + "CAR" module (R2 removed) ready; car capture deferred after A9/A10 contact issue ([F21](decisions.md#made))
 - Faceplate sampler (`probe/sampler`, ok-home/logic_analyzer CLI, `chn=16`): **built 2026-11-26, in-car J1 captures & protocol decoding completed 2026-11-28 (189 captures) [M]**; gating decision **D3 settled as [F24](decisions.md#made)**
 - Step 3 bench faceplate bring-up (drive J1-11/12 display & J1-9/10/13 IC1 from ESP32 on desk, map 14-segment character bitmaps) and radio cavity dimensions ([Q30](open-questions.md#questions)) — **next**
-- DSP / audio chain choice (open, [D6](decisions.md#open))
+- Final 2-board universal PCBA design ([F25](decisions.md#made): Board 1 = `ESP32 #1` + Mic + `1..4× TAS5825M` 8-ch × 50–65 W digital Class-D DSP amps + `PCM5122` Sub RCA DAC; Board 2 = `ESP32 #2` Universal Faceplate/SWC/Toggleable-CAN/Extension-Bus controller; all SMD via PCBA, through-hole hand-soldered) — designed in Step 6 after bench verification
 
 ## How to update
 
