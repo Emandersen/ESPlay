@@ -9,8 +9,10 @@
 
 ## Tasks
 
-- [ ] Design the PCB per [Baseboard](../hardware/baseboard-pcb.md), keeping the [Pin plan](../firmware/pin-plan.md) and fitting the radio cavity ([Q30](../open-questions.md#questions)); A13 grounded and B2 SW A+ output like stock.
-- [ ] Order (JLCPCB/PCBWay), assemble, bench-test with a current-limited supply.
+- [ ] Design the **2-Board Universal Radio-Modernisation PCB stack** per [Baseboard](../hardware/baseboard-pcb.md#universal-2-board-final-pcb-architecture-f9-f25) ([F25](../decisions.md#made)):
+  - **Board 1 (Rear / Heatsink — Audio, Classic BT, Mic, DSP & 8-Ch Class-D Power Amp Core):** `ESP32 #1`, mic front-end (`I2S1`), `12 V` protection + `5 V / 3.3 V` bucks + `12 V → 24 V` synchronous boost stage, `1..4× TI TAS5825M` (`up to 8 ch × 50–65 W RMS` digital-input `I²S` Class-D DSP amplifiers bolted to the stock rear heatsink), and `1× TI PCM5122/5142` Smart Sub DAC → through-hole Sub RCA jacks.
+  - **Board 2 (Front — Universal Faceplate, Car Extremities, Wi-Fi/BLE Config Host & Extension Board):** `ESP32 #2` (hosts the Wi-Fi DSP Tuning Web Server + BLE nav/app interface), 14-pin `J1` faceplate connector + level shifters & PWM dimmers (`3.3 V / 5 V / 12 V`), SWC ADC input (`B6/B8`), `A13` grounded and `B2` switched 12 V output, firmware-toggleable `SN65HVD230`/`TCAN1043` MM-CAN transceiver (`A9/A10`), and the **Extension Module Bus (`SPI + UART + I²C + ADC/GPIO + Power`)** for sensors or a 3rd ESP32 co-processor.
+- [ ] Order from **JLCPCB with PCBA** for all SMD components; hand-solder only the large through-hole components (headers, screw/pluggable terminals, Sub RCA jacks, radial bulk electrolytic capacitors, through-hole inductors, or optional 30-pin dev-board sockets), then bench-test with a current-limited supply.
 - [ ] Mount inside the radio cavity behind the stock faceplate; strain relief, no rattles, heat check.
 - [ ] Features by value ([Features](../features.md)): clock, track info, caller ID, SWC mapping, turn prompts, reverse handling, Convers+ text.
 - [ ] OTA updates at standstill only.

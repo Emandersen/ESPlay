@@ -2,10 +2,10 @@
 
 [Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Step 4](04-in-car-integration.md) · Next: [Step 6](06-final-pcb-polish.md)
 
-**Depends on:** [Step 4](04-in-car-integration.md).
-**Uses:** [Audio and DSP](../hardware/audio-dsp.md) · [Speakers and sub](../hardware/speakers-and-sub.md) · [Power](../hardware/power.md#amp-remote-sequencing-no-pops) · [Radio variants and amp](../car/radio-variants-and-amp.md#factory-amp-d2) · [Decisions](../decisions.md#open) (D6; D2 decided as F23, no factory amp)
+**Depends on:** [Step 4](04-in-car-integration.md) (or combined directly into the final 2-Board PCBA Stack in [Step 6](06-final-pcb-polish.md) under [F25](../decisions.md#made)).
+**Uses:** [Audio and DSP](../hardware/audio-dsp.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md) · [Speakers and sub](../hardware/speakers-and-sub.md) · [Power](../hardware/power.md#amp-remote-sequencing-no-pops) · [Radio variants and amp](../car/radio-variants-and-amp.md#factory-amp-d2) · [Decisions](../decisions.md#made) (`F23` no factory amp; `F25` on-board `1..4× TAS5825M` 8-ch digital Class-D DSP amps + `PCM5122` Sub RCA DAC)
 
-**Goal:** replace the radio's amp with the DSP + external amps; then go active.
+**Goal:** drive all 8 Mondeo door speakers actively (`4× woofers + 4× tweeters`, up to `8 × 50–65 W RMS`) from **Board 1's on-board `TI TAS5825M` digital-input Class-D DSP amplifiers**, plus the sealed 12" JBL CS1214 trunk subwoofer (`250 W RMS`) from **Board 1's `TI PCM5122/5142` Sub RCA output** with live digital DSP tuning from the faceplate and the `ESP32 #2` Wi-Fi Web Server / BLE app ([F12](../decisions.md#made), [F25](../decisions.md#made)).
 
 > **Safety:** amp power from the battery on its own fuse near the battery, heavy wire, own ground; never through the radio plug. Secure the amp.
 

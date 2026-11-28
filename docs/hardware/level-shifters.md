@@ -2,11 +2,20 @@
 
 [Index](../INDEX.md) · See also: [Faceplate and display](../car/faceplate-display.md) · [Pin plan](../firmware/pin-plan.md) · [Baseboard](baseboard-pcb.md)
 
-## When needed
+## When needed (Measured 2026-11-27/28: 4 I²C lines are 4.9 V, rotary dial & IRQ are 3.3 V [M])
 
-Only if the faceplate logic runs at 5 V (unknown until [step 2](../steps/02-bench-faceplate.md), [Q21](../open-questions.md#questions)). ESP32 pins are 3.3 V and **not 5 V tolerant**: max input VDD + 0.3 V ≈ 3.6 V [S] ESP32 datasheet v5.3 Table 5-3 ([ESP32](esp32.md#electrical-limits-esp32-d0wd-v3)). If the faceplate is 3.3 V, skip the shifters.
+ESP32 pins are 3.3 V and **not 5 V tolerant**: max input VDD + 0.3 V ≈ 3.6 V [S] ESP32 datasheet v5.3 Table 5-3 ([ESP32](esp32.md#electrical-limits-esp32-d0wd-v3)).
 
-**Expected: probably no shifters.** The main MCU of a related 6000CD (Galaxy Mk3, TMS470) runs 3.3 V logic [S, [GR](https://github.com/gorevyoneticisi/ford-6000cd-tms470-unlock-research)], so the front link is probably 3.3 V [I, medium] ([Faceplate and display](../car/faceplate-display.md#logic-level-probably-33-v-measure-first)). **Level shifters wait for the step-2 measurement**; don't plan the TXS0108E as the default.
+**Measured on this car's Ford 6000CD faceplate `J1` connector (2026-11-27/28 [M], [Faceplate log](../logs/faceplate-log.md#connector-pin-table)):**
+- **4 bidirectional I²C lines idle at `4.9 V` when driven by the stock main board:**
+  - Display I²C (`~125 kHz`, addr `0x70`): **`J1-11 (SDA)`** and **`J1-12 (SCL)`** (`150 Ω` series to display pads 5/4).
+  - Faceplate `IC1` I²C (`~2.4 kHz`, addr `0x40`): **`J1-9 (SDA)`** and **`J1-10 (SCL)`** (`150 Ω` series to `IC1` pins 2/12).
+  - *(Plus `J1-4` = `4.3 V` steady HIGH, `0 edges` across all captures).*
+- **4 signal lines are already `3.1–3.3 V` and need NO 5 V level shifter:**
+  - **`J1-13 (Orange, IC1 IRQ)`** = **`3.3 V`** active-LOW input to `IC1 pin 1` via `1 kΩ` [M].
+  - **`J1-6 (Green, Rotary Encoder A)`**, **`J1-7 (Red, Rotary Encoder B)`**, and **`J1-8 (Red-up, Rotary Push [I])`** = passive mechanical switch contacts to GND (`3.07 V` weak pull-ups on the stock main board) [M].
+
+For the four `4.9 V` I²C lines (`J1-9, 10, 11, 12`), use **BSS138 MOSFET I²C level shifters** on the final Board 2 PCBA (or the owned **TXS0108E** with short wires on the Step 3 bench breadboard when the ESP32 replaces the main board, or `3.3 V` pull-ups if Step 3 bench testing confirms `IC1` when powered from `J1-3 = 3.1 V` and the display module pull-ups are on the main board rather than the faceplate!).
 
 ## Wiring
 

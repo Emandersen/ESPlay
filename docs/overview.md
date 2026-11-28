@@ -64,13 +64,13 @@ ASCII fallback:
  PHONE ~~ Bluetooth (A2DP, HFP, AVRCP, BLE nav) ~~> ESP32 <--- MIC
 ```
 
-## The three big unknowns
+## The three big unknowns (status as of 2026-11-28)
 
-1. **Radio plug type:** the Mondeo Mk4 sources say **CAN type** (ignition MM 0x285, dimming 0x287/0x289; SWC still a B6/B8 ladder) [S, community]. See [Radio variants and amp](car/radio-variants-and-amp.md). [Step 1C](steps/01c-voltage.md) confirms it by measurement.
-2. **Faceplate protocol:** nothing public describes it. See [Faceplate and display](car/faceplate-display.md). Decided in [step 2](steps/02-bench-faceplate.md). Captured on the bench with an ESP32 as a sampler ([Q29](open-questions.md#questions)), then the ESP32 drives the stock display ([F20](decisions.md#made)).
-3. **Convers+ CAN messages:** Mondeo Mk4 ID **leads** are public (Go4IT CAN-DB, mk4-wiki, MicroHacker), but nobody has published a radio replacement that keeps the Convers+ menus, and payloads differ per car. This car's radio frames must be captured. See [CAN bus](car/can-bus.md) and [Convers+ emulation](emulation/convers-plus-emulation.md). Captured in [step 1E](steps/01e-y-harness-capture.md).
+1. **Radio plug type (`D1`):** the Mondeo Mk4 sources say **CAN type** (ignition MM 0x285, dimming 0x287/0x289; SWC still a B6/B8 ladder) [S, community]. `A11/A12` GND (`BK/BU`) and `A15` +12 V (`plain grey`) confirmed in-car 2026-11-25 [M]; [Step 1C](steps/01c-voltage.md) confirms `A16 = 0 V` by measurement.
+2. **Faceplate J1 pinout & protocol (`D3 → F24`):** **SOLVED 2026-11-28 [M]!** Unpowered teardown (2026-11-26), in-car powered voltage check (2026-11-27), and 189 in-car logic analyzer captures (2026-11-28) decoded all 14 pins on `J1`: Display Bus = `~125 kHz` I²C (`0x70` `PCF8576`-class, 52 bytes/frame on `J1-11/12`); Button & Backlight Dimmer Bus = `~2.4 kHz` 6-byte I²C (`0x80/0x81` with 8-bit sum checksum on `J1-9/10` + `3.3 V` active-LOW `IRQ` on `J1-13`, all 25 buttons + PWM dimmer mapped); Rotary Volume Knob = direct mechanical quadrature contacts to GND on `J1-6/7` (`3.07 V` pull-up) + push switch on `J1-8` [I]. See [Faceplate and display](car/faceplate-display.md) and [Faceplate log](logs/faceplate-log.md).
+3. **Convers+ CAN messages (`D5`):** Mondeo Mk4 ID **leads** are public (Go4IT CAN-DB, mk4-wiki, MicroHacker), but nobody has published a radio replacement that keeps the Convers+ menus, and payloads differ per car. This car's radio frames will be captured in Phase 3 ([step 1E](steps/01e-y-harness-capture.md)) once the A9/A10 Quadlock tap is connected reliably. See [CAN bus](car/can-bus.md) and [Convers+ emulation](emulation/convers-plus-emulation.md).
 
-Plus: whether a factory amp exists (expected: none on a 6000CD car, [Radio variants and amp](car/radio-variants-and-amp.md#factory-amp-d2)), and whether one ESP32 gives usable call quality ([Bluetooth](firmware/bluetooth.md)).
+Plus: **no factory amp (`F23`, confirmed 2026-11-25 [M, visual])**, and **two ESP32s across a 2-Board Universal PCBA stack (`F25`, decided 2026-11-28)** where `ESP32 #1` (Board 1) runs only Classic Bluetooth Audio (`A2DP/HFP/AVRCP`) + `1..4× TAS5825M` digital Class-D DSP amps + `PCM5122` Sub RCA DAC, while `ESP32 #2` (Board 2) drives the faceplate, car extremities, toggleable CAN, Extension Module Bus, and the **Wi-Fi DSP Tuning Web Server + BLE app**.
 
 ## Build staging
 

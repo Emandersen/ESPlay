@@ -29,9 +29,9 @@ Convers+ emulation stages map onto steps: A = 1E, B = 3, C-F = 4 ([staged gates]
 | Phase | What | Needs car / CAN? | Maps to |
 |---|---|---|---|
 | **1 (done 2026-11-28)** | Faceplate teardown → in-car J1 voltages & 189 captures → gate **G1** settled (**D3 → [F24](../decisions.md#made)**) | Done in car (listen-only, nothing transmitted) | [Step 2](02-bench-faceplate.md) |
-| **2 (now)** | ESP32 drives the stock display (`0x70` I²C) + reads buttons (`0x40` I²C) & rotary encoder (`J1-6/7/8`) on the bench; BT A2DP/HFP/AVRCP, metadata on the display, SWC, nav, mic. Power from USB / **fused 12 V** | No | [Step 3](03-bench-emulation.md) (faceplate + BT) |
-| **3 (later)** | CAN capture (1D/1E = stage A) with a reliable tap, then emulation stages B–F | **Yes** | [1D](01d-can-listen.md)/[1E](01e-y-harness-capture.md), [emulation](../emulation/convers-plus-emulation.md#staged-gates) |
-| **4 (later)** | In-car integration, audio/DSP/amps, final cavity PCB | Yes | [Step 4](04-in-car-integration.md)–[6](06-final-pcb-polish.md) |
+| **2 (now)** | **Bench Faceplate Emulation & Core App:** unplug the 14-wire J1 ribbon from the stock main board (keep main board intact for Phase 3!), power the faceplate on the desk (`J1-3` = 3.1–3.3 V, `J1-5` = 12 V LED supply), drive the stock red display (`0x70` I²C on `J1-11/12`), read all 25 buttons & control dimmer PWM (`0x40` I²C + `IRQ` on `J1-9/10/13`), read the rotary dial (`J1-6/7/8`), map the 14-segment character bitmaps, and test the 2-ESP32 split (`ESP32 #2` faceplate + Wi-Fi/BLE config server ↔ `ESP32 #1` Bluetooth A2DP/HFP). Also measure radio cavity dimensions ([Q30](../open-questions.md#questions)) | No | [Step 3](03-bench-emulation.md) (faceplate + BT) |
+| **3 (next)** | **MM-CAN Capture & Convers+ Emulation:** refit the 14-wire ribbon to the stock main board, connect a reliable `A9/A10` MM-CAN tap (pull A-block insert / 2.8 mm terminal / Quadlock pigtail), capture 1D/1E (= stage A), then verify Convers+ emulation stages B–F | **Yes** | [1D](01d-can-listen.md)/[1E](01e-y-harness-capture.md), [emulation](../emulation/convers-plus-emulation.md#staged-gates), [Step 4](04-in-car-integration.md) |
+| **4 (final)** | **Design & Order Final 2-Board Universal PCBA Stack ([F25](../decisions.md#made)):** since all audio/DSP/amp (`1..4× TAS5825M` 8-ch digital Class-D DSP amps + `PCM5122` Sub RCA DAC + `12 V → 24 V` boost) and interface/CAN/extension circuits are integrated onto **Board 1** and **Board 2** via JLCPCB PCBA (with only large through-hole parts hand-soldered), design and order the final 2-board stack once CAN & cavity dimensions are verified, then install in the radio cavity + sealed JBL sub ([Step 5](05-audio-dsp.md)/[Step 6](06-final-pcb-polish.md)) | Yes | [Step 5](05-audio-dsp.md)–[6](06-final-pcb-polish.md) |
 
 **Fixing the CAN tap for Phase 3** (today's blocker): pull the **A-block insert** out of the car-side frame via its **red locking slide** (the PSS-retrofit trick, [Quadlock pinout](../car/quadlock-pinout.md#block-a-16-pins-black) harness-slack note) to expose the terminals for a solid clip; or use a tap that actually fits the **2.8 mm** terminal, not a loose 0.64 mm Dupont; or a **Quadlock pigtail** adapter ([Inventory](../hardware/inventory.md#still-to-buy)). Prove contact with the **~60 Ω** reading before trusting the sniffer; bus must be awake.
 
@@ -61,13 +61,13 @@ The CAN tap is at the radio: **Quadlock A9 (CAN-H) / A10 (CAN-L) on MM-CAN, by p
 
 > **Every item needs the stock radio working. Tick all of them before the radio is gutted.**
 
-- [ ] Convers+ filmed on every source ([1A](01a-look-and-remove.md) A2)
-- [ ] Presets 1+6 info screen photographed, and the label photographed ([1A](01a-look-and-remove.md) A2b, A7/A8)
+- [x] Convers+ filmed on every source ([1A](01a-look-and-remove.md) A2) — **done 2026-11-25** (`docs/hardware/photos/convers_reference.mp4`)
+- [x] Presets 1+6 info screen photographed, and the label photographed ([1A](01a-look-and-remove.md) A2b, A7/A8) — **done 2026-11-25** (10 photos in `docs/hardware/photos/`, `BS7T-18C815-AF`, serial `V014474`, code `6701` confirmed)
 - [ ] All four speakers play (balance/fader sweep) ([1A](01a-look-and-remove.md) A2c)
-- [ ] DTCs read before any unplugging ([1A](01a-look-and-remove.md) A3)
+- [x] DTCs read before any unplugging ([1A](01a-look-and-remove.md) A3) — **done 2026-11-25** (0 stored DTCs)
 - [ ] Full CAN capture with the radio fitted: all 17 scenarios, incl. the sleep run, the radio-unplugged run and the 1-hour mode ([1E](01e-y-harness-capture.md#capture-scenarios-ordered))
 - [ ] Radio-on Quadlock readings: B2 on/off, A15 under load, white-FAKRA phantom voltage ([1E](01e-y-harness-capture.md#radio-on-quadlock-readings))
-- [ ] The whole powered faceplate session **on the bench**, before gutting ([2](02-bench-faceplate.md#powered-bench-session-before-gutting))
+- [x] The whole powered faceplate session, before gutting ([2](02-bench-faceplate.md#fallback-in-car-faceplate-session)) — **done in-car 2026-11-27/28 [M]** (DC voltages across 3 dimmer states + 189 logic analyzer captures across all 27 controls & dimmer sweep; all J1 protocols decoded, **D3 → [F24](../decisions.md#made)**)
 
 Can wait (the car side stays): the radio-unplugged baseline ([1D](01d-can-listen.md)), car-side resistance and voltage, A15 after sleep, sleep current, loop-plug suffix, SWC ladder values, cavity dimensions, an EEPROM read (if the gutted main board is kept) [I].
 

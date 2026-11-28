@@ -30,20 +30,19 @@ The owner describes a tweeter and a woofer front and rear, split by a passive cr
 
 Unknown: the tweeter's own crossover/capacitor value; rear-door tweeter part number and size; front-door tweeter size. Measure on the car: resistance per pair, whether FC9 is fitted, whether C23-CD pins 7/8/9 are present ([Q14](../open-questions.md#questions)).
 
-## Goal ([F12](../decisions.md#made))
+## Goal ([F12](../decisions.md#made), updated 2026-11-28 with [F25](../decisions.md#made))
 
-All speakers active (no passive crossovers), DSP before the amps, amps just amplify. **6 channels + 1 mono sub**.
+All **8 door speakers active** (no passive crossovers) driven directly by **Board 1's on-board `4× TI TAS5825M` digital-input Class-D DSP amplifiers (`8 channels × 50–65 W RMS`)**, plus **1 mono subwoofer (`JBL CS1214` 250 W RMS in the boot) fed by Board 1's `TI PCM5122/5142` Smart Subwoofer DAC → Sub RCA Line-Out** (`8 + 1 = 9 active channels total`):
 
-| Channel | Driver |
-|---|---|
-| 1 | Front left tweeter |
-| 2 | Front left woofer |
-| 3 | Front right tweeter |
-| 4 | Front right woofer |
-| 5 | Rear left (full range, or tweeter+woofer if 8 ch) |
-| 6 | Rear right |
-| 7 | Sub (mono) |
-| 8 | Spare (rear split, or second sub channel) |
+| Channel | Amplifier / Output on Board 1 | Driver |
+|---|---|---|
+| 1 & 2 | `TAS5825M #1` (`I²C 0x4C`, `~2.5 kHz` 24 dB/oct HPF + 15-band EQ + Tweeter limiter) | **Front Left Tweeter** & **Front Right Tweeter** |
+| 3 & 4 | `TAS5825M #2` (`I²C 0x4D`, `~80 Hz – 2.5 kHz` BPF + 15-band EQ) | **Front Left Woofer** & **Front Right Woofer** (165 mm) |
+| 5 & 6 | `TAS5825M #3` (`I²C 0x4E`, `~2.5 kHz` 24 dB/oct HPF + 15-band EQ + Rear Fader) | **Rear Left Tweeter** & **Rear Right Tweeter** |
+| 7 & 8 | `TAS5825M #4` (`I²C 0x4F`, `~80 Hz – 2.5 kHz` BPF + 15-band EQ + Rear Fader) | **Rear Left Woofer** & **Rear Right Woofer** (165 mm) |
+| 9 (Sub RCA) | `PCM5122 / PCM5142` (`I²C 0x4A`, `2.1 V RMS` Sub RCA out, digital LPF + subsonic HPF + phase + gain modulation) | **Boot Subwoofer (`JBL CS1214` 12" sealed, external ≥ 250 W RMS mono amp)** |
+
+*(Note: until extra tweeter wire runs are added to the doors, Board 1 can drive the 4 stock Quadlock speaker pairs `A1–A8` in 4-channel full-range mode + Sub RCA simply by loading a 4-channel crossover preset in the `ESP32 #2` Wi-Fi Web UI!)*
 
 The exact split of rear channels is open. Active tweeters need **new wire runs** in the doors (the stock loom carries only four pairs) [S]: the cavities for the PSS tweeter pins on C23-AB/CD and the door connector C25-AB are documented [S, W], or tweeter/woofer leads can be separated at each passive crossover [I]. Protect tweeters: a series capacitor on each active tweeter guards against a DSP misconfiguration sending bass to them [U, common practice].
 

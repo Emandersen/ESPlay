@@ -50,14 +50,12 @@ Owned, ordered and still to buy. This replaces the old "Shopping lists - probing
 | 6-pin header, tactile buttons for EN/BOOT, ESD parts | PCB | Later | |
 | Mic: INMP441 (I2S, **omnidirectional**, 1.62-3.63 V, SNR 61 dBA, −26 dBFS) [S, secondary: TDK datasheet via [Digi-Key copy](https://www.digikey.cn/htmldatasheets/production/1431884/0/0/1/inmp441-datasheet.html) / [Farnell](https://uk.farnell.com/tdk-invensense/inmp441acez/mic-mems-omni-dir-9lga/dp/2070709) "MIC MEMS OMNI-DIR"] or MAX9814 (2.7-5.5 V, AGC, gain 40/50/60 dB, 2 V mic bias; directivity set by the capsule used) [S] [MAX9814](https://www.analog.com/en/products/max9814.html). A truly directional capsule is still to be chosen [U]. Shielded lead | Step 4 call test | Later | Unless factory mic reused (D8) |
 | CH340G / CP2102 USB-UART adapter | Flashing bare modules on the PCB | Later | 3.3 V jumper; no DTR/RTS means manual EN/BOOT |
-| DSP board (see [Audio and DSP](audio-dsp.md)) | Step 5 | Later | Candidate: ADAU1452 + CS42448 6in8out, AliExpress 1005012872817134, DKK 188.71 + 106.15 shipping (seen 2026-11-19). Consider two (spare) |
-| Amps (multi-channel class-D, RCA in, remote) + sub amp | Step 5 | Later | |
-| Speaker wire for extra runs, possibly new drivers | Step 5 | Later | |
+| Custom 2-Board Universal PCBA Stack (JLCPCB with SMD PCBA assembly; through-hole parts hand-soldered, [F25](../decisions.md#made)):<br>• **Board 1 (Audio/BT/Mic/DSP/Amp Core):** `ESP32-WROOM-32E`, `1..4× TI TAS5825M` (`up to 8 ch × 50–65 W RMS` digital-input `I²S` Class-D DSP amps), `1× TI PCM5122/5142` Smart Sub DAC + through-hole Sub RCA jacks, `LM5122` `12 V → 24 V` synchronous boost stage, `TPS54360` bucks, `SM8S33A` TVS<br>• **Board 2 (Interface/Faceplate/Car Extremities/Wi-Fi+BLE Config/Extension Board):** `ESP32-WROOM-32E`, `BSS138`/`TXS0108E` shifters, PWM dimmer MOSFETs, `SN65HVD230`/`TCAN1043` toggleable CAN transceiver, through-hole headers/terminals | Step 5/6 | Last (after Step 3 faceplate emulation & Phase 3 CAN capture) | Replaces separate external DSP daughterboard and external door-speaker amplifiers (~$61 USD / ~430 DKK BOM for full 8-ch + Sub RCA spec) |
+| External mono subwoofer amplifier (`≥ 250 W RMS` into `4 Ω`, fed from Board 1's Sub RCA output) | Step 5 | Later | Drives the sealed 12" JBL CS1214 in the boot ([F13](../decisions.md#made)) |
+| Speaker wire for extra active tweeter runs in the doors | Step 5 | Later | |
 | Ground-loop isolator | Step 5 | Only if hum | |
-| Custom PCB (JLCPCB/PCBWay) | Step 6 | Last | |
 | Isolated CAN transceiver (ISO1050 / ADM3053), or TCAN1043-Q1 / TJA1043 (non-isolated, ±58 V bus, silent mode + INH wake) [S] | Step 6 | Optional | |
 | Bluetooth module with DSP (BM83 / QCC30xx) | Fallback for D4 | Only if calls fail | |
-| Second ESP32 (S3 or classic) | D3/D6/D7 | Optional | |
 
 ## Decided against / skipped
 

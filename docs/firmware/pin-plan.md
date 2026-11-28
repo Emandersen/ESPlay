@@ -2,7 +2,7 @@
 
 [Index](../INDEX.md) · See also: [ESP32](../hardware/esp32.md) · [CAN transceiver](../hardware/can-transceiver.md) · [Audio and DSP](../hardware/audio-dsp.md) · [Faceplate](../car/faceplate-display.md) · [Power](../hardware/power.md) · [Baseboard](../hardware/baseboard-pcb.md)
 
-**Status: proposal [U].** Use it from the first breadboard so the final PCB keeps the same pins and firmware doesn't change. Faceplate pins stay TBD until [step 2](../steps/02-bench-faceplate.md). All GPIOs are 3.3 V logic and not 5 V tolerant ([Level shifters](../hardware/level-shifters.md)).
+**Status: updated 2026-11-28 after Step 2 J1 protocol decode ([F24](../decisions.md#made)) and the 2-Board Universal Architecture ([F25](../decisions.md#made)).** All GPIOs are 3.3 V logic and not 5 V tolerant ([Level shifters](../hardware/level-shifters.md)). Under **[F25](../decisions.md#made)**, pin duties split cleanly across **`ESP32 #1` (Board 1: Audio / Classic BT / Mic / DSP-Amp Core)** and **`ESP32 #2` (Board 2: Faceplate J1 / Car Extremities / Wi-Fi+BLE Config Host / Extension Bus)**.
 
 ## Restricted pins
 
@@ -36,33 +36,42 @@ Per-pin current: design ≤ 10 mA per GPIO [I] (datasheet capability ≈ 40 mA s
 
 I2S MCLK: on the classic ESP32 it can only be output on GPIO0, 1 or 3 [S] [ESP-IDF I2S](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2s.html), and all three are reserved above. So any DAC/codec/DSP must run without MCLK from the ESP32 (PCM5102A: internal PLL from BCK [S]; DSP/codec boards: own crystal or ASRC). See [Audio and DSP](../hardware/audio-dsp.md#clocking-who-is-i2s-master).
 
-## Proposed assignment
+## Proposed assignment (2-ESP32 Split, [F24](../decisions.md#made) & [F25](../decisions.md#made))
+
+### Board 1 — `ESP32 #1` (Audio, Classic BT Audio, Mic & DSP/Amp Core)
 
 | Function | GPIO | Notes |
 |---|---|---|
-| TWAI RX ← CAN module R/RXD | 4 | |
-| TWAI TX → CAN module D/TXD | 27 | Via the **kill-switch jumper**. During probing: not connected |
-| I2S0 BCLK | 26 | To DAC/DSP |
-| I2S0 WS / LRCK | 25 | |
-| I2S0 DOUT | 13 | |
-| I2S1 BCLK | 32 | Second stereo DAC or I2S mic (tentative) |
-| I2S1 WS | 33 | |
-| I2S1 DIN (mic) | 35 | Input only, fits a mic |
-| I2S1 DOUT (second DAC) | 14 | Tentative; 14 toggles at boot [S, secondary], keep amps muted at boot |
-| I2C SDA (DSP/codec control) | 21 | |
-| I2C SCL | 22 | |
-| Faceplate SPI SCK | 18 | TBD after step 2 |
-| Faceplate SPI MOSI | 23 | TBD |
-| Faceplate SPI MISO / spare | 19 | TBD |
-| Faceplate CS / strobe | 5 | Strap pin (pull-up, SDIO timing only) [S]; outputs PWM at boot [S, secondary] → hold the faceplate in reset or ignore activity until the firmware takes the pin |
-| Ignition sense (divider, only if the C21 pin 17 wire tap is used; normally ignition is MM-CAN 0x285) | 34 | ADC1, input only, no internal pull resistors [S]; divider 68k/10k + clamp per [Power](../hardware/power.md#component-rules); 100 nF at the pin |
-| Illumination sense | 36 (VP) | ADC1. Probably unused: the Mk4 has no illumination wire at the plug (A14 not populated); dimming comes from MM-CAN 0x287/0x289 [S] |
-| SWC ladder sense (B6, ref B8) | 39 (VN) | ADC1. **Needed:** the Mk4 SWC is a resistor ladder on B6/B8 even on the CAN plug [S]. Pull-up value and range to be set from the measured ladder (idle ~5 kΩ, lowest 54 Ω) [I] |
-| Amp remote (to MOSFET gate) | 12 | Add a 10k pull-down: keeps amps off at boot **and** satisfies the strap (GPIO12 must be low at reset). Gate drive: 3.3 V logic. Use a logic-level switch rated for automotive 12 V (see [Power](../hardware/power.md)); BSS138 (VGS(th) 0.8-1.5 V, VDS 50 V, ID 0.22 A [S] [onsemi](https://www.onsemi.com/pdf/datasheet/bss138-d.pdf)) is fine to pull a P-MOSFET gate low, not to carry the remote current itself [I] |
-| Status LED / mute | 2 | Must be low/floating at reset. ≤ 10 mA (≥ 330 Ω series); onboard LED on GPIO2 is board-specific [U]: check the ZAVE board |
-| Spare | 15 | Strap pin, outputs at boot; use for a button input with care |
+| `I2S0` BCLK → `1..4× TAS5825M` & `PCM5122` Sub DAC (or bench `PCM5102A`) | 26 | 3-wire stereo `I2S0` master (no MCLK needed; chips use internal PLL from BCLK [S]) |
+| `I2S0` WS / LRCK | 25 | Shared across all `TAS5825M` amps + `PCM5122` Sub DAC |
+| `I2S0` DOUT | 13 | Shared stereo PCM data out |
+| `I2S1` BCLK (Mic) | 32 | Digital `I²S` microphone (`INMP441`) or `I²S` mic ADC |
+| `I2S1` WS (Mic) | 33 | |
+| `I2S1` DIN (Mic data in) | 35 | Input only, fits a mic |
+| `I²C` SDA (DSP/Amp control: `TAS5825M` `0x4C..0x4F` + `PCM5122` `0x4A`) | 21 | Configures 8-ch active crossovers, 15-band EQ, delays, limiters & Sub RCA modulation |
+| `I²C` SCL | 22 | |
+| Inter-board `UART2` RX ← `ESP32 #2` (Board 2) | 18 | Receives volume/DSP/EQ updates, button actions & track commands from Board 2 |
+| Inter-board `UART2` TX → `ESP32 #2` (Board 2) | 19 | Sends `AVRCP` track title/artist, call status & amp telemetry to Board 2 |
+| Amp `/PDN` / Mute & Sub Amp Remote enable | 12 | 10 kΩ pull-down keeps amps muted/off at boot **and** satisfies the MTDI boot strap (`GPIO12 = 0`) [S] |
+| Amp `/FAULT` & `/WARN` sense ← `TAS5825M` | 34 | Input-only monitor for thermal/clipping warning |
 
-Faceplate buttons and encoders need more inputs than are left: expect them over the faceplate's own serial link, a resistor ladder on an ADC pin, or an I/O expander (I2C on 21/22). If the faceplate needs many raw lines, that is a reason for a second MCU (D3).
+### Board 2 — `ESP32 #2` (Faceplate J1, Car Extremities, Wi-Fi/BLE Config Host & Extension Bus)
+
+| Function | GPIO | Notes |
+|---|---|---|
+| **Display `I²C` SDA (`J1-11 Blue`, `~125 kHz` to `0x70` `PCF8576`)** | 21 | Via 3.3 V ↔ 5 V open-drain shifter (`BSS138` / `TXS0108E`) [M, 2026-11-28] |
+| **Display `I²C` SCL (`J1-12 Blue-up`, `~125 kHz`, 469 clocks/frame)** | 22 | Via 3.3 V ↔ 5 V open-drain shifter [M] |
+| **Faceplate `IC1` `I²C` SDA (`J1-9 White`, `~2.4 kHz` 6-byte frames)** | 18 | Via 3.3 V ↔ 5 V open-drain shifter (`80-40` keys, `81-50` dimmer PWM) [M] |
+| **Faceplate `IC1` `I²C` SCL (`J1-10 Yellow`, `~2.4 kHz`, 55 clocks/frame)** | 19 | Via 3.3 V ↔ 5 V open-drain shifter [M] |
+| **Faceplate `IC1` `IRQ` (`J1-13 Orange`, active-LOW `3.3 V`)** | 23 | Direct `3.3 V` output via `1 kΩ` (pulled LOW ~300 µs before `0x81` dimmer/ACK frames) [M] |
+| **Rotary Volume Knob Phase A (`J1-6 Green`, `3.07 V` switch to GND)** | 34 | Input-only (`PCNT` quadrature channel A, `10 kΩ` pull-up to `3.3 V`, no 5 V shifter needed) [M] |
+| **Rotary Volume Knob Phase B (`J1-7 Red`, `3.07 V` switch to GND)** | 35 | Input-only (`PCNT` quadrature channel B, `10 kΩ` pull-up to `3.3 V`) [M] |
+| **Rotary Volume Knob Push (`J1-8 Red-up`, `ON/OFF` switch to GND)** | 32 | GPIO input with pull-up to `3.3 V` [I] |
+| **SWC ladder sense (`Quadlock B6`, ref `B8`)** | 39 (VN) | `ADC1` input with RC filter + clamp (compatible with active Wi-Fi Web Server on `ESP32 #2`, since `ADC1` does not conflict with Wi-Fi!) [S] |
+| **TWAI CAN RX ← CAN transceiver (`Quadlock A9/A10` MM-CAN)** | 4 | Can be enabled or programmed OFF in firmware ([F25](../decisions.md#made)) |
+| **TWAI CAN TX → CAN transceiver (via hardware kill-switch jumper)** | 27 | Disconnected during listen-only probing |
+| **Inter-board `UART` TX/RX ↔ `ESP32 #1` (Board 1) & Extension Bus (`SPI / GPIO / ADC1`)** | 13, 14, 25, 26, 33, 36 | Exposed on the Board 1 link and **Board 2 Extension Module Bus** (for a 3rd ESP32 / TFT screen / sensors) |
+| **`B2 SW A+` antenna amp switch & backlight rail control** | 12 | 10 kΩ pull-down at reset (MTDI strap) |
 
 ## Probing wiring (sniffer)
 
