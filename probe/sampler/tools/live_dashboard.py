@@ -364,9 +364,12 @@ svg.spark{width:100%;height:32px;background:#0d0d0c;border-radius:4px;display:bl
     <div>
       <label class="mut" style="font-size:.8em">Sample Rate (40k samples):</label>
       <select id="cap-clk" style="width:auto">
-        <option value="1000000" selected>1 MHz (40 ms)</option>
-        <option value="500000">500 kHz (80 ms)</option>
+        <option value="20000" selected>20 kHz (2.0 SEC window — best for keys/dial!)</option>
+        <option value="10000">10 kHz (4.0 SEC window — ultra long!)</option>
+        <option value="50000">50 kHz (800 ms window)</option>
         <option value="200000">200 kHz (200 ms)</option>
+        <option value="500000">500 kHz (80 ms)</option>
+        <option value="1000000">1 MHz (40 ms — best for Run A display)</option>
         <option value="2000000">2 MHz (20 ms)</option>
       </select>
     </div>

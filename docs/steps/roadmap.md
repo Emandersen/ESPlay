@@ -14,8 +14,8 @@ This table is the single place where step status is tracked.
 | 1C | [Voltage checks (confirms D1: CAN plug per Mk4 sources)](01c-voltage.md) | 1B | partial (A15 ≈12 V confirmed; rest deferred) |
 | 1D | [Listen to MM-CAN, radio unplugged](01d-can-listen.md) | 1C, sniffer firmware, desk zero-transmit checks | **deferred 2026-11-25** (probe fine on car, but CAN tap made no contact — 0 frames) |
 | 1E | [CAN capture with the stock radio fitted (emulation stage A)](01e-y-harness-capture.md) | 1D | **deferred 2026-11-25** |
-| 2 | [Bench: faceplate teardown and protocol (decides D3), radio cavity measurements](02-bench-faceplate.md) | 1A (radio out intact); powered session later needs 1D/1E wake frames | **in progress — unpowered teardown done 2026-11-26** (IC1 + 14-pin map, [Faceplate log](../logs/faceplate-log.md)); next: powered capture; capture method: ESP32 sampler ([Q29](../open-questions.md#questions)) |
-| 3 | [Bench: drive faceplate, Bluetooth, CAN rehearsal (stage B)](03-bench-emulation.md) | 2, 1E | todo |
+| 2 | [Bench: faceplate teardown and protocol (decides D3), radio cavity measurements](02-bench-faceplate.md) | 1A (radio out intact); powered session later needs 1D/1E wake frames | **done 2026-11-28 (except cavity dimensions)** — unpowered teardown (2026-11-26), in-car J1 voltage checks (2026-11-27), and **189 in-car J1 logic analyzer captures & full protocol decode completed 2026-11-28 [M]** ([Faceplate log](../logs/faceplate-log.md)); **D3 settled → [F24](../decisions.md#made)** |
+| 3 | [Bench: drive faceplate, Bluetooth, CAN rehearsal (stage B)](03-bench-emulation.md) | 2 (done for faceplate), 1E (for CAN stage B later) | **next** (Phase 2: drive faceplate on bench + Bluetooth core app; CAN stage B deferred to Phase 3) |
 | 4 | [In-car integration on perfboard (stages C-F)](04-in-car-integration.md) | 3 | todo |
 | 5 | [Audio, DSP, amps, speakers](05-audio-dsp.md) | 4 | todo |
 | 6 | [Final custom PCB and polish](06-final-pcb-polish.md) | 5, 2 | todo |
@@ -28,8 +28,8 @@ Convers+ emulation stages map onto steps: A = 1E, B = 3, C-F = 4 ([staged gates]
 
 | Phase | What | Needs car / CAN? | Maps to |
 |---|---|---|---|
-| **1 (next)** | Faceplate teardown → gate **G1** ([D3](../decisions.md#open)) → powered bring-up (ESP32 drives the stock display + reads buttons) | No (fork (a)); fork (b) powered session may need CAN wake-replay | [Step 2](02-bench-faceplate.md) |
-| **2 (parallel)** | ESP32 core app on the breadboard: BT A2DP/HFP/AVRCP, metadata on the display, buttons/SWC, nav, mic. Power from USB / **fused 12 V** | No | [Step 3](03-bench-emulation.md) (part) |
+| **1 (done 2026-11-28)** | Faceplate teardown → in-car J1 voltages & 189 captures → gate **G1** settled (**D3 → [F24](../decisions.md#made)**) | Done in car (listen-only, nothing transmitted) | [Step 2](02-bench-faceplate.md) |
+| **2 (now)** | ESP32 drives the stock display (`0x70` I²C) + reads buttons (`0x40` I²C) & rotary encoder (`J1-6/7/8`) on the bench; BT A2DP/HFP/AVRCP, metadata on the display, SWC, nav, mic. Power from USB / **fused 12 V** | No | [Step 3](03-bench-emulation.md) (faceplate + BT) |
 | **3 (later)** | CAN capture (1D/1E = stage A) with a reliable tap, then emulation stages B–F | **Yes** | [1D](01d-can-listen.md)/[1E](01e-y-harness-capture.md), [emulation](../emulation/convers-plus-emulation.md#staged-gates) |
 | **4 (later)** | In-car integration, audio/DSP/amps, final cavity PCB | Yes | [Step 4](04-in-car-integration.md)–[6](06-final-pcb-polish.md) |
 

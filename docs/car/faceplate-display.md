@@ -50,7 +50,7 @@ Full pin table and photos: [Faceplate log](../logs/faceplate-log.md).
 | Link to the main board | 14-wire grey ribbon, red wire = pin 1 = connector pin 1, **straight-through**: ribbon pins 1, 2, 14 read ~1 Ω to main-board ground; pin 3 reads ~4.2 kΩ to ground in both directions (a supply rail, not ground [I]) [M, owner 2026-11-26]. Pins 5-8, 11, 12 did **not** read low to the V850 legs or to parts near the main-board socket on the top side [M, owner] |
 | Display | **Separate 6-pin module**, removable from the faceplate PCB [M, owner 2026-11-26]. Frame print `MAJ050T001A M11G28704 VP7S7F-ASY105A-AB`; white housing moulded `P9384 YH-BL06083 4` / `MAKROLON 2858` (clear polycarbonate, probably the backlight housing [I]) [M, photo]. No public data found for these numbers [U]. Connects at **6 pads by R181/R182** on the faceplate PCB; pad 1 = end nearest R181; **pad 2 = GND** (~1.1 Ω to J1 pin 1); **pad 4 = J1 pin 12** and **pad 5 = J1 pin 11**, each via ~150 Ω (R181/R182, marked 151); **pads 1 and 3 joined → IC1 pin 16 (PTD0/ADC11) via ~1 kΩ**; pad 6 not connected to anything probed (probably supply/backlight [I]; **no longer traced** — its feed comes from J1, so measuring J1 3/5-8 powered is enough, owner 2026-11-26); measured with the display removed; J1 pins 3 and 5-8 read no low resistance to any pad [M, 2026-11-26]. No chip or blob visible on the module [M, owner]. So the main board drives the display directly over **J1 pins 11/12, a likely 2-wire serial link** (clock + data) [I], and the faceplate MCU has one line to it (pads 1/3, probably enable/reset or a sense line [I]); J1 pins 5-8 go elsewhere (still unknown). Six wires suggest the **driver is inside the module** with a serial link (supply, GND, backlight, ~3 signals) [I]; no driver chip on the faceplate or main-board PCBs [M, photos]. Looks black when off; LCD/VFD type unknown. Photos: [back, 6 pins](../hardware/photos/display-module-back-6pin.jpg), [frame label](../hardware/photos/display-module-label-vp7s7f-asy105a-ab.jpg), [housing](../hardware/photos/display-module-housing-yh-bl06083.jpg) |
 
-So the D3 fork is not settled yet: the key/LED half sits on the faceplate (fork (a)-like), but the display path is unknown and needs the **powered** capture with the intact main board ([step 2](../steps/02-bench-faceplate.md#powered-bench-session-before-gutting), or the [in-car fallback](../steps/02-bench-faceplate.md#fallback-in-car-faceplate-session)) [I].
+So the D3 fork is **settled (2026-11-28 [M] → [F24](../decisions.md#made))**: the display module contains its own I²C segment driver (`0x70`, NXP `PCF8576`-class, `~125 kHz` on `J1-11 SDA` / `J1-12 SCL`), `IC1` scans all 25 pushbuttons and drives the display/button backlight PWM over a `~2.4 kHz` 6-byte I²C bus (`J1-9 SDA`, `J1-10 SCL`, `J1-13 IRQ`), and the rotary volume knob is a direct mechanical quadrature encoder on `J1-6` / `J1-7` (`3.07 V` pull-up) with push switch on `J1-8` [I]. One ESP32 drives J1 directly.
 
 ## This car's main board (photos, 2026-11-26)
 
@@ -104,7 +104,22 @@ In-car powered multimeter check on the J1 tap wires (2026-11-27) [M] ([Faceplate
 
 Because 5 of the 6 signal lines (`J1-4, 9, 10, 11, 12`) are 4.3–4.9 V, **button-PCB level shifting is needed** for 5 V lines when driving/reading J1 from the 3.3 V ESP32 ([Q21](../open-questions.md#questions), [Level shifters](../hardware/level-shifters.md#when-needed)), while tapping them with the ESP32 sampler uses passive **10 kΩ (series) / 20 kΩ (to GND)** dividers (never the TXS0108E, [Level shifters](../hardware/level-shifters.md#not-for-tapping-a-live-link)).
 
-Key reading: unknown. The GR binary UARTs at 3.3 V make a **serial front link plausible**: a key-scan LCD driver such as the Sanyo/ON LC758xx (the LC75806PT has 30-key scan and 304 segments [S, [datasheet](https://datasheetspdf.com/datasheet/LC75806PT.html)]) or a small front MCU [I, no Ford-specific evidence].
+Key reading and display protocols were **captured and 100% decoded in the car on 2026-11-28 [M]** (189 captures across all 27 controls and a dash dimmer sweep; full tables in the [Faceplate log](../logs/faceplate-log.md#signal-captures-2026-11-28-in-car-j1-session--189-captures-m)):
+1. **Display Module Bus (`J1-11 SDA`, `J1-12 SCL`, `4.9 V`, `~125 kHz` I²C) [M]:**
+   - Every display refresh is a **52-byte I²C write transaction (`469` clock pulses = `938` clock edges, `~3.75 ms`)** to **slave address `0x70` (`7-bit 0x38` Write — standard NXP `PCF8576C` / `PCA8576C` / `PCF85176` 40×4 universal LCD segment driver address [S])**.
+   - **12-byte fixed command header:** `70 80 C8 80 00 80 E0 80 F8 80 F0 40` (`0xC8` = Mode Set 1:4 mux, 1/3 bias, display enabled; `0x00` = data pointer 0; `0xE0` = device select 0; `0xF8 / 0xF0` = bank/blink control; `0x40` = final command byte with continuation bit `0`, followed by 40 bytes of display RAM).
+   - **40-byte segment bitmap payload:** drives the **11× 14-segment alphanumeric starburst character cells** on the left, the **4-digit 7-segment clock** on the right (payload bytes 15..19, with byte 17 bit `0x40` toggling once per second for the blinking colon `:`), and the status icons (resolves [K11](../open-questions.md#conflicts-between-sources): segmented red LCD, not dot-matrix).
+2. **Faceplate `IC1` Button & Illumination Bus (`J1-9 SDA`, `J1-10 SCL` at `4.9 V`, `J1-13 IRQ` active-LOW at `3.3 V`, `~2.4 kHz` software I²C) [M]:**
+   - Every transaction is **6 bytes (`[Addr, Cmd, D0, D1, D2, Chk]`, `55` clock pulses = `110` clock edges, `~22.5 ms`)** with an exact 8-bit sum checksum `Chk = (Cmd + D0 + D1 + D2) & 0xFF`.
+   - **24 matrix pushbuttons (`80-40-<B0>-<B1>-<B2>-<Chk>`):** each button sets a single bit in the 24-bit bitmap `B0..B2` (`B0`: `0x80`=`KEY_2`, `0x40`=`KEY_1`, `0x20`=`CLOCK`, `0x10`=`CD/AUX`, `0x08`=`KEY_3`, `0x04`=`KEY_6`, `0x02`=`KEY_5`, `0x01`=`TA`; `B1`: `0x80`=`RADIO`, `0x40`=`KEY_4`, `0x20`=`KEY_9`, `0x10`=`KEY_STAR`, `0x08`=`RIGHT 3`, `0x04`=`SOUND`, `0x02`=`KEY_7`, `0x01`=`SEEK_NEXT`; `B2`: `0x80`=`SEEK_PREV`, `0x40`=`RIGHT 4`, `0x20`=`MENU`, `0x10`=`KEY_8`, `0x08`=`KEY_HASH`, `0x04`=`KEY_0`, `0x02`=`PHONE_END`, `0x01`=`PHONE_ANS`).
+   - **Top `EJECT` button:** `80-43-00-00-00-43`; **Button release (all keys up):** `80-40-00-00-00-40`; **Periodic `IC1` heartbeat (~1 s):** `80-22-07-02-08-33`.
+   - **Main board → `IC1` transactions (main board pulls `J1-13 IRQ` LOW ~300 µs before START, releases HIGH after STOP):**
+     - **Key ACK:** `81-70-00-00-00-70` (sent ~36 ms after a button-down frame).
+     - **Illumination & Power State (~1 s & on dimmer changes):** `81-50-<DispPWM>-<BtnPWM>-<State>-<Chk>` (`<DispPWM>` = `0x1E` daytime / `0x1D` lights on max / `0x05..0x0C` dimmer sweep; `<BtnPWM>` = `0x64` daytime / `0x62` lights on max / `0x12..0x2A` dimmer sweep; `<State>` = `0x1F` Radio ON, `0x13` Radio OFF/standby).
+   - **`J1-4 (Brown, IC1 PTB4, 4.3 V)`:** stayed 100% steady HIGH (`0 edges` across all 38 Run C captures).
+3. **Center Rotary Volume Knob (`J1-6 Green`, `J1-7 Red`, `J1-8 Red-up`) [M/I]:**
+   - Bypasses `IC1` completely: **`J1-6 (Green)` = Quadrature Phase A** and **`J1-7 (Red)` = Quadrature Phase B** (`3.07 V` weak pull-ups on the main board; switch to GND for `12–24 ms` per detent when rotated) [M].
+   - **`J1-8 (Red-up)` = Push Switch (`ON/OFF`)** [I] (pressing it caused the main board to send standby command `81-50-1E-64-13-E5`). Because `J1-6/7/8` are passive mechanical contacts to GND, the ESP32 reads them directly at `3.3 V` with `10 kΩ` pull-ups (no 5 V shifter needed).
 
 ## Backlight and illumination
 
@@ -136,14 +151,14 @@ The fields to fill (part number, variant, display type, driver chip, connector t
 
 Front and back of the faceplate board, every chip (close-up, angled light to read worn markings), the connector from both sides, the matching connector on the main board, and the flex/ribbon if any.
 
-## Decision D3
+## Decision D3 → Settled as F24 (2026-11-28) [M]
 
 | Observation | Action |
 |---|---|
-| Slow serial / segment driver with own refresh | ESP32 drives it directly (SPI/I2C/RMT/UART), single chip |
-| Raw segments (driver on main board) | Add a segment driver on the baseboard, or a second MCU |
-| Tight timing that competes with Bluetooth for CPU | Second MCU for the faceplate over UART (second ESP32; Pico 2 only if PIO timing is needed) |
+| **Confirmed [M, 2026-11-28]:** Display has its own internal `PCF8576`-class I²C segment driver (`0x70`, `~125 kHz` on `J1-11/12`); `IC1` scans all 25 buttons and drives backlight PWM over `~2.4 kHz` I²C (`J1-9/10/13`); rotary encoder is direct quadrature on `J1-6/7/8` (`3.3 V`-compatible) | **One classic ESP32 drives J1 directly** ([F24](../decisions.md#made)): I²C master for `J1-11/12`, 2.4 kHz I²C + GPIO IRQ for `J1-9/10/13`, and hardware `PCNT` + GPIO for `J1-6/7/8` |
+| Raw segments (driver on main board) | Not applicable (ruled out [M]) |
+| Tight timing that competes with Bluetooth for CPU | Not applicable (display refreshes itself; J1 traffic is event-driven + 1 Hz heartbeat) |
 
-Any 5 V faceplate lines go through the shifter table in [Level shifters](../hardware/level-shifters.md#button-pcb-which-shifter-decide-after-step-2); segment-driver part numbers (HT1621/PCF8576/HT16K33) remain [U] until a chip is identified.
+The four `4.9 V` open-drain I²C lines (`J1-9, 10, 11, 12`) go through the shifter table in [Level shifters](../hardware/level-shifters.md#button-pcb-which-shifter-decide-after-step-2) (or 3.3 V pull-ups if bench tests in Step 3 show `IC1` and the display module accept `3.3 V` `VIH`); `J1-13 (IRQ)` and `J1-6/7/8 (rotary dial)` are already `3.3 V` logic.
 
-See [Decisions](../decisions.md#open).
+See [Decisions](../decisions.md#made) (`F24`).

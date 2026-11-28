@@ -13,8 +13,10 @@ __pycache__/
 # Reports are temporary (ADMIN_RULES 2)
 report-*.html
 
-# Desk test logs (raw, regenerable; results go in docs)
+# Desk test logs and live sampler scratch (archived captures live in captures/)
 probe/test-runs/
+probe/sampler/tools/captures/
+probe/sampler/tools/live_session.json
 
 # Large reference media kept local only (too big for the mirrored GitHub repo)
 docs/hardware/photos/*.mp4
