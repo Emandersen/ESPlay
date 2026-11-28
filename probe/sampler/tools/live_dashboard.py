@@ -337,41 +337,56 @@ svg.spark{width:100%;height:32px;background:#0d0d0c;border-radius:4px;display:bl
 <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:2">
     <div>
-      <label class="mut" style="font-size:.8em">Trigger When You Click a Radio Button Below:</label>
-      <select id="cap-trg" style="width:auto;min-width:255px">
-        <option value="34" selected>Trigger on Purple (GPIO 34 · Falling Edge ↓)</option>
-        <option value="35">Trigger on Yellow (GPIO 35 · Falling Edge ↓)</option>
-        <option value="25">Trigger on Orange (GPIO 25 · Falling Edge ↓)</option>
+      <label class="mut" style="font-size:.8em">Trigger Pin &amp; Edge:</label>
+      <select id="cap-trg" style="width:auto;min-width:245px">
+        <option value="34" selected>Trigger on Purple (GPIO 34 · Falling ↓)</option>
+        <option value="35">Trigger on Yellow (GPIO 35 · Falling ↓)</option>
+        <option value="25">Trigger on Orange (GPIO 25 · Falling ↓)</option>
         <option value="-1">Immediate Snapshot (no trigger wait)</option>
-        <option value="34:1">Trigger on Purple (GPIO 34 · Rising Edge ↑)</option>
-        <option value="35:1">Trigger on Yellow (GPIO 35 · Rising Edge ↑)</option>
-        <option value="25:1">Trigger on Orange (GPIO 25 · Rising Edge ↑)</option>
+        <option value="34:1">Trigger on Purple (GPIO 34 · Rising ↑)</option>
+        <option value="35:1">Trigger on Yellow (GPIO 35 · Rising ↑)</option>
+        <option value="25:1">Trigger on Orange (GPIO 25 · Rising ↑)</option>
       </select>
     </div>
     <div>
-      <label class="mut" style="font-size:.8em">Sample Rate (40,000 samples):</label>
-      <select id="cap-clk" style="width:auto">
-        <option value="1000000" selected>1 MHz (40 ms window)</option>
-        <option value="500000">500 kHz (80 ms window)</option>
-        <option value="200000">200 kHz (200 ms window)</option>
-        <option value="2000000">2 MHz (20 ms window)</option>
+      <label class="mut" style="font-size:.8em">Timeout:</label>
+      <select id="cap-tmo" style="width:auto">
+        <option value="5">5 sec</option>
+        <option value="8" selected>8 sec (fast)</option>
+        <option value="15">15 sec</option>
+        <option value="20">20 sec</option>
       </select>
     </div>
-    <div style="flex:1;min-width:200px">
-      <label class="mut" style="font-size:.8em">Optional Screen Text / Note for Next Capture:</label>
-      <input type="text" id="cap-note" placeholder="e.g. Screen shows FM1 96.5">
+    <div>
+      <label class="mut" style="font-size:.8em">Sample Rate (40k samples):</label>
+      <select id="cap-clk" style="width:auto">
+        <option value="1000000" selected>1 MHz (40 ms)</option>
+        <option value="500000">500 kHz (80 ms)</option>
+        <option value="200000">200 kHz (200 ms)</option>
+        <option value="2000000">2 MHz (20 ms)</option>
+      </select>
+    </div>
+    <div style="flex:1;min-width:180px">
+      <label class="mut" style="font-size:.8em">Optional Screen Text / Note:</label>
+      <input type="text" id="cap-note" placeholder="e.g. FM1 96.5">
     </div>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">
-    <button class="btn" style="background:var(--ok-bg);border-color:var(--ok);color:var(--ok)" onclick="captureControl('IDLE_BASELINE', 'Idle Baseline (no buttons touched)', '-1')">📸 Capture Idle Baseline Now</button>
-    <button class="btn" onclick="captureControl('DIMMER_SWEEP', 'Roll Dash Dimmer Wheel')">🔆 Arm &amp; Roll Dimmer</button>
+    <button class="btn" style="background:var(--ok-bg);border-color:var(--ok);color:var(--ok)" onclick="captureControl('IDLE_BASELINE', 'Idle Baseline (no buttons touched)', '-1')">📸 1. Capture Idle Baseline</button>
+    <button class="btn" style="background:var(--warn-bg);border-color:var(--warn);color:var(--warn)" onclick="autoDetectTrigger()">🔍 Auto-Find Trigger Pin (tap any key)</button>
+    <button class="btn" onclick="captureControl('DIMMER_SWEEP', 'Roll Dash Dimmer Wheel')">🔆 Dimmer Sweep</button>
   </div>
 </div>
 
 <!-- ===================================================================== -->
 <h2>
-  <span>2 · Click Any Faceplate Control Below to Arm ESP32, Then Press It on the Radio!</span>
-  <span class="mut" style="font-size:.82em">Mapped controls: <b id="mapped-cnt" style="color:var(--ok)">0</b> / 27</span>
+  <span>2 · Full 3-Run Faceplate Map — Click Every Button on Run A, Run B, and Run C!</span>
+  <span class="mut" style="font-size:.84em">
+    🟢 Run A: <b id="cnt-RunA" style="color:var(--ok)">0</b>/27 &nbsp;·&nbsp;
+    🟠 Run B: <b id="cnt-RunB" style="color:var(--warn)">0</b>/27 &nbsp;·&nbsp;
+    🔵 Run C: <b id="cnt-RunC" style="color:var(--blue)">0</b>/27 &nbsp;·&nbsp;
+    Total: <b id="mapped-cnt" style="color:#fff">0</b>/81
+  </span>
 </h2>
 
 <div class="radio-shell">
@@ -480,17 +495,20 @@ svg.spark{width:100%;height:32px;background:#0d0d0c;border-radius:4px;display:bl
 </div>
 
 <!-- ===================================================================== -->
-<h2>3 · Recommended Order in the Car (Fastest Way to Map Everything)</h2>
+<h2>3 · Full Mapping Plan (All 27 Controls × All 3 Wire Runs = Complete Map)</h2>
 <div class="card">
+  <p class="mut" style="margin:0 0 6px">Buttons glow <b>BRIGHT GREEN</b> when they are captured on the <b>currently selected Run</b> (and keep small <code>✔A</code>, <code>✔B</code>, <code>✔C</code> badges as you complete each run):</p>
   <ol style="margin:2px 0 0 18px;padding:0">
-    <li><b>Start on Run A (Display Bus: <code>Purple → J1-11 Blue</code>, <code>Yellow → J1-12 Blue-up</code>, <code>Orange → J1-13</code>):</b>
-      <br>• Click <b>"📸 Capture Idle Baseline Now"</b> first.
-      <br>• Then click <b><code>[ 1 ]</code></b>, <b><code>[ 2 ]</code></b>, <b><code>[ MENU ]</code></b>, and <b><code>[ ↻ CW VOL+ ]</code></b> on the virtual radio above (pressing each button on the real radio when the red banner says ARMED). That gives us the complete Display update protocol!
+    <li><b>🟢 Run A (Display Bus: <code>Untaped Purple → J1-11 Blue</code>, <code>Untaped Yellow → J1-12 Blue-up</code>, <code>Orange → J1-13</code>):</b>
+      <br>• Click <b>"📸 1. Capture Idle Baseline"</b> first.
+      <br>• Click through all 27 buttons/dial actions on the virtual faceplate above (pressing each button on the radio when the red banner says ARMED). Every button turns green with a <b><code>✔A</code></b> badge!
     </li>
-    <li><b>Find the Key/Dial Bus (Run B vs Run C):</b>
-      <br>• Switch the two untaped J1 wires to <b>Run B (<code>Purple → J1-9 White</code>, <code>Yellow → J1-10 Yellow</code>)</b>, click <b>"🟠 Run B"</b> at the top, and test <b><code>[ 1 ]</code></b> and <b><code>[ ↻ CW VOL+ ]</code></b>.
-      <br>• Look at the edge counts in Section 5 below: if both `Purple (GPIO 34)` and `Yellow (GPIO 35)` (or `Orange GPIO 25`) show edges on every key press, <b>stay on Run B and click through all remaining buttons on the virtual faceplate!</b>
-      <br>• Then switch to <b>Run C (<code>Purple → J1-4 Brown</code>, <code>Yellow → J1-9 White</code>)</b> and test 2–3 buttons (`[ 1 ]`, `[ MENU ]`, `[ ↻ CW VOL+ ]`) so we also see what `J1-4 Brown` does!
+    <li><b>🟠 Run B (Keys/Dial Pair 1: move <code>Untaped Purple → J1-9 White</code>, <code>Untaped Yellow → J1-10 Yellow</code>):</b>
+      <br>• Click <b>"🟠 Run B"</b> at the top of the page (the buttons reset to un-highlighted for Run B while keeping their <code>✔A</code> badge).
+      <br>• Click <b>"📸 1. Capture Idle Baseline"</b>, then click <b>"🔍 Auto-Find Trigger Pin"</b> while tapping any radio button so it locks onto the active trigger pin (`34`, `35`, or `25`), then click through all 27 controls to earn their <b><code>✔B</code></b> badges!
+    </li>
+    <li><b>🔵 Run C (Keys/Dial Pair 2: move <code>Untaped Purple → J1-4 Brown</code>, <code>Untaped Yellow → J1-9 White</code>):</b>
+      <br>• Click <b>"🔵 Run C"</b> at the top of the page, click <b>"📸 1. Capture Idle Baseline"</b> (and <b>"🔍 Auto-Find Trigger Pin"</b> if needed), then click through all 27 controls to earn their <b><code>✔C</code></b> badges!
     </li>
   </ol>
 </div>
@@ -578,12 +596,13 @@ function captureControl(ctlId, ctlLabel, forceTrg){
     edg = '1';
   }
   const clk = parseInt(document.getElementById('cap-clk').value, 10) || 1000000;
+  const tmo = parseInt(document.getElementById('cap-tmo').value, 10) || 8;
 
   document.getElementById('lcd-sim-text').textContent = 'ARMED: ' + ctlId.slice(0, 10);
   if(trg === '-1'){
     setBanner('⚡ Capturing ' + ctlLabel + ' immediately (no trigger)...', 'armed');
   } else {
-    setBanner('🔴 ARMED FOR [' + ctlLabel.toUpperCase() + '] (GPIO ' + trg + ') — PRESS IT ON THE RADIO NOW! (20s window)', 'armed');
+    setBanner('🔴 ARMED FOR [' + ctlLabel.toUpperCase() + '] on ' + currentRunCode + ' (GPIO ' + trg + ') — PRESS IT ON THE RADIO NOW! (' + tmo + 's window)', 'armed');
   }
 
   fetch('/api/capture', {
@@ -596,20 +615,56 @@ function captureControl(ctlId, ctlLabel, forceTrg){
       note: fullNote,
       trg: trg,
       edg: edg,
-      clk: clk
+      clk: clk,
+      tmo: tmo
     })
   }).then(r => r.json()).then(res => {
     if(res.ok){
       document.getElementById('lcd-sim-text').textContent = 'OK: ' + ctlId.slice(0, 11);
-      setBanner('✔ Captured [' + ctlLabel + '] → ' + res.capture.filename + ' (' + res.capture.summary_text + ')', '');
+      setBanner('✔ Captured [' + ctlLabel + '] on ' + currentRunCode + ' → ' + res.capture.filename + ' (' + res.capture.summary_text + ')', '');
     } else {
       document.getElementById('lcd-sim-text').textContent = 'TIMEOUT / ERR';
-      setBanner('⚠ [' + ctlLabel + ']: ' + (res.error || 'Timed out — try another trigger pin (e.g. Yellow GPIO 35 or Orange GPIO 25) or Immediate!'), 'err');
+      setBanner('⚠ [' + ctlLabel + ']: ' + (res.error || 'Timed out — click "🔍 Auto-Find Trigger Pin" or switch trigger to GPIO 35 / GPIO 25 / Immediate!'), 'err');
     }
     if(res.state) renderState(res.state);
   }).catch(err => {
     setBanner('⚠ Local server connection error: ' + err, 'err');
   });
+}
+
+async function autoDetectTrigger(){
+  const pins = [
+    {trg: '34', edg: '2', label: 'Purple (GPIO 34 · Falling ↓)'},
+    {trg: '35', edg: '2', label: 'Yellow (GPIO 35 · Falling ↓)'},
+    {trg: '25', edg: '2', label: 'Orange (GPIO 25 · Falling ↓)'}
+  ];
+  for(const p of pins){
+    setBanner('🔍 Testing trigger on ' + p.label + ' (4s window) — TAP ANY RADIO BUTTON REPEATEDLY NOW!', 'armed');
+    try {
+      const r = await fetch('/api/capture', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          run_code: currentRunCode,
+          control_id: 'TRIG_PROBE',
+          tag: 'trig_probe_' + p.trg,
+          note: 'Auto-find trigger probe on GPIO ' + p.trg,
+          trg: p.trg,
+          edg: p.edg,
+          clk: 1000000,
+          tmo: 4
+        })
+      });
+      const res = await r.json();
+      if(res.state) renderState(res.state);
+      if(res.ok){
+        document.getElementById('cap-trg').value = p.trg;
+        setBanner('✔ Found active trigger on ' + p.label + '! Locked in for ' + currentRunCode + ' (' + res.capture.summary_text + ')', '');
+        return;
+      }
+    } catch(e){}
+  }
+  setBanner('⚠ No falling edge triggered on 34, 35, or 25 in 4s — check idle levels using "📸 1. Capture Idle Baseline"!', 'err');
 }
 
 function drawSparkSvg(spark, color){
@@ -651,18 +706,23 @@ function renderState(st){
     document.getElementById('notes-inp').value = st.notes || '';
   }
 
-  // Update faceplate button badges
+  // Update faceplate button badges & per-run counts
   const mapped = st.mapped_controls || {};
-  let mappedCount = 0;
+  let cntA = 0, cntB = 0, cntC = 0;
   ALL_CONTROLS.forEach(cid => {
     const btn = document.getElementById('ctl-' + cid);
     const bdg = document.getElementById('bdg-' + cid);
     if(!btn || !bdg) return;
     btn.classList.remove('mapped-RunA','mapped-RunB','mapped-RunC','mapped-multi');
     const runs = mapped[cid] || [];
-    if(runs.length > 0){
-      mappedCount++;
+    if(runs.includes('RunA')) cntA++;
+    if(runs.includes('RunB')) cntB++;
+    if(runs.includes('RunC')) cntC++;
+    // Highlight button green if it has been captured on the CURRENTLY selected run!
+    if(runs.includes(currentRunCode)){
       btn.classList.add('mapped-multi');
+    }
+    if(runs.length > 0){
       bdg.innerHTML = runs.map(r => {
         const short = r.replace('Run','');
         return `<span class="b-dot ${short}">✔${short}</span>`;
@@ -671,7 +731,10 @@ function renderState(st){
       bdg.innerHTML = '';
     }
   });
-  document.getElementById('mapped-cnt').textContent = mappedCount;
+  document.getElementById('cnt-RunA').textContent = cntA;
+  document.getElementById('cnt-RunB').textContent = cntB;
+  document.getElementById('cnt-RunC').textContent = cntC;
+  document.getElementById('mapped-cnt').textContent = (cntA + cntB + cntC);
 
   const caps = (st.captures || []).slice().reverse();
   document.getElementById('cap-count').textContent = caps.length;
@@ -776,7 +839,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             edg = str(req.get("edg", "2"))
             clk = int(req.get("clk", 1000000))
             smp = 40000
-            tmo = 20
+            tmo = int(req.get("tmo", 8))
 
             with STATE_LOCK:
                 st = load_state()
