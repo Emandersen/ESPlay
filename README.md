@@ -7,7 +7,7 @@
 [![Audio DSP](https://img.shields.io/badge/Audio_DSP-4x_TI_TAS5825M_+_PCM5122_Sub-CC0000)](docs/hardware/audio-dsp.md)
 [![Stage](https://img.shields.io/badge/Phase-2:_Bench_Faceplate_&_CAN_Emulation-2A9D8F)](Status.html)
 
-**ESP32-Hijack** replaces the internal main board of a **2012 Ford Mondeo Mk4 (BA7)** Visteon **`6000 CD`** head unit (`BS7T-18C815-AF`) with a custom **dual-ESP32 + 8-channel Class-D DSP amplifier stack**, while keeping the stock detachable button-and-LCD faceplate (`J1`), factory Quadlock harness, steering-wheel controls, and **Convers+** instrument cluster display working seamlessly.
+**ESPlay** replaces the internal main board of a **2012 Ford Mondeo Mk4 (BA7)** Visteon **`6000 CD`** head unit (`BS7T-18C815-AF`) with a custom **dual-ESP32 + 8-channel Class-D DSP amplifier stack**, while keeping the stock detachable button-and-LCD faceplate (`J1`), factory Quadlock harness, steering-wheel controls, and **Convers+** instrument cluster display working seamlessly.
 
 From the driver's seat, the dashboard looks 100 % stock. Under the faceplate sits a modern Bluetooth `A2DP` / `HFP` / `AVRCP` audio receiver, a browser-tunable 96 kHz digital crossover and 15-band parametric EQ (`http://192.168.4.1`), an `8 × 50–65 W` active Class-D amplifier stage plus dedicated subwoofer pre-out, and an `MM-CAN` protocol bridge for the Convers+ colour cluster.
 
@@ -30,7 +30,7 @@ From the driver's seat, the dashboard looks 100 % stock. Under the faceplate sit
 
 The stock Visteon **`6000 CD`** head unit in the facelift Mondeo Mk4 (`BA7`) looks right at home in the centre console and talks directly to the **Convers+** colour instrument cluster over the `125 kbps` **`MM-CAN`** bus, displaying radio station / track names and accepting steering-wheel button commands (`SWC`). However, its audio path is dated (`4 × ~16 W` single-ended bridge-tied load with no Bluetooth streaming, no active crossovers, and no subwoofer pre-out).
 
-Ripping out the head unit for an aftermarket double-DIN touchscreen ruins the OEM cockpit aesthetic and often breaks Convers+ cluster integration. **ESP32-Hijack** takes the sleeper route:
+Ripping out the head unit for an aftermarket double-DIN touchscreen ruins the OEM cockpit aesthetic and often breaks Convers+ cluster integration. **ESPlay** takes the sleeper route:
 
 1. **Keep the OEM Faceplate & Enclosure:** The detachable faceplate contains two independent microcontrollers behind a single 14-pin board-to-board connector (`J1`)—an **`NXP PCF8576DT`** `4 × 40` segmented LCD driver (`IC2`) for the red static-segment glass (`VP7S7F-ASY105A-AB`), and a **`Freescale MC68HRC908JL3E`** (`IC1`) scanning all 23 front-panel buttons and driving the button/LCD backlight LEDs.
 2. **Crack the In-Car `J1` Bus with an ESP32:** Because no standalone logic analyzer was on hand, we soldered a 14-wire tap harness onto the main board's `J1` header pins, stepped the `5 V` bidirectional open-drain keypad bus (`pins 4/5`) down to `3.3 V` with a `10 kΩ / 20 kΩ` resistor divider network, and turned a spare ESP32 into a **16-channel DMA logic analyzer** (`probe/sampler`). Over 189 guided in-car captures (`captures/faceplate_j1_2026-11-28/`), we reverse-engineered every byte of both I²C buses, the `3.3 V` rotary quadrature encoder, and the active-low panel detect line.
@@ -43,7 +43,7 @@ Ripping out the head unit for an aftermarket double-DIN touchscreen ruins the OE
 ## Repository Tour & Interactive Dashboards
 
 ```text
-ESP32-hijack/
+ESPlay/
 ├── Status.html                  # Interactive project progress & roadmap dashboard (open in browser)
 ├── faceplate-status.html        # Pin-by-pin J1 reverse-engineering & protocol decoder dashboard
 ├── docs/                        # Permanent engineering documentation (start at docs/INDEX.md)
