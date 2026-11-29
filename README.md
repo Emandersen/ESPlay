@@ -1,4 +1,4 @@
-# ESP32-Hijack — Ford Mondeo Mk4 `6000 CD` Sleeper Replacement & 8-Channel DSP Amp
+# ESPlay — Radio Sleeper Replacement & 8-Channel DSP Amp
 
 [![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5.2-E7352C?logo=espressif&logoColor=white)](https://docs.espressif.com/projects/esp-idf/en/v5.5.2/esp32/)
 [![MCU](https://img.shields.io/badge/Architecture-Dual_ESP32_Classic-007ACC?logo=espressif&logoColor=white)](docs/firmware/architecture.md)
