@@ -2,74 +2,50 @@
 
 [Index](../INDEX.md) · See also: [ESP32](esp32.md) · [Decisions](../decisions.md)
 
-Owned, ordered and still to buy. This replaces the old "Shopping lists - probing kit and build kit" (2026-11-07). Prices in DKK as paid or seen; 1 EUR ≈ 7.46 DKK.
+Components currently on the bench, ordered, or planned for upcoming build stages. Prices are listed in DKK (`1 EUR ≈ 7.46 DKK`).
 
-## Owned before the project
+## On hand before the project
 
-| Item | Use | Notes |
+| Item | Role | Specifications & notes |
 |---|---|---|
-| ESP32 dev board, CH340 (older, micro-USB) | Interchangeable with the ZAVE board (sniffer, sampler, desk sender, prototype) | ESP32-D0WD-V3 rev v3.0, 4 MB flash, 40 MHz crystal, CH340 (esptool, 2026-11-24, [ESP32](esp32.md#identified-on-the-desk-2026-11-24)); PSRAM none expected, not verified. 30 pins ([Q24](../open-questions.md#questions)). MAC `c8:f0:9e:30:5b:00`; boards are used interchangeably (owner, 2026-11-27, [Q34](../open-questions.md#questions)) |
-| 2× LM-series buck converter (LM2596 class) | Bench / perfboard 12 V → 5 V | 40 V operating / 45 V abs max (TI LM2596) [S]; bench and perfboard only, not load-dump safe ([Power](power.md#component-rules)) |
-| 600-piece resistor kit | 68k + 10k ignition divider (if a wire tap is used; not 47k + 10k, [Power](power.md#component-rules)), pull-ups, series resistors | |
-| Multimeter | All probing | |
-| Soldering gear | | In use |
-| Laptop | Flashing, serial logging; powers the ESP32 while probing | Run it on battery |
-| JBL CS1214 12" sub (250 W RMS) + large ported box | Mono sub | Box to be rebuilt sealed ([Speakers and sub](speakers-and-sub.md)) |
+| Classic ESP32 dev board, CH340 (micro-USB, 30-pin) | Interchangeable with the USB-C ZAVE board (CAN sniffer, logic sampler, desk sender, prototype) | `ESP32-D0WD-V3` rev v3.0, 4 MB flash, 40 MHz crystal, CH340 USB-serial (`esptool.py`, `2026-11-24 [M]`, [ESP32](esp32.md#identified-on-the-desk-2026-11-24)); MAC `c8:f0:9e:30:5b:00` |
+| 2× `LM2596`-class buck converter modules | Bench / perfboard `12 V → 5 V` step-down | `40 V` operating / `45 V` absolute max (`TI LM2596` `[S]`); suitable for current-limited bench work only, not load-dump safe ([Power](power.md#component-rules)) |
+| 600-piece through-hole resistor assortment | Passive `10 kΩ / 20 kΩ` `J1` voltage dividers, `10 kΩ` pull-ups, and `68 kΩ + 10 kΩ` ignition sense divider | Used to build the 4-wire `♀ ↔ ♀` `J1` probing harness (`7× 10 kΩ` resistors, `2026-11-28 [M]`) |
+| Digital multimeter | Continuity, diode mode, resistance, and DC voltage checks | |
+| Soldering station & hand tools | Harness assembly, header soldering, and `R2` terminator removal | |
+| Laptop (battery-powered during car probing) | Flashing, `capture.py` CAN logging, and `live_dashboard.py` logic analyzer UI | Always run unplugged from AC mains when connected to the vehicle |
+| **JBL CS1214** 12" subwoofer (`250 W RMS`, `4 Ω`) + ported enclosure | Trunk subwoofer driver | Enclosure wood will be rebuilt into a **28 L (`1.0 ft³`) sealed box** fitted in the rear wheel-arch cavity ([Speakers and sub](speakers-and-sub.md)) |
 
-## Ordered 2026-11-16 (AliExpress), now arriving / arrived
+## Probing and prototype kit (ordered 2026-11-16, on hand)
 
-| Item | Qty | Paid (DKK) | Use |
+| Item | Qty | Paid (DKK) | Role & verification status |
 |---|---|---|---|
-| ESP32 TypeC CH340C 30-pin (ZAVE Official Store), classic ESP32 | 1 | 47.06 | Interchangeable with the older board (sniffer, sampler, desk sender, prototype). Measured 2026-11-24 with esptool: ESP32-D0WD-V3 rev v3.0, dual core 240 MHz, Wi-Fi + BT, 40 MHz crystal, 4 MB flash, CH340; PSRAM none expected on D0WD, not verified. MAC `40:22:d8:ff:43:50` ([Q34](../open-questions.md#questions), [ESP32](esp32.md#identified-on-the-desk-2026-11-24)) |
-| SN65HVD230 CAN transceiver module (3.3 V) | 2 | 53.54 | Probing + prototype CAN. **Soldered pins-up** for Dupont. Labelled "CAR" (probe, CTX tied to 3V3) and "BENCH" (desk sender) |
-| TXS0108E 8-ch level shifter | 2 | 32.46 | Kept for **driving** 5 V faceplate lines after gutting (ESP32 the only driver); **not** for tapping a live link ([Level shifters](level-shifters.md#not-for-tapping-a-live-link)). Being soldered |
-| Dupont jumper kit, 40-pin | 1 | 26.88 | Probing and breadboard |
-| Multimeter test leads (10 A) | 1 | 15.98 | Probing (use the V/Ω socket for volts) |
-| ELM327 mini V2.1 | 1 | 27.05 | Read/clear fault codes; unplug when parked |
-| **Total** | | **≈ 203** | |
+| Classic ESP32 Type-C CH340C 30-pin dev board (ZAVE) | 1 | 47.06 | Interchangeable with the micro-USB board. Verified `2026-11-24 [M]`: `ESP32-D0WD-V3` rev v3.0, dual-core 240 MHz, Wi-Fi + Classic BT, 4 MB flash, CH340C; MAC `40:22:d8:ff:43:50` ([ESP32](esp32.md#identified-on-the-desk-2026-11-24)) |
+| `SN65HVD230` CAN transceiver module (`3.3 V`) | 2 | 53.54 | Soldered pins-up for Dupont leads. Labelled **`"CAR"`** (`R2` 120 Ω terminator desoldered `2026-11-25`, `CTX` tied to `3V3` for listen-only car probing) and **`"BENCH"`** (retains `R2` 120 Ω for desk-bus tests) |
+| `TXS0108E` 8-channel bidirectional level shifter | 2 | 32.46 | Reserved for driving 5 V faceplate signals when the ESP32 replaces the main board; **never** used to tap a live link ([Level shifters](level-shifters.md#not-for-tapping-a-live-link)) |
+| Dupont jumper wire assortment (40-pin) | 1 | 26.88 | Used for the `J1` tap leads (`39/39` checks passed) and the 4-wire `♀ ↔ ♀` resistor-divider probing harness (`9/9` checks passed) |
+| Multimeter test leads (`10 A`) | 1 | 15.98 | Vehicle and bench probing (`V/Ω` jack for voltage/resistance) |
+| `ELM327` mini V2.1 OBD-II adapter | 1 | 27.05 | Baseline fault code read/clear before and after vehicle sessions (`0 stored DTCs` on `2026-11-25 [M]`) |
+| **Total** | | **≈ 203 DKK** | |
 
-## Still to buy
+## Planned purchases for upcoming phases
 
-| Item | Needed for | Priority | Notes |
+| Item | Target phase | Priority | Notes |
 |---|---|---|---|
-| Breadboard (full size) + jumper wires | [Step 3](../steps/03-bench-emulation.md) | Medium | Logic only, no 12 V |
-| Bench supply with current limit (or 12 V adapter + current-limited buck like XL4015/DPS3005) | [Step 2](../steps/02-bench-faceplate.md) powered bench session (before gutting) | Medium | 13.8 V, start at 1 A, never above 16 V. XL4015 8-36 V in [S]; DPS3005 6-40 V in [S, secondary: listing]; feed from a ≤ 24 V adapter |
-| Inline fuse holders + mini blade fuses, add-a-fuse tap | Step 4 | Later | Not bought for probing (owner, 2026-11-25); bench lead: [K26](../open-questions.md#conflicts-between-sources) |
-| TVS: **SMBJ33A** (VC 53.3 V) or **SM8S33A(HM3)** for unclamped load dump [S]; never a VBR < 35 V part on the input [S, ADI]. Schottky diodes, Schottky clamp to 3V3 (e.g. BAT54S [U]) + 100 nF for the ADC | Step 4 / PCB | Later | See [Power](power.md#component-rules) |
-| LM74700-Q1 + N-MOSFET (reverse polarity) [S] | Step 4 / PCB | Later | Or a series Schottky |
-| ESD2CAN24-Q1 (CAN ESD) [S] | PCB | Later | [CAN transceiver](can-transceiver.md#final-pcb-notes) |
-| High-side switch for the B2 SW A+ output (well under 400 mA) | Step 4 / PCB | Later | Part not chosen [U]; [Quadlock pinout](../car/quadlock-pinout.md#block-b-12-pins--xy-black) |
-| **TPS54360** buck (4.5-60 V in, 65 V abs max, 3.5 A) [S] | Step 4 / PCB | Later | Load-dump margin. (LM2678 dropped: it is an 8-40 V part [S]) |
-| Perfboard, female headers | Step 4 | Later | Modules plug in |
-| FFC/FPC breakout boards | Step 3, only if needed | Not now | Not bought for probing (owner, 2026-11-25); step 2 taps soldered wires instead |
-| Quadlock mating connector parts for the plug-in adapter lead (housing, MPQ/MQS terminals or pre-crimped pins) | Step 4 | Later | Part numbers in [Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts). Not a Y-harness / T-cable [I] |
-| **Ford 40-pin Quadlock pigtail / adapter harness** (male+female with flying leads) | Phase 3 CAN tap + the re-fittable adapter lead | **Medium** (owner wants it, 2026-11-25) | Needed anyway; gives a clean, non-destructive A9/A10 tap instead of back-probing (today's blocker). Exact product + price: pending the shopping-list research [U] |
-| Reliable A9/A10 tap: proper **2.8 mm MPQ** pins/back-probe kit | Phase 3 CAN tap | Medium | A 0.64 mm Dupont is loose in the 2.8 mm socket ([Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts)); today's 0-frame result was a contact failure |
-| Other CAN listening tools (optional alternative sniffer, e.g. USB-CAN for SavvyCAN) | Phase 3 | Optional | Already have the ESP32 listen-only sniffer; evaluate in the shopping-list research [U] |
-| Cheap prototype audio: basic **4+1 channel** I2S DAC/amp (low budget, prototype only) | Phase 2/5 audio prototype | Later | Options to price out (PCM5102A ×2, or a TDM codec, or MAX98357A/TAS5805M); classic-ESP32 I2S limits + clocking caveat ([Audio and DSP](audio-dsp.md#clocking-who-is-i2s-master)). Separate from the eventual 8-ch DSP end-state ([D6](../decisions.md#open)). Shopping-list research pending [U] |
-| 6-pin header, tactile buttons for EN/BOOT, ESD parts | PCB | Later | |
-| Mic: INMP441 (I2S, **omnidirectional**, 1.62-3.63 V, SNR 61 dBA, −26 dBFS) [S, secondary: TDK datasheet via [Digi-Key copy](https://www.digikey.cn/htmldatasheets/production/1431884/0/0/1/inmp441-datasheet.html) / [Farnell](https://uk.farnell.com/tdk-invensense/inmp441acez/mic-mems-omni-dir-9lga/dp/2070709) "MIC MEMS OMNI-DIR"] or MAX9814 (2.7-5.5 V, AGC, gain 40/50/60 dB, 2 V mic bias; directivity set by the capsule used) [S] [MAX9814](https://www.analog.com/en/products/max9814.html). A truly directional capsule is still to be chosen [U]. Shielded lead | Step 4 call test | Later | Unless factory mic reused (D8) |
-| CH340G / CP2102 USB-UART adapter | Flashing bare modules on the PCB | Later | 3.3 V jumper; no DTR/RTS means manual EN/BOOT |
-| Custom 2-Board Universal PCBA Stack (JLCPCB with SMD PCBA assembly; through-hole parts hand-soldered, [F25](../decisions.md#made)):<br>• **Board 1 (Audio/BT/Mic/DSP/Amp Core):** `ESP32-WROOM-32E`, `1..4× TI TAS5825M` (`up to 8 ch × 50–65 W RMS` digital-input `I²S` Class-D DSP amps), `1× TI PCM5122/5142` Smart Sub DAC + through-hole Sub RCA jacks, `LM5122` `12 V → 24 V` synchronous boost stage, `TPS54360` bucks, `SM8S33A` TVS<br>• **Board 2 (Interface/Faceplate/Car Extremities/Wi-Fi+BLE Config/Extension Board):** `ESP32-WROOM-32E`, `BSS138`/`TXS0108E` shifters, PWM dimmer MOSFETs, `SN65HVD230`/`TCAN1043` toggleable CAN transceiver, through-hole headers/terminals | Step 5/6 | Last (after Step 3 faceplate emulation & Phase 3 CAN capture) | Replaces separate external DSP daughterboard and external door-speaker amplifiers (~$61 USD / ~430 DKK BOM for full 8-ch + Sub RCA spec) |
-| External mono subwoofer amplifier (`≥ 250 W RMS` into `4 Ω`, fed from Board 1's Sub RCA output) | Step 5 | Later | Drives the sealed 12" JBL CS1214 in the boot ([F13](../decisions.md#made)) |
-| Speaker wire for extra active tweeter runs in the doors | Step 5 | Later | |
-| Ground-loop isolator | Step 5 | Only if hum | |
-| Isolated CAN transceiver (ISO1050 / ADM3053), or TCAN1043-Q1 / TJA1043 (non-isolated, ±58 V bus, silent mode + INH wake) [S] | Step 6 | Optional | |
-| Bluetooth module with DSP (BM83 / QCC30xx) | Fallback for D4 | Only if calls fail | |
+| Full-size breadboard + bench jumper leads | [Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md) | Medium | Logic circuits only (`3.3 V / 5 V`); keep `12 V` off the breadboard |
+| Current-limited bench power supply (or `12 V` adapter + current-limited buck module) | [Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md) | Medium | Supplies `12 V` (current-limited to `1 A`, `≤ 16 V`) to `J1-5` for the faceplate LED backlights on the desk |
+| **Ford 40-pin Quadlock male/female adapter harness (pigtail / T-cable)** or **2.8 mm MPQ terminal clips** | Phase 3 ([MM-CAN passive baseline](../steps/01d-can-listen.md) & [MM-CAN traffic capture](../steps/01e-y-harness-capture.md)) | **High** | Provides a solid, non-destructive `~60 Ω` tap on `Quadlock A9/A10` (`2.8 mm` terminals) and serves as the plug-in vehicle harness for the replacement unit |
+| **Custom 2-Board Universal PCBA Stack** (ordered from **JLCPCB with SMD PCBA assembly**; large through-hole parts hand-soldered):<br>• **Board 1 (Audio / Classic BT / Mic / DSP / 8-Ch Amp Core):** `ESP32-WROOM-32E`, `1..4× TI TAS5825M` (`up to 8 ch × 50–65 W RMS` digital-input `I²S` Class-D DSP amps), `1× TI PCM5122/5142` Smart Sub DAC + through-hole Sub RCA jacks, `LM5122` `12 V → 24 V` synchronous boost stage, `TPS54360` 60 V bucks, `LM74700-Q1` ideal diode, `SM8S33A` load-dump TVS<br>• **Board 2 (Faceplate `J1` / Car Extremities / Wi-Fi+BLE Config Host / Extension Bus):** `ESP32-WROOM-32E`, `BSS138` open-drain shifters, PWM dimmer MOSFETs, `SN65HVD230`/`TCAN1043-Q1` firmware-toggleable CAN transceiver, `ESD2CAN24-Q1`, through-hole headers and terminals | Phase 4 ([Final 2-board PCBA and enclosure polish](../steps/06-final-pcb-polish.md)) | Final stage (after Phase 2 bench verification, cavity measurements, and Phase 3 CAN capture) | Replaces separate external DSP daughterboards and external 4/8-channel door amplifiers (`~$61 USD / ~430 DKK` total BOM in full 8-channel + Sub RCA configuration; see [Baseboard and final PCB](baseboard-pcb.md)) |
+| External mono subwoofer amplifier (`≥ 250 W RMS` into `4 Ω`, fed from Board 1's Sub RCA output) + dedicated battery fuse kit | [Audio, DSP and amplifiers](../steps/05-audio-dsp.md) | Later | Drives the sealed 12" `JBL CS1214` subwoofer in the boot |
+| Speaker wire for dedicated active front/rear door tweeter runs + series tweeter protection capacitors | [Audio, DSP and amplifiers](../steps/05-audio-dsp.md) | Later | Enables full 8-channel active bi-amping (`4× woofers + 4× tweeters`) from Board 1 |
+| Hands-free microphone (`INMP441` digital `I²S` omnidirectional MEMS mic `[S, secondary]` or `MAX9814` analog preamp with directional electret capsule) + shielded cable | [In-car perfboard integration](../steps/04-in-car-integration.md) | Later | Connects to Board 1's microphone front-end (`I2S1`) unless the factory roof microphone is reused |
+| `CH340G` / `CP2102` `3.3 V` USB-UART adapter | Phase 4 PCBA flashing | Later | Connects to the 6-pin flashing header on Board 1 and Board 2 |
 
-## Decided against / skipped
+## Components evaluated and excluded
 
-- **Logic analyser** (the source list had a 24 MHz 8-ch USB unit, sigrok fx2lafw, about DKK 60-90): not bought and will not be bought, final ([F16](../decisions.md#made)). Capture methods must use owned tools (ESP32s, multimeter). Faceplate capture: an owned ESP32 as a sampler (ok-home/logic_analyzer, [Q29](../open-questions.md#questions)), so no separate capture tool is bought.
-- **Quadlock Y-harness / ACV T-cable, OBD-II breakout or pigtail** (owner, 2026-11-25): the CAN tap is Quadlock A9/A10 by poking pins into the car-side Quadlock ([step 1D](../steps/01d-can-listen.md#wiring)).
-- **Fuses, fuse holders and FFC breakout boards for probing:** not bought for now (owner, 2026-11-25).
-- **Colour TFT replacement display** (idea recorded in the separate fordESP repo, 2026-11-06): **superseded by [F20](../decisions.md#made)**; the original red display is hijacked.
-- Dedicated back-probe pins, grabber clips: not bought; Dupont pins are used for back-probing ([F6](../decisions.md#made)).
-- candleLight/CANable (the ESP32 is the sniffer).
-- MCP2515 / HS-CAN ([F7](../decisions.md#made)).
-- XIAO ESP32-S3 (listing price was misleading: headers only; no Classic BT).
-- ESP8266 (no Bluetooth).
-- Pico W/2 W as main chip (no HFP).
-- PCM5102A-only plan (superseded by the DSP plan, still an option for 2-4 ch).
-- MAX98357A (2.5-5.5 V, 3.2 W into 4 Ω at 5 V class-D speaker amp [S] [MAX98357A](https://www.analog.com/en/products/max98357a.html): wrong part for line out).
-- LM2678 as the "60 V-class" buck: it is an 8-40 V / 45 V abs max part [S] [TI LM2678](https://www.ti.com/lit/ds/symlink/lm2678.pdf).
-- Arduino / pschatzmann ESP32-A2DP for bench tests: ESP-IDF only ([F17](../decisions.md#made), Q32).
+- **Standalone 24 MHz 8-ch USB logic analyzer:** Unnecessary; our ESP32 16-channel DMA logic sampler (`probe/sampler` + `live_dashboard.py`) captured all 189 in-car `J1` waveforms at up to `1 MHz` and decoded every faceplate protocol (`2026-11-28 [M]`).
+- **Aftermarket colour TFT display replacement:** Rejected in favor of driving the original Ford 6000 CD red segmented LCD (`VP7S7F-ASY105A-AB`, `0x70` I²C) to preserve a 100% factory dashboard appearance.
+- **External `ADAU1452` / `ADAU1701` DSP daughterboards:** Superseded by Board 1's integrated `TI TAS5825M` digital-input Class-D DSP amplifiers + `TI PCM5122` Subwoofer DAC.
+- **`MCP2515` SPI CAN controller / HS-CAN tap:** Only a single 125 kbps MM-CAN transceiver (`A9/A10`) is needed.
+- **`ESP32-S3` / `ESP32-C3` / `Pico W` as primary audio MCU:** Lack Classic Bluetooth (`A2DP` + `HFP` SCO) support.
+- **`LM2678` as a 60 V input buck:** Rated to only `40 V` operating (`45 V` abs max) in the TI datasheet `[S]`; replaced by the `60 V`-rated `TPS54360`.

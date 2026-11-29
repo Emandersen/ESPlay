@@ -1,39 +1,32 @@
-# Step 1C: Voltage checks (confirms the CAN plug)
+# Harness voltage checks (confirming the CAN-type Quadlock plug)
 
-[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Step 1B](01b-resistance.md) · Next: [Step 1D](01d-can-listen.md)
+[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Harness resistance checks](01b-resistance.md) · Next: [MM-CAN passive baseline](01d-can-listen.md)
 
-**Depends on:** [Step 1B](01b-resistance.md).
-**Uses:** [Quadlock pinout](../car/quadlock-pinout.md) · [Radio variants and amp](../car/radio-variants-and-amp.md) · [Power](../hardware/power.md) · [Safety](../safety.md#multimeter) · [Measurement log](../logs/measurement-log.md) · [Decisions](../decisions.md#open) (D1, D8)
+**Prerequisites:** [Harness resistance checks](01b-resistance.md).
+**References:** [Quadlock pinout](../car/quadlock-pinout.md) · [Radio variants and amp](../car/radio-variants-and-amp.md) · [Power](../hardware/power.md) · [Safety](../safety.md#multimeter) · [Measurement log](../logs/measurement-log.md)
 
-**Conditions:** battery reconnected, radio still unplugged. DC V, red lead in the V/Ω socket, black on a body bolt. One pin at a time.
+**Conditions:** Battery connected, radio unplugged. Set the multimeter to DC volts (`DC V`), plug the red lead into the `V/Ω` socket (never a current jack), clip the black lead to a bare body bolt, and probe one pin at a time.
 
-The Mondeo Mk4 sources already say this is a **CAN-type harness** (A14/A16 not populated, no reverse or speed wire) [S, community]. This step measures it, which turns the lead into [M] and closes D1.
+Mondeo Mk4 community documentation confirms this vehicle uses a **CAN-type Quadlock harness** (`A14` and `A16` unpopulated, with no dedicated reverse or vehicle-speed wires) `[S, community]`. Measuring these pins directly upgrades those leads to `[M]`.
 
 ## Ignition off
 
-- [ ] **C1.** A15: expect ~12 V always (BCM F21 15 A) ([Q4](../open-questions.md#questions)).
-- [ ] **C2.** A16, A14, B2, B5, B11, B12: expect ~0 V / empty. A13: note the voltage (it is the BCM anti-theft line, normally grounded by the radio [S]; with the radio out it may sit at a BCM signal level [I]). Note anything else.
+- [x] **1. Permanent +12 V (`A15`, confirmed `2026-11-25 [M]`):** Reads `~12 V` with ignition off (`plain grey` wire on this car, fed from BCM fuse `F21` 15 A).
+- [ ] **2. Unpopulated and sense pins (`A16`, `A14`, `B2`, `B5`, `B11`, `B12`, `A13`):** Expect `~0 V` / empty on `A16, A14, B2, B5, B11, B12`. Measure the open-circuit BCM voltage on `A13` (the BCM radio anti-theft sense line, which is grounded inside the stock radio when fitted `[S]`).
 
 ## Ignition on (key position II, engine off)
 
-- [ ] **C3. A16:** 0 V / empty = **CAN** plug (expected [S]); ~12 V = resistive ([Q5](../open-questions.md#questions), **decision D1**).
-- [ ] **C4.** A14 and A13 while turning the dimmer and switching headlights: expect no change (dimming is on MM-CAN) ([Q6](../open-questions.md#questions)).
-- [ ] **C5.** B11 in reverse (clutch down, handbrake on, engine off): expect nothing (no reverse wire on the Mondeo [S]) ([Q12](../open-questions.md#questions)).
-- [ ] **C6.** A9 and A10 to ground: ~2.5 V each on a live bus (a DMM shows the average: CAN-H slightly above, CAN-L slightly below 2.5 V with traffic [I]) ([Q7](../open-questions.md#questions)).
-- [ ] **C7 (optional).** If B4 showed nothing: B6 to B8 voltage, idle and per button.
-- [ ] **C8 (optional, care).** C12 to ground for mic bias ([Q15](../open-questions.md#questions), D8). With loop plug CB the mic may not reach C12 at all [S]. Don't short it.
+- [ ] **3. Ignition cavity (`A16`):** `0 V` / empty confirms the **CAN-type harness** (expected `[S]`); `~12 V` would indicate an analogue ignition feed.
+- [ ] **4. Illumination cavity (`A14`) and anti-theft line (`A13`):** Sweep the dashboard dimmer wheel and toggle the headlights; expect no voltage change on `A14` or `A13` because illumination brightness travels over MM-CAN (`0x287/0x289`).
+- [ ] **5. Reverse cavity (`B11`):** With ignition on, engine off, handbrake engaged, and reverse gear selected, confirm `B11` stays at `0 V` / empty (reverse gear state travels over CAN `0x433`).
+- [ ] **6. MM-CAN pair (`A9` and `A10`):** Measure DC voltage from `A9` (CAN-H) to ground and `A10` (CAN-L) to ground on an awake bus. Expect `~2.5 V` on each (`CAN-H` averaging slightly above `2.5 V` and `CAN-L` slightly below `2.5 V` while frames are active `[I]`).
+- [ ] **7. Microphone bias check (`C12`, optional):** Measure DC voltage from `C12` to ground without shorting the pin. With loop plug `8G9T-14N000-CB`, the roof microphone is typically not bridged to `C10/C12` `[S]`.
 
-## Later / optional
+## Extended power and sleep checks (optional / Phase 4)
 
-- B12 while rolling slowly (two people): expect nothing (speed is CAN only [S]).
-- A16 while cranking (ISO 16750-2 normal range is 6-16 V depending on device class [S]; record the minimum seen).
-- **A15 battery saver:** after the car has slept for some hours, does A15 still read ~12 V? ([Q33](../open-questions.md#questions)).
-- Car sleep current (meter in series with battery negative, after the car sleeps; allow for the 15-min IPC timeout) for the drain baseline ([Q28](../open-questions.md#questions)). **Start on the 10 A jack**: if the car wakes during the test the current jumps far above the mA-jack fuse (about 200 mA [U]); move to the mA jack only once the car is asleep and the 10 A reading is well below that [I].
+- **Battery-saver check on `A15`:** After the car has been locked and asleep for several hours, verify whether `A15` remains at `~12 V` (`Kl.30`) or is switched by a BCM battery-saver relay.
+- **Baseline vehicle sleep current:** With the multimeter in series with the battery negative terminal (waiting at least 15 minutes for the IPC cluster timeout), record the car's stock quiescent current. **Always start on the `10 A` jack** so an accidental door/bus wake spike (`> 200 mA`) cannot blow the meter's `mA` fuse.
 
-## Record
+## Logged results
 
-[Measurement log](../logs/measurement-log.md#voltage-step-1c). Then update D1 in [Decisions](../decisions.md) and [Radio variants and amp](../car/radio-variants-and-amp.md) (after asking, per [Working conventions](../conventions.md#updating-the-docs)).
-
-## Stop if
-
-12 V where 0 V expected (or the reverse) on more than one pin; a probe slips. See [Safety](../safety.md#when-to-stop-and-ask).
+Record all readings in the [Measurement log](../logs/measurement-log.md#harness-voltage-checks).

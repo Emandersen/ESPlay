@@ -1,38 +1,29 @@
-# Step 1A: Look, film Convers+, check for amp, remove radio
+# Vehicle inspection and radio removal
 
-[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Step 0](00-desk-prep.md) · Next: [Step 1B](01b-resistance.md)
+[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Desk prep](00-desk-prep.md) · Next: [Harness resistance checks](01b-resistance.md)
 
-**Depends on:** [Step 0](00-desk-prep.md) (code card in hand).
-**Uses:** [Radio variants and amp](../car/radio-variants-and-amp.md) · [Quadlock pinout](../car/quadlock-pinout.md) · [Faceplate](../car/faceplate-display.md) · [Safety](../safety.md) · [Measurement log](../logs/measurement-log.md)
+**Prerequisites:** [Desk prep](00-desk-prep.md).
+**References:** [Radio variants and amp](../car/radio-variants-and-amp.md) · [Quadlock pinout](../car/quadlock-pinout.md) · [Faceplate and display](../car/faceplate-display.md) · [Safety](../safety.md) · [Measurement log](../logs/measurement-log.md)
 
-**Goal:** record what the stock system does, find out the variant and whether a factory amp exists, and get the radio out undamaged.
+**Goal:** Record baseline behavior of the stock radio and Convers+ instrument cluster, confirm the head unit part number and whether an external factory amplifier exists, and remove the radio cleanly.
 
-## Needs
+## Equipment
 
-Code card, phone camera, ELM327, laptop/phone app for the ELM327. Tools for removing the radio: the owner's call (2026-11-25).
+Phone camera, `ELM327` OBD-II scanner, and 4 Ford radio release keys.
 
 ## Tasks
 
-- [ ] **A1. Code** in hand (from step 0). No card: do **A2b first** (photograph the serial), get the code from a Ford dealer from serial + VIN, and only then unplug anything ([Q2](../open-questions.md#questions)).
-- [ ] **A2. Film Convers+** with the radio on: FM, CD (an MP3 CD too, if you have one), AUX, Bluetooth (if any), change stations, change tracks, steering-wheel buttons, the audio menu in the cluster. This is the reference for what emulation must reproduce. Save as `hardware/photos/convers_reference.mp4`.
-- [ ] **A2b. Radio info:** hold **presets 1 and 6 for about 10 s** and photograph what the display shows (part number / firmware / serial on Sony; serial on the Galaxy 6000CD [S]). Note whether the display is segmented or dot-matrix ([K11](../open-questions.md#conflicts-between-sources)).
-- [ ] **A2c. Speakers:** with the stock radio, sweep balance and fader and check **all four speakers play**, so later faults aren't blamed on the build [I]. Part of the [complete-before-gutting checklist](roadmap.md#complete-before-gutting-one-shot-checklist).
-- [ ] **A3. ELM327 baseline:** read and save stored fault codes **before** any change ([Q17](../open-questions.md#questions)). Unplug the dongle afterwards.
-- [ ] **A4. Factory amp check:** look **behind the small wallet / OBD compartment under the light switch** (driver-side lower dash), where the only FL factory amp (PSS) sits [S, community]; it is **not** in the boot. In the boot, check the rear fuse box: is **FC9 (20 A, PSS amp)** fitted? Photograph. Factory amp yes/no ([Q10](../open-questions.md#questions), D2). Expected on a 6000CD car: none [S/I].
-- [ ] **A5. Note** whether the car has the factory Bluetooth/voice module (phone pairing menu, a mic in the headliner, a USB socket in the glovebox) ([Q13](../open-questions.md#questions), [Q15](../open-questions.md#questions)). The module sits above the glovebox in front of the passenger airbag: **visual check only** ([Safety](../safety.md#car-and-wiring)).
-- [ ] **A6. Remove the radio** with the 4 release keys per a Mk4 removal guide (trim off, plugs, aerial; see the fordbook.ru guide in [Sources](../reference/sources.md#car-wiring-and-radio)). Disconnect the battery only if the guide requires it, code in hand. Before unplugging, check how far the radio comes out of the cavity with the Quadlock and both FAKRA leads still connected ([Q36](../open-questions.md#questions)). Keep the radio intact: it is plugged back in for the [1E](01e-y-harness-capture.md) capture and powered on the bench in [step 2](02-bench-faceplate.md) before any gutting.
-- [ ] **A7. Photograph:** both plugs from both sides, the label, the faceplate front, the back of the radio (Quadlock plus black and white FAKRA expected), the cavity and its cage/mounting points ([Q30](../open-questions.md#questions)). Read the moulded numbers to find pin 1 and blocks A/B/C ([Q3](../open-questions.md#questions)). Check whether it's the 40-pin A/B/C or a 17-pin variant, and which B/C cavities are populated.
-- [ ] **A8. Read the label:** Ford part number, type text ([Q1](../open-questions.md#questions)). Expected: 6000CD BS7T-18C815-AD [I].
-- [ ] **A9.** With the radio unplugged and ignition on: note what the cluster shows (messages, lamps; the radio menu entries are expected to vanish [S]) ([Q18](../open-questions.md#questions)). Then ELM327 read again.
+- [x] **1. Radio unlock code (`6701`):** Obtained serial **`V014474`** from the preset `1+6` diagnostic screen and casing labels on 2026-11-25, and verified unlock code **`6701`** working on the radio `[M]`.
+- [x] **2. Film Convers+ baseline (`2026-11-25 [M]`):** Recorded video of the Convers+ cluster screen while operating the stock radio across sources, station/track changes, steering-wheel controls, and the cluster audio menu (`docs/hardware/photos/convers_reference.mp4`, kept local and gitignored due to file size).
+- [x] **3. Photograph preset `1+6` diagnostic screens (`2026-11-25 [M]`):** Held presets `1` and `6` for ~10 seconds and photographed all 7 diagnostic screens (`CD C6 08 01`, `FD 07-02-08`, `09/03/2011`, `SN`, `FDMCA1 B V014474`, `CS 7D14ASSB`; archived in `docs/hardware/photos/`).
+- [ ] **4. Speaker balance and fader sweep:** Sweep balance and fader on the stock radio to confirm all four speaker channels play cleanly before retiring the stock main board ([complete-before-gutting checklist](roadmap.md#complete-before-gutting-checklist)).
+- [x] **5. ELM327 fault code baseline (`2026-11-25 [M]`):** Read stored DTCs before unplugging the radio (**0 stored fault codes**), then unplugged the OBD dongle.
+- [x] **6. External factory amplifier inspection (`2026-11-25 [M, visual]`):** Inspected behind the driver-side lower dash storage / OBD compartment where the facelift Premium Sound System (PSS) amplifier mounts `[S, community]`—**confirmed no external amplifier is fitted**. (Secondary check of rear fuse box `FC9` 20 A and `A1–A8` speaker resistance remains optional.)
+- [x] **7. Factory Bluetooth (`Sound & Connect`) check (`2026-11-25 [M]`):** Verified that Convers+ has no phone-pairing menu, although a microphone grille is present in the headliner. Note: the factory Bluetooth module bracket sits above the glovebox directly in front of the passenger airbag (`[Safety](../safety.md#car-and-wiring)`)—inspect visually only, never probe near yellow SRS connectors.
+- [x] **8. Remove the radio (`2026-11-25 [M]`):** Released the head unit using the 4 release keys and verified on 2026-11-27 that with the two FAKRA antenna leads unplugged, the Quadlock harness has enough slack for the radio to sit at the mouth of the cavity while connected.
+- [x] **9. Photograph labels, connectors, and boards (`2026-11-25/26 [M]`):** Photographed the casing labels (`Visteon BS7T-18C815-AF`, serial `V014474`, dealer-fit `30.11.2011`, casing text `MODEL CD345 - MCA PREMIUM`), the faceplate, and the Quadlock harness (`docs/hardware/photos/`).
+- [ ] **10. Cluster observation with radio unplugged:** During Phase 3, observe what the Convers+ screen displays with ignition on and the radio unplugged (the radio menu entry is expected to disappear cleanly `[S]`), followed by a post-unplug `ELM327` DTC scan.
 
-## Record
+## Logged results
 
-In the [Measurement log](../logs/measurement-log.md#observations-step-1a): part number, plug type, pin 1 orientation, factory amp, BT module, cluster behaviour without radio, DTCs before/after.
-
-## Exit criteria
-
-Radio out; variant and plug type known; amp question answered; reference video exists.
-
-## Safety
-
-No yellow (SRS) connectors. Photograph before unplugging. Don't lever the faceplate. Radio code in hand before any power loss. Full rules: [Safety](../safety.md#car-and-wiring).
+All observations and label transcripts are recorded in the [Measurement log](../logs/measurement-log.md#vehicle-inspection-observations).

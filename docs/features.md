@@ -2,25 +2,25 @@
 
 [Index](INDEX.md) · See also: [Navigation prompts](firmware/navigation.md) · [Legal notes (Denmark)](reference/legal-denmark.md) · [Firmware architecture](firmware/architecture.md)
 
-## Features ranked by value for effort [U, judgement]
+## Features ranked by value for effort
 
-| Rank | Feature | Depends on | Notes |
+| Rank | Feature | Hardware / Protocol Path | Notes |
 |---|---|---|---|
-| 1 | Clock and date on the faceplate | Phone time over BLE/Bluetooth, or RTC | Trivial once the display works |
-| 2 | Track title/artist on the faceplate | AVRCP metadata [S] | Segmented display limits characters |
-| 3 | Caller ID, answer/reject on buttons | HFP [S]; names need PBAP [U] | |
-| 4 | Steering-wheel controls mapped | B6/B8 resistor ladder into ADC1 (Mondeo Mk4: SWC are not on CAN [S, community]; the Fiesta 0x2D5 lead does not match) | [Step 1B](steps/01b-resistance.md), [1E](steps/01e-y-harness-capture.md); voice/phone keys may come over LIN/CAN [I] |
-| 5 | Turn prompts from the phone | Android app | [Navigation prompts](firmware/navigation.md) |
-| 6 | Long-press voice assistant | HFP voice recognition (BVRA) in ESP-IDF [S] | |
-| 7 | Reverse trigger (mute, camera) | CAN only (no reverse wire on the Mondeo [S, community]; lead 0x433 D4.1 on MM-CAN) | |
-| 8 | Speed, coolant, fuel, trip data | OBD PIDs on HS-CAN, needs a second bus [I] | Out of scope for now ([F7](decisions.md#made)) |
-| 9 | OBD fault read/clear | | ELM327 covers this |
-| 10 | Chimes / parking-sensor tones | Stock radio may have generated them; needs own chime from decoded CAN [I] | Check in [1E](steps/01e-y-harness-capture.md) |
-| 11 | **Convers+ text (required)** | Radio emulation | [Convers+ emulation](emulation/convers-plus-emulation.md) |
-| 12 | OTA updates | Wi-Fi, standstill only (Wi-Fi disrupts BT) [S] | |
-| 13 | Speed-dependent volume | CAN speed only (no speed wire on the Mondeo [S, community]; on MM-CAN unconfirmed [U]) | Optional |
-| 14 | Speed-limit warning, TPMS, SD player, phonebook browsing | | Low value or high effort; BLE scanning conflicts with A2DP [S] |
+| 1 | **Clock and date on the stock red display** | Phone time via Bluetooth / BLE, rendered on the 4-digit 7-segment clock section of the `PCF8576` display (`0x70` I²C, payload bytes `15..19` with blinking colon bit `0x40` at byte `17`) | Display protocol decoded `2026-11-28 [M]` |
+| 2 | **Track title and artist on the faceplate** | `AVRCP` metadata from `ESP32 #1` sent over UART to `ESP32 #2` and scrolled across the 11× 14-segment alphanumeric starburst character cells (`0x70` I²C) | Character bitmap mapped during Phase 2 bench bring-up |
+| 3 | **Hands-free caller ID and answer/reject buttons** | `HFP` call control on `ESP32 #1` (`PBAP` for contact names); faceplate `PHONE_ANS (📞)` (`80-40-00-00-01-41`) and `PHONE_END (📵)` (`80-40-00-00-02-42`) decoded on `J1-9/10` | Tested on bench and road |
+| 4 | **Steering-wheel audio controls (`SWC`)** | `Quadlock B6/B8` resistor ladder read by `ESP32 #2` on `ADC1` (`GPIO 39`) | Mondeo Mk4 audio SWC buttons use an analogue ladder rather than CAN `[S, community]` |
+| 5 | **Browser-based Wi-Fi DSP tuning GUI & BLE control** | Hosted on `ESP32 #2` (`http://192.168.4.1` + BLE GATT), configuring Board 1's `4× TI TAS5825M` 8-channel DSP amplifiers and `TI PCM5122` Sub RCA DAC over `UART / I²C` | Completely isolated from `ESP32 #1`'s Bluetooth audio radio |
+| 6 | **Turn-by-turn navigation prompts** | Android app sends next-turn arrow and distance over BLE to `ESP32 #2` for temporary display overlay | [Navigation prompts](firmware/navigation.md) |
+| 7 | **Long-press voice assistant trigger** | `HFP` voice recognition (`BVRA`) in ESP-IDF `[S]` | Triggered via faceplate or steering-wheel button |
+| 8 | **Reverse gear audio ducking** | Decoded from MM-CAN `0x433` bit `D4.1` `[S, community]` (no dedicated reverse wire on the Mondeo Mk4 Quadlock) | |
+| 9 | **Convers+ instrument cluster integration (required)** | `ESP32 #2` emulates the factory radio on 125 kbps MM-CAN (`A9/A10`) | [Convers+ emulation](emulation/convers-plus-emulation.md) |
+| 10 | **Vehicle warning chimes / parking sensor tones** | Synthesized by Board 1 if Phase 3 CAN captures show the stock radio generated any vehicle chimes | Verify during [MM-CAN traffic capture](steps/01e-y-harness-capture.md) |
+| 11 | **Standstill-only OTA firmware updates** | Wi-Fi OTA on `ESP32 #1` and `ESP32 #2` while parked | |
+| 12 | **Speed-dependent volume (`GALA`)** | Vehicle speed from MM-CAN (if present on `0x201` `[U]`) | Optional |
 
-Not planned: FM/RDS, DAB+ on the ESP32. Use the phone for radio over A2DP. The aerial stays unused by the ESP32. The baseboard still reproduces the stock B2 SW A+ output that most likely powers the antenna amplifier ([Quadlock pinout](car/quadlock-pinout.md#block-b-12-pins--xy-black)), so the harness behaves as with the stock radio [I].
+### Out of scope
 
-Also from the Mondeo Mk4 sources: the stock radio could set the car clock via 0x100, a BCM write that is out of scope unless the owner decides; Convers+ reportedly shows no Bluetooth track text, which limits rank 11 ([Convers+ emulation](emulation/convers-plus-emulation.md#staged-gates)) [S, community].
+- **On-board FM/RDS or DAB+ tuner:** Radio stations and podcasts stream from the phone over Bluetooth `A2DP`. Even though the coax aerials are not used by the ESP32, Board 2 still reproduces the stock **`B2` (`SW A+`) switched +12 V output** (`< 400 mA`) so the vehicle's rear window antenna amplifier remains properly powered as in the factory harness ([Quadlock pinout](car/quadlock-pinout.md#block-b-12-pins--xy-black)).
+- **HS-CAN powertrain telemetry:** The replacement radio connects exclusively to the 125 kbps MM-CAN infotainment bus (`A9/A10`) and never touches the 500 kbps HS-CAN bus.
+- **BCM clock-setting writes (`0x100`):** Out of scope in accordance with the project's strict no-diagnostic-writes rule.

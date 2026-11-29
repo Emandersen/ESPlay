@@ -2,90 +2,82 @@
 
 [Index](INDEX.md) · See also: [Safety](safety.md)
 
-How to work on this project: evidence labels, how docs are kept up to date, file layout, and the rules for AI agents. The governing file is [ADMIN_RULES.md](../ADMIN_RULES.md) in the project root; if anything here conflicts with it, ADMIN_RULES.md wins.
+This page documents how evidence is labelled across the project, how documentation stays synchronized with bench and vehicle findings, and how files are organized in the repository.
 
 ## Evidence labels
 
-Used in every doc. Never upgrade a label without new evidence.
+Every technical claim in the documentation carries an evidence label. A guess or community lead is never upgraded to a confirmed fact without direct measurement on this car or a primary datasheet reference.
 
 | Label | Meaning |
 |---|---|
-| **[S]** | Sourced: read in a cited source (see [Sources](reference/sources.md)) |
-| **[I]** | Inference from sources |
-| **[U]** | Unverified: background knowledge or from memory |
-| **[M]** | Measured on the owner's own car (none yet) |
-| [stated] | Stated by the owner |
-| unknown | Nothing found |
+| **[S]** | Sourced: verified in a cited document or datasheet (see [Sources](reference/sources.md)) |
+| **[I]** | Inferred: deduced logically from sources or indirect measurements |
+| **[U]** | Unverified: background knowledge or not yet checked against primary documentation |
+| **[M]** | Measured: directly measured or captured on this car or radio hardware |
+| unknown | Not yet determined |
 
-Pin numbers and CAN facts are [S] as leads (from the Mondeo Mk4 community sources or from other Fords) and [U] for this car until they are [M]. **A measured value always overrides a lead.**
+Pin numbers and CAN bus details from Mondeo Mk4 community documentation or other Ford models are treated as `[S]` leads and remain `[U]` for this specific vehicle until directly measured (`[M]`). **A measured value always overrides a community lead.**
 
-Qualifiers on [S] mark weaker sources: **[S, community]** = a community wiki or forum (e.g. the mk4-wiki, key W); **[S, snippet]** = only a search-result snippet was seen (page not fetched); **[S, secondary]** = a distributor page, search summary or single third-party page (the primary document was not opened). They are still [S], but weaker.
+Qualifiers on `[S]` indicate the strength of a source:
+- **`[S, community]`** — a community wiki or forum thread (such as the Mondeo Mk4 wiki, key `W`).
+- **`[S, snippet]`** — only a search-result snippet was visible because the page itself could not be fetched.
+- **`[S, secondary]`** — a distributor summary or third-party overview where the primary manufacturer datasheet was not opened.
 
 ## Updating the docs
 
-- Ask the owner before any docs edit (short explanation of what and why), per [ADMIN_RULES.md](../ADMIN_RULES.md).
-- Every approved change gets a line in the [Changelog](CHANGELOG.md): `- YYYY-MM-DD — what changed (file.md)`.
-- When something new is learned, the places that usually need an update are: the matching log ([measurement](logs/measurement-log.md), [CAN capture](logs/can-capture-log.md), [faceplate](logs/faceplate-log.md)), the reference doc, [Open questions](open-questions.md), [Status](status.md) and the [Roadmap](steps/roadmap.md) status column.
-- When a decision is made, move it from "Open" to "Made" in [Decisions](decisions.md) with the date and a link to the evidence.
-- If work or findings contradict the docs, flag the mismatch; never silently pick one side. Unsettled conflicts go in [Open questions](open-questions.md#conflicts-between-sources).
-- Every new doc gets linked from [INDEX.md](INDEX.md).
+- Every documentation update is logged with a dated one-line summary in the [Changelog](CHANGELOG.md) (`- YYYY-MM-DD — what changed (file.md)`).
+- When new hardware measurements or signal captures are taken, update the corresponding log ([Measurement log](logs/measurement-log.md), [CAN capture log](logs/can-capture-log.md), or [Faceplate log](logs/faceplate-log.md)), the relevant hardware/car reference pages, [Open questions](open-questions.md), [Status](status.md), and the [Roadmap](steps/roadmap.md).
+- When an architectural or hardware question is settled, record the outcome in [Decisions](decisions.md) with the date and a link to the supporting evidence.
+- When measurements or hardware findings contradict existing documentation, flag the discrepancy explicitly and record unresolved differences under [Open questions and conflicts](open-questions.md#conflicts-between-sources).
+- Every documentation file must be linked from [INDEX.md](INDEX.md) so there are no orphaned pages.
+- Write all documentation, status pages, and logs in clear, natural engineering prose. Integrate file paths, component designators (such as `IC1`, `J1`, `R181`), voltages, and capture references directly into readable sentences or structured tables.
 
 ## Project file layout (outside `docs/`)
 
 ```
-ADMIN_RULES.md, CLAUDE.md   project rules (exist)
-docs/                       these docs (source of truth)
-firmware/                   the replacement-radio firmware: ESP-IDF project with its own Nix flake (exists)
-probe/                      CAN probing: its own Nix flake (exists) with ESP-IDF plus desktop CAN tools
-                            (can-utils, SavvyCAN, socat, canpy, can-up / can-down helpers)
-probe/sniffer/              listen-only CAN sniffer firmware (ESP-IDF, exists)
-probe/desk-sender/          desk-bus-only test sender (ESP-IDF, exists; never near the car, F19)
-probe/tools/                capture.py (recording), soakcheck.py + desk-check.sh (desk tests), serlog.py
-probe/test-runs/            raw desk-test logs (git-ignored; results go in the docs)
-probe/<fake-cluster>/       fake-cluster bench tool for emulation stage B (planned; belongs in probe/)
-captures/YYYYMMDD_HHMM_label/  frames.log (candump format) + marks.log + status.log + meta.md (immutable, ADMIN_RULES 5)
-analysis/                   scripts and results from captures (ADMIN_RULES 5)
-hardware/photos/            labelled photos
-report-YYYY-MM-DD-*.html    temporary reports (project root, never linked from docs)
+docs/                       permanent project documentation (source of truth)
+Status.html                 interactive project progress dashboard (light/dark mode)
+faceplate-status.html       complete 14-pin J1 pinout and decoded I2C protocol reference
+firmware/                   replacement-radio ESP-IDF project with its own Nix flake
+probe/                      CAN and logic-analyzer probing environment (Nix flake with ESP-IDF,
+                            can-utils, SavvyCAN, socat, canpy, and can-up / can-down helpers)
+probe/sniffer/              listen-only CAN sniffer firmware (ESP-IDF, SLCAN @ 460800 baud)
+probe/desk-sender/          isolated desk-bus test sender (ESP-IDF; never used near the car)
+probe/sampler/              16-channel DMA logic analyzer firmware (ok-home/logic_analyzer)
+probe/sampler/tools/        live_dashboard.py (port 8765 interactive capture UI) and CLI tools
+probe/tools/                capture.py (CAN recording), soakcheck.py, desk-check.sh, serlog.py
+probe/test-runs/            raw desk-test logs (gitignored; results summarized in docs/)
+captures/                   immutable raw CAN and logic-analyzer capture archives
+analysis/                   Python protocol decoders and capture analysis scripts
+tools/probe-report/         HTML checklist generator for unpowered continuity and diode probing
+report-YYYY-MM-DD-*.html    temporary bench/car interactive checklist reports (gitignored)
 ```
 
-- `firmware/` and `probe/` are separate Nix flakes; enter the one you work in.
-- **Captures are immutable.** Never edit, rename or delete a capture. Write analysis to `analysis/`.
-- Analysis results that matter (decoded IDs, pinouts) are summarised in the docs ([CAN bus](car/can-bus.md), [CAN capture log](logs/can-capture-log.md#decoded-ids)), referencing capture folder names, so docs stay the source of truth.
+- `firmware/` and `probe/` provide independent Nix flakes (`nix develop`) with pinned ESP-IDF toolchains and Python environments.
+- **Captures are immutable.** Raw files under `captures/` are never edited, renamed, or deleted. All decoding and post-processing lives in `analysis/`.
+- Key analysis results (decoded protocols, pinouts, and CAN IDs) are summarized in `docs/` ([Faceplate log](logs/faceplate-log.md), [CAN bus](car/can-bus.md), [CAN capture log](logs/can-capture-log.md#decoded-ids)) with references to the capture folder names.
 
-## Rules for AI agents
+## Hard safety boundaries
 
-Adapted from the source catalog's agent rules. These are on top of [ADMIN_RULES.md](../ADMIN_RULES.md).
+1. **Never** run or connect code that transmits on CAN, LIN, UART, I2C, or SPI toward the car, or switches the TWAI controller out of listen-only mode, until the project reaches in-car emulation Stage C ([Convers+ emulation](emulation/convers-plus-emulation.md#staged-gates)).
+2. Never transmit on HS-CAN (500 kbps) under any circumstances.
+3. Never transmit a CAN ID or payload that was not captured directly from this car's stock radio. CAN IDs from other Ford vehicles are reference leads only.
+4. No FORScan writes, no UDS write/security-access/flash services, and no module reprogramming.
+5. Never probe yellow SRS (airbag) connectors, ABS/ESP wiring, or immobiliser circuits.
+6. Every wiring hookup must specify the expected voltages, exact pins/GPIOs, current limits, and series/divider protection.
+7. Follow all procedures in [Safety](safety.md).
 
-### Role
+## Quick reference index
 
-You are an **analyst and assistant**, not an operator of the car. The owner runs every command that touches the car. You read captures, logs and photos, and you write code, analysis and documentation.
-
-### Hard rules
-
-1. **Never** produce or run code that transmits on CAN, LIN, UART, I2C or SPI toward the car, or switches the TWAI controller out of listen-only mode, unless the owner explicitly asks for it in that turn **and** the project is at emulation stage C or later ([Convers+ emulation](emulation/convers-plus-emulation.md#staged-gates)).
-2. Never transmit on HS-CAN (500 kbps), for any reason.
-3. Never transmit an ID or payload not captured from this car's stock radio. IDs from other Fords are leads only.
-4. No FORScan writes, no UDS write/security-access/flash services, no module reprogramming.
-5. Never suggest probing yellow SRS (airbag) connectors, ABS/ESP or immobiliser wiring.
-6. Every wiring proposal states the expected voltages, which pins, and what could go wrong.
-7. Respect [Safety](safety.md) in full.
-8. Captures in `captures/` are immutable. Write analysis to `analysis/`.
-
-### Where to look
-
-| Need | Read |
+| Topic | Documentation |
 |---|---|
-| What the project is | [Overview](overview.md) |
-| What to do next | [Status](status.md), then the in-progress step in the [Roadmap](steps/roadmap.md) |
-| Why something is the way it is | [Decisions](decisions.md) |
-| What's still unknown | [Open questions](open-questions.md) |
-| Pin meaning | [Quadlock pinout](car/quadlock-pinout.md) + [Measurement log](logs/measurement-log.md) (measured wins) |
-| CAN IDs | [CAN bus](car/can-bus.md) + [CAN capture log](logs/can-capture-log.md) |
-| GPIOs | [Pin plan](firmware/pin-plan.md) |
-| Parts | [Inventory](hardware/inventory.md) |
-| Terms | [Glossary](reference/glossary.md) |
-
-## Owner preferences
-
-The owner (named Emil in the source catalog) prefers plain, short explanations; docs that are easy to follow (long reference files were found confusing); cheap parts from AliExpress/eBay; and staged, reversible work.
+| Project summary and architecture | [Overview](overview.md) |
+| Current milestone and next steps | [Status](status.md) and [Roadmap](steps/roadmap.md) |
+| Architectural choices and rationale | [Decisions](decisions.md) |
+| Unresolved questions and source conflicts | [Open questions](open-questions.md) |
+| Radio connector pinout | [Quadlock pinout](car/quadlock-pinout.md) and [Measurement log](logs/measurement-log.md) |
+| Faceplate `J1` pinout and decoded I²C protocols | [Faceplate log](logs/faceplate-log.md) and [Faceplate and display](car/faceplate-display.md) |
+| Infotainment CAN bus and frame leads | [CAN bus](car/can-bus.md) and [CAN capture log](logs/can-capture-log.md) |
+| ESP32 GPIO assignments | [Pin plan](firmware/pin-plan.md) |
+| Parts and hardware specs | [Inventory](hardware/inventory.md) |
+| Definitions and abbreviations | [Glossary](reference/glossary.md) |

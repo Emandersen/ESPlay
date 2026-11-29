@@ -1,24 +1,22 @@
-# Step 6: Final custom PCB, enclosure and polish
+# Final 2-Board PCBA, enclosure and installation polish
 
-[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Step 5](05-audio-dsp.md)
+[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Audio, DSP and amplifiers](05-audio-dsp.md)
 
-**Depends on:** [Step 5](05-audio-dsp.md), [Step 2](02-bench-faceplate.md) (faceplate connector and radio cavity measurements).
-**Uses:** [Baseboard](../hardware/baseboard-pcb.md) · [Pin plan](../firmware/pin-plan.md) · [Features](../features.md) · [Legal notes (Denmark)](../reference/legal-denmark.md) · [Power](../hardware/power.md)
+**Prerequisites:** [Audio, DSP and amplifiers](05-audio-dsp.md) and [Faceplate teardown and J1 protocol decode](02-bench-faceplate.md) (14-pin `J1` protocol and radio cavity measurements complete).
+**References:** [Baseboard and final PCB](../hardware/baseboard-pcb.md) · [Pin plan](../firmware/pin-plan.md) · [Features](../features.md) · [Legal notes (Denmark)](../reference/legal-denmark.md) · [Power](../hardware/power.md)
 
-**Goal:** a permanent, tidy, stock-looking install inside the radio cavity, behind the stock faceplate (only the button PCB of the stock radio is kept, [F18](../decisions.md#made)).
+**Goal:** Complete a permanent, factory-clean installation inside the radio cavity behind the stock Ford 6000 CD faceplate using the custom 2-Board Universal Radio-Modernisation PCBA stack.
 
 ## Tasks
 
-- [ ] Design the **2-Board Universal Radio-Modernisation PCB stack** per [Baseboard](../hardware/baseboard-pcb.md#universal-2-board-final-pcb-architecture-f9-f25) ([F25](../decisions.md#made)):
-  - **Board 1 (Rear / Heatsink — Audio, Classic BT, Mic, DSP & 8-Ch Class-D Power Amp Core):** `ESP32 #1`, mic front-end (`I2S1`), `12 V` protection + `5 V / 3.3 V` bucks + `12 V → 24 V` synchronous boost stage, `1..4× TI TAS5825M` (`up to 8 ch × 50–65 W RMS` digital-input `I²S` Class-D DSP amplifiers bolted to the stock rear heatsink), and `1× TI PCM5122/5142` Smart Sub DAC → through-hole Sub RCA jacks.
-  - **Board 2 (Front — Universal Faceplate, Car Extremities, Wi-Fi/BLE Config Host & Extension Board):** `ESP32 #2` (hosts the Wi-Fi DSP Tuning Web Server + BLE nav/app interface), 14-pin `J1` faceplate connector + level shifters & PWM dimmers (`3.3 V / 5 V / 12 V`), SWC ADC input (`B6/B8`), `A13` grounded and `B2` switched 12 V output, firmware-toggleable `SN65HVD230`/`TCAN1043` MM-CAN transceiver (`A9/A10`), and the **Extension Module Bus (`SPI + UART + I²C + ADC/GPIO + Power`)** for sensors or a 3rd ESP32 co-processor.
-- [ ] Order from **JLCPCB with PCBA** for all SMD components; hand-solder only the large through-hole components (headers, screw/pluggable terminals, Sub RCA jacks, radial bulk electrolytic capacitors, through-hole inductors, or optional 30-pin dev-board sockets), then bench-test with a current-limited supply.
-- [ ] Mount inside the radio cavity behind the stock faceplate; strain relief, no rattles, heat check.
-- [ ] Features by value ([Features](../features.md)): clock, track info, caller ID, SWC mapping, turn prompts, reverse handling, Convers+ text.
-- [ ] OTA updates at standstill only.
-- [ ] Keep the stock radio for a few weeks before considering it spare.
-- [ ] Tell the insurer; check syn concerns (warning lamps) ([Legal notes](../reference/legal-denmark.md)).
+- [ ] Lay out the **2-Board Universal Radio-Modernisation PCB stack** per [Baseboard and final PCB](../hardware/baseboard-pcb.md):
+  - **Board 1 (Rear / Cast-Aluminium Heatsink — Audio, Classic BT, Mic, DSP & 8-Ch Class-D Power Amp Core):** `ESP32 #1`, microphone front-end (`I2S1`), automotive `12 V` protection (`LM74700-Q1`, `SM8S33A` TVS) + `5 V / 3.3 V` bucks (`TPS54360`) + `12 V → 24 V` synchronous boost stage (`LM5122`), `1..4× TI TAS5825M` (`up to 8 ch × 50–65 W RMS` digital-input `I²S` Class-D DSP amplifiers thermally coupled to the stock rear heatsink), and `1× TI PCM5122/5142` Smart Subwoofer DAC driving through-hole Sub RCA jacks.
+  - **Board 2 (Front — Universal Faceplate, Car Extremities, Wi-Fi/BLE Config Host & Extension Board):** `ESP32 #2` (hosting the Wi-Fi DSP Tuning Web Server and BLE navigation/control interface), 14-pin `J1` faceplate header with open-drain I²C level shifters and PWM dimmers (`3.3 V / 5 V / 12 V`), steering-wheel control ADC input (`B6/B8`), `A13` anti-theft ground and `B2` switched +12 V antenna output, firmware-toggleable `SN65HVD230`/`TCAN1043-Q1` MM-CAN transceiver (`A9/A10`), and the **Extension Module Bus (`SPI + UART + I²C + ADC/GPIO + Power`)** for auxiliary sensors or a third ESP32 co-processor.
+- [ ] Order **Board 1** and **Board 2** from **JLCPCB with SMD PCBA assembly**; hand-solder only the large through-hole components (board-to-board headers, pluggable screw terminals, Sub RCA jacks, radial bulk electrolytic capacitors, through-hole inductors, and optional 30-pin dev-board sockets), then verify all rails on a current-limited bench supply.
+- [ ] Mount the 2-board stack inside the gutted radio cavity behind the stock faceplate with proper strain relief, thermal interface material on the rear heatsink, and zero vibration rattles.
+- [ ] Complete software polish ([Features](../features.md)): clock sync, scrolling `AVRCP` track titles on the 14-segment red LCD and Convers+, caller ID, steering-wheel button mapping, BLE turn-by-turn navigation prompts, reverse gear audio ducking, and standstill-only Wi-Fi OTA updates.
+- [ ] Keep the stock Visteon main board stored safely as a spare and verify zero warning lamps prior to Danish periodic vehicle inspection (syn) ([Legal notes](../reference/legal-denmark.md)).
 
 ## Exit criteria
 
-Weeks of reliable daily use, no warning lamps, no drain.
+Weeks of reliable daily driving with factory-stock faceplate ergonomics, active 8+1 DSP audio, full Convers+ integration, zero warning lamps, and zero parasitic battery drain.

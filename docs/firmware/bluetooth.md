@@ -1,39 +1,30 @@
-# Bluetooth
+# Bluetooth audio, hands-free calls & metadata
 
 [Index](../INDEX.md) · See also: [Firmware architecture](architecture.md) · [ESP32](../hardware/esp32.md) · [Audio and DSP](../hardware/audio-dsp.md) · [Navigation prompts](navigation.md) · [Features](../features.md)
 
-Music, metadata, calls and the nav link. Sources: [ESP32, Bluetooth, audio](../reference/sources.md#esp32-bluetooth-audio).
+Classic Bluetooth audio streaming, track metadata, and hands-free call handling on `ESP32 #1` (Board 1), plus BLE navigation/configuration on `ESP32 #2` (Board 2). Sources: [ESP32, Bluetooth, audio](../reference/sources.md#esp32-bluetooth-audio).
 
-## Profiles
+## Bluetooth profiles across the Dual-ESP32 split
 
-| Profile | Use | Library |
-|---|---|---|
-| A2DP sink | Music from the phone | walinsky `a2dpSinkHfpClient` (ESP-IDF) [S], or ESP-IDF's own Bluedroid A2DP sink API [U]. (No Arduino, also not for bench tests: [Q32](../open-questions.md#questions), [F17](../decisions.md#made)) |
-| AVRCP | Play/pause/skip, title/artist/album | walinsky component [S] |
-| HFP client | Calls: answer, reject, dial, caller ID, voice assistant (BVRA) | walinsky component; ESP-IDF `esp_hf_client_*` [S] |
-| PBAP | Phonebook for caller names | walinsky component (to SPIFFS) [S] |
-| BLE GATT | Turn prompts from a phone app | ESP-IDF BLE; check coexistence with A2DP [U] |
+| Profile | MCU | Role | ESP-IDF Implementation |
+|---|---|---|---|
+| **`A2DP` sink** | `ESP32 #1` (Board 1) | Stereo music streaming from phone → `I2S0` (`4× TI TAS5825M` + `PCM5122` Sub DAC) | ESP-IDF Bluedroid `A2DP` sink / `walinsky/a2dpSinkHfpClient` `[S]` |
+| **`AVRCP`** | `ESP32 #1` (Board 1) | Play/pause/skip transport control + track title/artist/album metadata (forwarded over UART to `ESP32 #2` for the red LCD & Convers+) | ESP-IDF Bluedroid `AVRCP` `[S]` |
+| **`HFP` client** | `ESP32 #1` (Board 1) | Hands-free calls: answer, reject, dial, caller ID, voice assistant (`BVRA`), `I2S1` microphone input | ESP-IDF `esp_hf_client_*` `[S]` |
+| **`PBAP`** | `ESP32 #1` (Board 1) | Phonebook contact lookup for incoming caller names | `walinsky` component `[S]` |
+| **`BLE` GATT** | `ESP32 #2` (Board 2) | Turn-by-turn navigation prompts from phone app + live DSP tuning (alongside `ESP32 #2`'s Wi-Fi Web Server) | ESP-IDF NimBLE / Bluedroid BLE on `ESP32 #2` (zero RF contention with `ESP32 #1`!) |
 
-walinsky's component is new and lightly used (222 downloads, 0 dependents when checked, no documented in-car use) [S]. Treat it as promising, not proven.
+## Hands-free call quality considerations
 
-## Calls: the real risk
-
-- SCO audio has no retransmission; callbacks must respond within about 7.5 ms [S].
-- Wi-Fi must be off during calls [S].
-- CVSD (narrowband 8 kHz) is the baseline; mSBC wideband needs an external codec on the HCI path for this component [S].
-- Software echo cancellation on a classic ESP32 costs about 30-50 MHz CPU and 10-30 ms (third-party figure); Espressif's AEC targets S3-class chips [S].
-- Mitigations: directional mic near the headliner, duck/mute the amp during calls, keep the mic lead short and shielded.
-- Test in [step 4](../steps/04-in-car-integration.md) at speed (D4, [Q27](../open-questions.md#questions)). Fallback: dedicated BT module with DSP (BM83 / QCC30xx), ESP32 keeps CAN/faceplate/UI over UART.
-
-## Alternatives rejected
-
-ESP32-S3/C3 (BLE only), Pico W (no HFP) — see [ESP32](../hardware/esp32.md#alternatives-looked-at). Classic BLE audio streaming isn't a substitute for A2DP with phones today [U].
+- **Strict SCO timing & zero RF contention:** Bluetooth `HFP` SCO voice packets have no retransmission and require callback responses within `~7.5 ms` `[S]`. Dedicating `ESP32 #1` on Board 1 exclusively to Classic Bluetooth (with Wi-Fi and BLE permanently off on `ESP32 #1`, and all faceplate/CAN/Wi-Fi/BLE tasks offloaded to `ESP32 #2` on Board 2) eliminates 2.4 GHz radio coexistence dropouts and CPU starvation.
+- **Audio bandwidth & echo cancellation:** Narrowband `CVSD` (`8 kHz`) is the standard baseline (`mSBC` `16 kHz` wideband requires external HCI codec routing `[S]`). Acoustic echo is mitigated by mounting the microphone near the headliner away from the door speakers, using shielded microphone cabling, and muting/ducking rear and subwoofer channels during active calls.
+- **Highway road test:** Call clarity at highway speed is verified during [In-car perfboard integration](../steps/04-in-car-integration.md); if hardware echo cancellation is ever desired, a dedicated Bluetooth voice module with hardware cVc DSP (`BM83` / `QCC30xx`) can be paired with Board 1.
 
 ## Bench test plan
 
-All bench tests in ESP-IDF on the classic ESP32 ([F17](../decisions.md#made)).
+All bench tests run in ESP-IDF on the classic ESP32 ([Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md)):
 
-1. Pair, play music into a PCM5102A/headphones.
-2. Read AVRCP metadata, print to serial.
-3. Make a call with a mic on the bench, record echo and dropouts.
-4. Run A2DP + HFP + TWAI receive + a dummy faceplate task together; log free heap and task timing ([step 3](../steps/03-bench-emulation.md)).
+1. Pair a smartphone to `ESP32 #1` and stream `A2DP` stereo music into the bench `PCM5102A` `I²S` DAC (`GPIO 26/25/13`).
+2. Decode `AVRCP` track title and artist strings on `ESP32 #1`, transmit them over the inter-board UART link to `ESP32 #2`, and render them on the stock Ford 6000 CD red segmented display (`0x70` I²C).
+3. Place a hands-free `HFP` test call using a bench microphone on `I2S1` (`GPIO 32/33/35`) and verify clean transitions between music playback and call audio.
+4. Simultaneously connect to `ESP32 #2`'s Wi-Fi DSP Tuning Web UI (`http://192.168.4.1`) and verify zero audio glitches on `ESP32 #1`.

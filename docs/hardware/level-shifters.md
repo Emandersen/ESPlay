@@ -41,32 +41,25 @@ For the four `4.9 V` I²C lines (`J1-9, 10, 11, 12`), use **BSS138 MOSFET I²C l
 - Auto-direction, good for push-pull one-way lines, SPI and UART **when the ESP32 is the only driver** of those lines; not as a passive tap ([below](#not-for-tapping-a-live-link)).
 - **Shaky for I2C** and for lines with strong pull-ups or heavy loads (it can oscillate or fail to switch), consistent with the 4 kΩ pull-ups and the 0.15 V VIL above [S]. For I2C use a BSS138 MOSFET shifter instead.
 - Weak drive strength: keep wires short.
-- If a faceplate line is open-collector or has a strong pull-up, test it on the bench before relying on the shifter. The source planned this test with a logic analyser; there is none ([F16](../decisions.md#made)); use the ESP32 sampler instead ([Q29](../open-questions.md#questions), answered 2026-11-25).
+- For open-drain or strongly pulled faceplate lines, verify signal integrity on the bench using the ESP32 16-channel DMA logic sampler (`probe/sampler`).
 
 ## Not for tapping a live link
 
-**Do not use the TXS0108E to passively tap (sniff) a live link while the stock radio drives it**, on the bench or in the car (owner-approved plan, 2026-11-25). Reasons, from the TI data above [S] and their consequences [I]:
-- **Internal pull-ups** on every A and B pin (4 kΩ / 40 kΩ): they load the radio's line and can change idle levels on lines that are pulled low, floating or tri-stated (bus turnaround, open-drain, key-scan lines).
-- **Edge accelerators actively drive** both sides on every edge: it is then no longer a passive tap and may fight the radio's driver or cause ringing on a long ribbon.
-- **Auto-direction:** whichever side drives wins, so a mis-configured ESP32 pin would be translated straight onto the radio's line.
-- VIL max 0.15 V: weak or resistive lows may not be seen at all.
+**Never use an active `TXS0108E` level shifter to passively tap (sniff) a live link while the stock radio is driving it**, whether on the bench or in the vehicle. From the TI `TXS0108E` datasheet `[S]` above:
+- **Internal pull-ups** on every `A` and `B` pin (`4 kΩ` when high / `40 kΩ` when low) load the stock radio's lines and alter idle voltages on open-drain, tri-stated, or weakly pulled lines.
+- **One-shot edge accelerators actively drive** both sides on every transition, fighting the radio's drivers and risking ringing on ribbon cables.
+- **Auto-direction sensing** translates any accidentally driven ESP32 pin straight onto the radio's bus.
+- **`VIL` maximum of `0.15 V`** can miss resistive or open-drain lows (such as the `150 Ω` / `1 kΩ` series resistors on `J1`).
 
-**For tapping, use instead** [I]: a direct connection through a **1-2.2 kΩ series resistor** for lines of 3.3 V or less, or a **10 kΩ / 20 kΩ divider** (series / to GND, → 3.33 V from 5 V) for 5 V lines; **power the ESP32 before connecting it**. Full rules: [step 2 tapping rules](../steps/02-bench-faceplate.md#tapping-rules-passive-only).
+**For passive signal tapping, use passive resistors instead:** a **`1–10 kΩ` series resistor** for `≤ 3.3 V` signals (`J1-13 IRQ` and `J1-6/7` rotary encoder) and a **`10 kΩ / 20 kΩ` voltage divider** (`10 kΩ` series, `20 kΩ` to `GND`, scaling `5 V` down to `3.33 V` with a high-impedance `30 kΩ` load) for `5 V` signals (`J1-9/10/11/12` and `J1-4`), always powering the ESP32 before connecting the tap harness ([Faceplate teardown and J1 protocol decode](../steps/02-bench-faceplate.md#3-passive-tapping-rules)).
 
-**Where it is fine:** in the final build, and in the post-gutting bench/driving test ([step 3](../steps/03-bench-emulation.md)), where the ESP32 is the **only driver** of the faceplate lines, if those lines are 5 V, with short wires (owner, 2026-11-25). Both owned modules are kept for that.
+**Where level shifters are used:** When the stock main board is unplugged and `ESP32 #2` becomes the master driving the faceplate `J1` connector ([Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md) and the final Board 2 PCBA).
 
-## Button PCB: which shifter (decide after step 2)
+## Faceplate `J1` level-shifting summary
 
-| Faceplate finding | Use | Label |
+| Faceplate `J1` signals | Voltage & electrical type `[M, 2026-11-27/28]` | Level-shifting interface to `ESP32 #2` (`3.3 V`) |
 |---|---|---|
-| Buttons are plain switches / resistor ladder / LEDs (no active logic once the main board is gone) | No shifter: power the button PCB at 3.3 V, ESP32 pull-ups or ADC ladder; LEDs ≤ 10 mA per GPIO | [I] |
-| 5 V push-pull outputs → ESP32 | SN74LVC245A at VCC = 3.3 V (inputs accept up to 5.5 V) [S] [datasheet](https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf) | [S] |
-| ESP32 3.3 V → 5 V CMOS inputs | SN74AHCT125 at VCC = 5 V (4.5-5.5 V), TTL input VIH = 2.0 V [S] [datasheet](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) | [S] |
-| Bidirectional push-pull only, no pull-ups | TXB0108: any external pull-up/down must be > 50 kΩ; push-pull CMOS only [S] [datasheet](https://www.ti.com/lit/ds/symlink/txb0108.pdf) | [S] |
-| I2C / open-drain | BSS138 per line (onsemi: VDS 50 V, VGS(th) 0.8-1.5 V, ID 0.22 A) + pull-ups each side [S] [datasheet](https://www.onsemi.com/pdf/datasheet/bss138-d.pdf) | [S] |
-| Open-drain at ≤ 1.2 Mbps with weak loads | TXS0108E acceptable | [S] |
-| 5 V faceplate lines with the ESP32 as the only driver (post-gutting bench test, final build) | TXS0108E acceptable, within the limits above (short wires, strong lows) | [stated, owner 2026-11-25] / [S] limits |
-
-## Status
-
-Two modules, headers being soldered (2026-11-24). **Kept** for driving 5 V faceplate lines after gutting (owner, 2026-11-25); **not** used for probing. On the final PCB, use the part from the table above (TXS0108E / LVC245A / AHCT125 / TXB0108 / BSS138 / none), depending on what the faceplate needs.
+| **Display I²C (`J1-11 SDA`, `J1-12 SCL`, `~125 kHz` to `0x70` `PCF8576`)** | `4.9 V` open-drain I²C (`150 Ω` series `R181/R182` on faceplate) | **`BSS138` MOSFET open-drain I²C shifter** (or short-lead `TXS0108E` on the bench breadboard; or direct `3.3 V` pull-ups if bench testing confirms the display module's `VIH ≤ 2.5 V` once unplugged from the stock main board) `[S]` |
+| **Faceplate `IC1` I²C (`J1-9 SDA`, `J1-10 SCL`, `~2.4 kHz` 6-byte frames)** | `4.9 V` open-drain I²C (`150 Ω` series to `IC1` pins `2/12`, while `IC1 VDD` on `J1-3` runs at `3.07 V`!) | **`BSS138` MOSFET open-drain I²C shifter** (or `3.3 V` pull-ups on the bench, since `IC1` itself is powered from `3.07 V` on `J1-3`) `[M/I]` |
+| **Main board → `IC1` Interrupt (`J1-13 IRQ`)** | **`3.3 V` active-LOW** (`1 kΩ` series on faceplate to `IC1` pin 1) | **No level shifter needed** — drive directly from a `3.3 V` `ESP32 #2` GPIO (`GPIO 23`) via `1 kΩ` `[M]` |
+| **Rotary Volume Knob (`J1-6 Phase A`, `J1-7 Phase B`, `J1-8 Push`)** | **Passive mechanical switch contacts to `GND`** (`3.07 V` weak pull-ups on the stock main board) | **No level shifter needed** — connect directly to `ESP32 #2` (`GPIO 34/35` `PCNT` + `GPIO 32`) with `10 kΩ` pull-ups to `3.3 V` `[M]` |

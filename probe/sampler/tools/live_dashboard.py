@@ -8,7 +8,7 @@ Runs on http://127.0.0.1:8765
   on the real radio, saves `captures/cap_<run>_<control>.bin`, marks that
   faceplate button GREEN on screen, and auto-saves everything to:
     probe/sampler/tools/live_session.json
-  so the AI agent can read/monitor every capture directly from disk with ZERO copy-pasting!
+  for immediate inspection and protocol decoding without manual file copying.
 """
 import datetime
 import glob
@@ -521,14 +521,14 @@ svg.spark{width:100%;height:32px;background:#0d0d0c;border-radius:4px;display:bl
 </div>
 
 <!-- ===================================================================== -->
-<h2>4 · Live Notes for Agent &amp; Reference Photo</h2>
+<h2>4 · Session Notes &amp; Reference Photo</h2>
 <div class="card">
   <div class="grid3" style="grid-template-columns: 2fr 1fr; align-items:center">
     <div>
-      <label class="mut" style="font-size:.85em">Live message / note to Agent (auto-saves to <code>live_session.json</code> as you type):</label>
-      <input type="text" id="notes-inp" placeholder="Type any observations, screen text, or questions here..." oninput="saveNotes()">
+      <label class="mut" style="font-size:.85em">Session notes (auto-saves to <code>live_session.json</code> as you type):</label>
+      <input type="text" id="notes-inp" placeholder="Type any observations, screen text, or notes here..." oninput="saveNotes()">
       <div style="margin-top:8px">
-        <label class="mut" style="font-size:.85em">K11 Display Observation (already pre-filled from your photo showing 14-segment character cells + 4-digit clock):</label>
+        <label class="mut" style="font-size:.85em">Display layout observation (11× 14-segment character cells + 4-digit 7-segment clock):</label>
         <input type="text" id="k11-inp" oninput="saveNotes()">
       </div>
     </div>

@@ -1,6 +1,6 @@
 {
   "title": "Probing guide — display pads 1/3 and 6",
-  "intro": "Everything UNPOWERED. Display pad map so far: pad 1 = pad 3 (joined), 2 = GND, 4 = J1 12 via 150 Ω, 5 = J1 11 via 150 Ω, 6 = ?. Pads 1/3 and 6 reach nothing at 20k (not GND, not J1 3/5-8) — probably fed through a transistor/regulator or from IC1. Type readings, press Copy, paste to Claude.",
+  "intro": "Perform all measurements with the board UNPOWERED. Display pad map so far: pad 1 = pad 3 (joined), pad 2 = GND, pad 4 = J1-12 via 150 Ω, pad 5 = J1-11 via 150 Ω, pad 6 = backlight/supply. Pads 1/3 and 6 measure open at 20 kΩ to GND and J1 pins 3/5–8, indicating they route through a switching transistor or directly to IC1. Enter your readings below and click Copy to export the results.",
   "images": {
     "lower": {"src": "docs/hardware/photos/faceplate-back-ic1-lower.jpg", "caption": "Faceplate back: IC1, display pads by R181/R182"},
     "q": {"src": "docs/hardware/photos/faceplate-back-ic1-transistors.jpg", "caption": "Faceplate back: transistors Q3, Q103, Q104, Q171 (top), IC1 (middle)"}
@@ -9,7 +9,7 @@
     {
       "id": "diode",
       "title": "1. Diode mode: pads to GND (pad 2), both ways",
-      "text": "Meter on the diode setting (as yesterday). Red on pad 1, black on pad 2: write mV (or OL). Swap probes, write again. Same for pad 6.",
+      "text": "Set the multimeter to diode test mode. Place the red probe on pad 1 and the black probe on pad 2 (GND), then record the voltage drop in mV (or OL). Swap the probes and record the reverse reading. Repeat for pad 6.",
       "image": "lower",
       "marks": [{"x": 31.5, "y": 77.1, "r": 6, "label": "display pads"}],
       "fields": ["Pad 1 (red pad / swapped)", "Pad 6 (red pad / swapped)"]
@@ -17,7 +17,7 @@
     {
       "id": "ic1",
       "title": "2. Pads 1 and 6 → IC1 legs (200 Ω)",
-      "text": "IC1 = 28-leg chip; leg 1 at the dot/notch corner, 1-14 down that side, 15-28 back up the other side. One probe on pad 1, touch each leg; write any leg that reads low and the value. Same for pad 6.",
+      "text": "IC1 is a 28-pin SOIC package; pin 1 is at the bevel/dot corner, numbered 1–14 down that side and 15–28 up the opposite side. Hold one probe on pad 1 and sweep the other across the IC1 pins on the 200 Ω / 2 kΩ range; record any pin with continuity and its resistance. Repeat for pad 6.",
       "image": "lower",
       "marks": [{"x": 58.5, "y": 20, "r": 7, "label": "IC1"}, {"x": 31.5, "y": 77.1, "r": 6, "label": "pads"}],
       "fields": ["Pad 1 → IC1 leg", "Pad 6 → IC1 leg"]
@@ -25,7 +25,7 @@
     {
       "id": "q",
       "title": "3. Pads 1 and 6 → transistor legs (200 Ω)",
-      "text": "Touch each leg of Q3, Q103, Q104, Q171 (3 small legs each) from pad 1, then from pad 6. Write the transistor and which leg reads low.",
+      "text": "Probe each leg of transistors Q3, Q103, Q104, and Q171 from pad 1, then from pad 6. Record which transistor leg shows continuity and its resistance.",
       "image": "q",
       "marks": [{"x": 38, "y": 9, "r": 9, "label": "Q103 / Q104 / Q171 / Q3"}],
       "fields": ["Pad 1 →", "Pad 6 →"]

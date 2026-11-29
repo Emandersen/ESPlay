@@ -203,7 +203,7 @@ Labels: <span class="tag M">M</span> measured / captured on this radio · <span 
   </li>
   <li><b>40-Byte Display Segment RAM Payload (Bytes 12..51):</b>
     <ul>
-      <li>Drives up to <code>40 × 8 = 320</code> segment bits (two cascaded/banked 160-segment regions): the <b>11× 14-segment alphanumeric starburst character cells</b> on the left, the <b>4-digit 7-segment clock</b> on the right, and the status icons (CD, phone, TA, colon, decimal points) <span class="tag M">M</span> (resolves <b>K11</b>: segmented display, not dot-matrix).</li>
+      <li>Drives up to <code>40 × 8 = 320</code> segment bits (two cascaded/banked 160-segment regions): the <b>11× 14-segment alphanumeric starburst character cells</b> on the left, the <b>4-digit 7-segment clock</b> on the right, and the status icons (CD, phone, TA, colon, decimal points) <span class="tag M">M</span> (confirming a segmented LCD rather than dot-matrix).</li>
       <li><b>Clock Area (Payload Bytes 15..19):</b> <code>C2 E8 [40|00] A2 EA</code> — notice Byte 17 toggles between <code>0x40</code> and <code>0x00</code> once per second (the blinking clock colon <code>:</code>!), while Bytes 18–19 advanced from <code>A2 E8</code> → <code>AA E8</code> → <code>A0 4A</code> → <code>AA EA</code> → <code>A2 EA</code> as the minutes ticked from <code>15:14</code> to <code>15:19</code> during Run A!</li>
     </ul>
   </li>
@@ -222,13 +222,13 @@ Labels: <span class="tag M">M</span> measured / captured on this radio · <span 
   <li><b>ESP32 Advantage:</b> Because <code>J1-6</code>, <code>J1-7</code>, and <code>J1-8</code> are passive mechanical switch contacts to GND, the ESP32 can read them directly at <b><code>3.3 V</code></b> using <code>10 kΩ</code> pull-ups to <code>3.3 V</code> (and ESP-IDF's hardware <code>PCNT</code> pulse counter peripheral) with <b>zero level shifters</b>!</li>
 </ul>
 
-<h2>6 · Resolution of Gating Decision D3 (G1) &amp; Next Steps (Step 3 Bench Emulation)</h2>
+<h2>6 · Direct ESP32 Faceplate Drive Architecture &amp; Phase 2 Bench Bring-Up</h2>
 <div class="card rec">
-  <h3>Decision D3 (G1): Settled in Favour of Single-ESP32 Direct Drive!</h3>
+  <h3>Single-ESP32 Direct Drive Confirmed</h3>
   <p>Both faceplate buses are self-refreshing / event-driven I²C links with relaxed timing:</p>
   <ol>
-    <li><b>Display (<code>J1-11/12</code>):</b> Standard <code>125 kHz</code> I²C master write to <code>0x70</code> (52 bytes only when screen text or clock changes). Zero CPU refresh load — the internal <code>PCF8576</code>-class controller refreshes the LCD glass by itself.</li>
-    <li><b>Buttons &amp; Backlight PWM (<code>J1-9/10/13</code>):</b> Slow <code>2.4 kHz</code> 6-byte I²C + 1 GPIO (<code>J1-13 IRQ</code>). One ESP32 can easily handle this via GPIO edge interrupts / RMT / bit-banged task alongside Bluetooth A2DP/HFP and TWAI CAN.</li>
+    <li><b>Display (<code>J1-11/12</code>):</b> Standard <code>125 kHz</code> I²C master write to <code>0x70</code> (52 bytes only when screen text or clock changes). Zero CPU refresh load — the internal <code>PCF8576</code>-class controller refreshes the LCD glass autonomously.</li>
+    <li><b>Buttons &amp; Backlight PWM (<code>J1-9/10/13</code>):</b> Slow <code>2.4 kHz</code> 6-byte I²C + 1 GPIO (<code>J1-13 IRQ</code>). One ESP32 handles this cleanly via GPIO edge interrupts / bit-banged I²C alongside Wi-Fi, BLE, and TWAI CAN.</li>
     <li><b>Rotary Dial (<code>J1-6/7/8</code>):</b> Direct 3.3 V mechanical quadrature inputs (ESP32 hardware <code>PCNT</code> + 1 GPIO button input).</li>
   </ol>
 </div>

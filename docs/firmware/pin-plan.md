@@ -1,8 +1,8 @@
-# ESP32 pin plan (classic ESP32, 30-pin dev board)
+# ESP32 pin plan (classic ESP32, 30-pin dev board & WROOM-32E)
 
-[Index](../INDEX.md) · See also: [ESP32](../hardware/esp32.md) · [CAN transceiver](../hardware/can-transceiver.md) · [Audio and DSP](../hardware/audio-dsp.md) · [Faceplate](../car/faceplate-display.md) · [Power](../hardware/power.md) · [Baseboard](../hardware/baseboard-pcb.md)
+[Index](../INDEX.md) · See also: [ESP32](../hardware/esp32.md) · [CAN transceiver](../hardware/can-transceiver.md) · [Audio and DSP](../hardware/audio-dsp.md) · [Faceplate and display](../car/faceplate-display.md) · [Power](../hardware/power.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md)
 
-**Status: updated 2026-11-28 after Step 2 J1 protocol decode ([F24](../decisions.md#made)) and the 2-Board Universal Architecture ([F25](../decisions.md#made)).** All GPIOs are 3.3 V logic and not 5 V tolerant ([Level shifters](../hardware/level-shifters.md)). Under **[F25](../decisions.md#made)**, pin duties split cleanly across **`ESP32 #1` (Board 1: Audio / Classic BT / Mic / DSP-Amp Core)** and **`ESP32 #2` (Board 2: Faceplate J1 / Car Extremities / Wi-Fi+BLE Config Host / Extension Bus)**.
+**Status: Updated 2026-11-28 following the `J1` faceplate protocol decode and the Universal 2-Board PCBA Architecture.** All ESP32 GPIOs operate at `3.3 V` logic and are not 5 V tolerant ([Level shifters](../hardware/level-shifters.md)). Under the 2-board architecture, GPIO duties divide cleanly across **`ESP32 #1` (Board 1: Audio / Classic BT / Mic / DSP-Amp Core)** and **`ESP32 #2` (Board 2: Faceplate `J1` / Car Extremities / Wi-Fi+BLE Config Host / Extension Bus)**.
 
 ## Restricted pins
 
@@ -36,13 +36,13 @@ Per-pin current: design ≤ 10 mA per GPIO [I] (datasheet capability ≈ 40 mA s
 
 I2S MCLK: on the classic ESP32 it can only be output on GPIO0, 1 or 3 [S] [ESP-IDF I2S](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2s.html), and all three are reserved above. So any DAC/codec/DSP must run without MCLK from the ESP32 (PCM5102A: internal PLL from BCK [S]; DSP/codec boards: own crystal or ASRC). See [Audio and DSP](../hardware/audio-dsp.md#clocking-who-is-i2s-master).
 
-## Proposed assignment (2-ESP32 Split, [F24](../decisions.md#made) & [F25](../decisions.md#made))
+## Proposed assignment (Dual-ESP32 Split across Board 1 and Board 2)
 
 ### Board 1 — `ESP32 #1` (Audio, Classic BT Audio, Mic & DSP/Amp Core)
 
 | Function | GPIO | Notes |
 |---|---|---|
-| `I2S0` BCLK → `1..4× TAS5825M` & `PCM5122` Sub DAC (or bench `PCM5102A`) | 26 | 3-wire stereo `I2S0` master (no MCLK needed; chips use internal PLL from BCLK [S]) |
+| `I2S0` BCLK → `1..4× TAS5825M` & `PCM5122` Sub DAC (or bench `PCM5102A`) | 26 | 3-wire stereo `I2S0` master (no MCLK needed; chips use internal PLL from BCLK `[S]`) |
 | `I2S0` WS / LRCK | 25 | Shared across all `TAS5825M` amps + `PCM5122` Sub DAC |
 | `I2S0` DOUT | 13 | Shared stereo PCM data out |
 | `I2S1` BCLK (Mic) | 32 | Digital `I²S` microphone (`INMP441`) or `I²S` mic ADC |
@@ -52,44 +52,43 @@ I2S MCLK: on the classic ESP32 it can only be output on GPIO0, 1 or 3 [S] [ESP-I
 | `I²C` SCL | 22 | |
 | Inter-board `UART2` RX ← `ESP32 #2` (Board 2) | 18 | Receives volume/DSP/EQ updates, button actions & track commands from Board 2 |
 | Inter-board `UART2` TX → `ESP32 #2` (Board 2) | 19 | Sends `AVRCP` track title/artist, call status & amp telemetry to Board 2 |
-| Amp `/PDN` / Mute & Sub Amp Remote enable | 12 | 10 kΩ pull-down keeps amps muted/off at boot **and** satisfies the MTDI boot strap (`GPIO12 = 0`) [S] |
+| Amp `/PDN` / Mute & Sub Amp Remote enable | 12 | 10 kΩ pull-down keeps amps muted/off at boot **and** satisfies the MTDI boot strap (`GPIO12 = 0`) `[S]` |
 | Amp `/FAULT` & `/WARN` sense ← `TAS5825M` | 34 | Input-only monitor for thermal/clipping warning |
 
-### Board 2 — `ESP32 #2` (Faceplate J1, Car Extremities, Wi-Fi/BLE Config Host & Extension Bus)
+### Board 2 — `ESP32 #2` (Faceplate `J1`, Car Extremities, Wi-Fi/BLE Config Host & Extension Bus)
 
 | Function | GPIO | Notes |
 |---|---|---|
-| **Display `I²C` SDA (`J1-11 Blue`, `~125 kHz` to `0x70` `PCF8576`)** | 21 | Via 3.3 V ↔ 5 V open-drain shifter (`BSS138` / `TXS0108E`) [M, 2026-11-28] |
-| **Display `I²C` SCL (`J1-12 Blue-up`, `~125 kHz`, 469 clocks/frame)** | 22 | Via 3.3 V ↔ 5 V open-drain shifter [M] |
-| **Faceplate `IC1` `I²C` SDA (`J1-9 White`, `~2.4 kHz` 6-byte frames)** | 18 | Via 3.3 V ↔ 5 V open-drain shifter (`80-40` keys, `81-50` dimmer PWM) [M] |
-| **Faceplate `IC1` `I²C` SCL (`J1-10 Yellow`, `~2.4 kHz`, 55 clocks/frame)** | 19 | Via 3.3 V ↔ 5 V open-drain shifter [M] |
-| **Faceplate `IC1` `IRQ` (`J1-13 Orange`, active-LOW `3.3 V`)** | 23 | Direct `3.3 V` output via `1 kΩ` (pulled LOW ~300 µs before `0x81` dimmer/ACK frames) [M] |
-| **Rotary Volume Knob Phase A (`J1-6 Green`, `3.07 V` switch to GND)** | 34 | Input-only (`PCNT` quadrature channel A, `10 kΩ` pull-up to `3.3 V`, no 5 V shifter needed) [M] |
-| **Rotary Volume Knob Phase B (`J1-7 Red`, `3.07 V` switch to GND)** | 35 | Input-only (`PCNT` quadrature channel B, `10 kΩ` pull-up to `3.3 V`) [M] |
-| **Rotary Volume Knob Push (`J1-8 Red-up`, `ON/OFF` switch to GND)** | 32 | GPIO input with pull-up to `3.3 V` [I] |
-| **SWC ladder sense (`Quadlock B6`, ref `B8`)** | 39 (VN) | `ADC1` input with RC filter + clamp (compatible with active Wi-Fi Web Server on `ESP32 #2`, since `ADC1` does not conflict with Wi-Fi!) [S] |
-| **TWAI CAN RX ← CAN transceiver (`Quadlock A9/A10` MM-CAN)** | 4 | Can be enabled or programmed OFF in firmware ([F25](../decisions.md#made)) |
+| **Display `I²C` SDA (`J1-11 Blue`, `~125 kHz` to `0x70` `PCF8576`)** | 21 | Via 3.3 V ↔ 5 V open-drain shifter (`BSS138` / `TXS0108E`) `[M, 2026-11-28]` |
+| **Display `I²C` SCL (`J1-12 Blue-up`, `~125 kHz`, 469 clocks/frame)** | 22 | Via 3.3 V ↔ 5 V open-drain shifter `[M]` |
+| **Faceplate `IC1` `I²C` SDA (`J1-9 White`, `~2.4 kHz` 6-byte frames)** | 18 | Via 3.3 V ↔ 5 V open-drain shifter (`80-40` keys, `81-50` dimmer PWM) `[M]` |
+| **Faceplate `IC1` `I²C` SCL (`J1-10 Yellow`, `~2.4 kHz`, 55 clocks/frame)** | 19 | Via 3.3 V ↔ 5 V open-drain shifter `[M]` |
+| **Faceplate `IC1` `IRQ` (`J1-13 Orange`, active-LOW `3.3 V`)** | 23 | Direct `3.3 V` output via `1 kΩ` (pulled LOW ~300 µs before `0x81` dimmer/ACK frames) `[M]` |
+| **Rotary Volume Knob Phase A (`J1-6 Green`, `3.07 V` switch to GND)** | 34 | Input-only (`PCNT` quadrature channel A, `10 kΩ` pull-up to `3.3 V`, no 5 V shifter needed) `[M]` |
+| **Rotary Volume Knob Phase B (`J1-7 Red`, `3.07 V` switch to GND)** | 35 | Input-only (`PCNT` quadrature channel B, `10 kΩ` pull-up to `3.3 V`) `[M]` |
+| **Rotary Volume Knob Push (`J1-8 Red-up`, `ON/OFF` switch to GND)** | 32 | GPIO input with pull-up to `3.3 V` `[I]` |
+| **SWC ladder sense (`Quadlock B6`, ref `B8`)** | 39 (VN) | `ADC1` input with RC filter + clamp (compatible with active Wi-Fi Web Server on `ESP32 #2`, since `ADC1` does not conflict with Wi-Fi) `[S]` |
+| **TWAI CAN RX ← CAN transceiver (`Quadlock A9/A10` MM-CAN)** | 4 | Can be enabled or programmed OFF in firmware |
 | **TWAI CAN TX → CAN transceiver (via hardware kill-switch jumper)** | 27 | Disconnected during listen-only probing |
 | **Inter-board `UART` TX/RX ↔ `ESP32 #1` (Board 1) & Extension Bus (`SPI / GPIO / ADC1`)** | 13, 14, 25, 26, 33, 36 | Exposed on the Board 1 link and **Board 2 Extension Module Bus** (for a 3rd ESP32 / TFT screen / sensors) |
 | **`B2 SW A+` antenna amp switch & backlight rail control** | 12 | 10 kΩ pull-down at reset (MTDI strap) |
 
-## Probing wiring (sniffer)
+## Probing wiring (CAN sniffer)
 
-The full car-side wiring for the sniffer (including A9/A10 and ground) is in [step 1D](../steps/01d-can-listen.md#wiring). ESP32 side:
+Full vehicle-side wiring for the listen-only sniffer is detailed in [MM-CAN passive baseline](../steps/01d-can-listen.md#wiring). On the ESP32 side:
 
 | ESP32 | CAN module |
 |---|---|
-| 3V3 | 3V3 |
-| GND | GND (and to car body ground) |
-| **GPIO33** | R / RXD (CRX). GPIO4 is not broken out on the desk boards (owner, 2026-11-24; [ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)). **Probe wiring only, not the production CAN pin** (owner, 2026-11-24): the production TWAI RX stays GPIO4 as above. The probe wiring diagram is not polished yet |
-| (nothing; GPIO27 unwired) | D / TXD → **tie to 3V3** (preferred; the chip's internal pull-up is only ~100 kΩ [S]) ([CAN transceiver](../hardware/can-transceiver.md#listen-only-guarantee-two-layers)) |
-| (nothing) | Rs: left as the module has it (Rs layer not used, owner 2026-11-25; [CAN transceiver](../hardware/can-transceiver.md#rs-pin-pin-8-modes)) |
+| `3V3` | `3V3` |
+| `GND` | `GND` (and tied to vehicle chassis ground) |
+| **`GPIO33`** | `R / RXD (CRX)` — used on the 30-pin dev boards because `GPIO4` is not broken out (`[ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)`). Final Board 2 PCBA (`ESP32-WROOM-32E`) uses `GPIO4` |
+| *(unwired; `GPIO27` disconnected)* | `D / TXD` → **hard-wired to `3V3`** (`[CAN transceiver](../hardware/can-transceiver.md#listen-only-guarantee-two-layers)`) |
+| *(unwired)* | `Rs`: left at module default (`10 kΩ` slope-control pull-down to `GND`) |
 
-Record in [Status](../status.md) if the actual wiring differs.
+## Faceplate sampler wiring
 
-## Faceplate sampler wiring (step 2)
-
-For the ESP32 used as a sampler on the live faceplate link ([step 2](../steps/02-bench-faceplate.md#capture-tool-q29)); not the production faceplate pins (those stay TBD above).
-- Prefer the input-only **GPIO34/35/36/39** plus ordinary GPIOs; avoid the straps 0/2/5/12/15 and the flash pins 6-11 ([Restricted pins](#restricted-pins)).
-- Every channel through a 1-2.2 kΩ series resistor (≤ 3.3 V lines) or a 10k/20k divider (5 V lines); nothing above 6 V; ESP32 powered first; one short ground wire to the radio ground [I].
-- If the link is UART: an ESP32 UART RX on an input-only pin (GR used GPIO34/35) [S, GR].
+For the ESP32 running the 16-channel DMA logic analyzer (`probe/sampler`) on the live faceplate `J1` interface ([Faceplate teardown and J1 protocol decode](../steps/02-bench-faceplate.md#2-capture-tool-esp32-16-channel-dma-logic-analyzer-probesampler)):
+- **Channel 0 (`GPIO 34`, input-only):** `Purple` 10k/20k divider (`J1-11` Display SDA in Run A, `J1-9` `IC1` SDA in Run B, `J1-4` in Run C).
+- **Channel 1 (`GPIO 35`, input-only):** `Yellow` 10k/20k divider (`J1-12` Display SCL in Run A, `J1-10` `IC1` SCL in Run B, `J1-9` `IC1` SDA in Run C).
+- **Channel 5 (`GPIO 25`):** `Orange` 10 kΩ inline (`J1-13` `3.3 V` active-LOW `IC1` IRQ across all runs, plus `J1-6/7` rotary encoder in captures `#181..189`).
+- **Common GND (`ESP32 GND`):** `Black` straight-through lead to `J1-2` / `J1-14`.

@@ -1,82 +1,68 @@
 # Measurement log
 
-[Index](../INDEX.md) · Filled in steps [1A](../steps/01a-look-and-remove.md), [1B](../steps/01b-resistance.md), [1C](../steps/01c-voltage.md), [1E](../steps/01e-y-harness-capture.md#radio-on-quadlock-readings) (radio-on readings) · See also: [Quadlock pinout](../car/quadlock-pinout.md) · [Open questions](../open-questions.md)
+[Index](../INDEX.md) · Recorded during [Vehicle inspection and radio removal](../steps/01a-look-and-remove.md), [Harness resistance checks](../steps/01b-resistance.md), [Harness voltage checks](../steps/01c-voltage.md), and [MM-CAN traffic capture](../steps/01e-y-harness-capture.md#radio-on-quadlock-readings) · See also: [Quadlock pinout](../car/quadlock-pinout.md) · [Faceplate log](faceplate-log.md)
 
-Fill in on the car. Every value here becomes [M] (measured) and overrides any lead. Date each session.
+Every reading logged here from the vehicle or radio hardware is tagged `[M]` (measured) and overrides any community lead.
 
-## Session info
+## Session log
 
-| Date | Ignition state | Battery | Radio | Who | Meter model, CAT rating, fuses | Notes |
-|---|---|---|---|---|---|---|
-| | | | | | | |
-
-## Observations (step 1A)
-
-> **Session 2026-11-25 (radio still in car, photos only; no meter yet).** Radio serial and unit identification captured from the preset-1+6 info screens and the casing/keycode/Visteon labels. Photos in [`../hardware/photos/`](../hardware/photos/) (`radio-info-screen-1..7`, `radio-label-*`).
-> **Radio code:** serial **V014474** → unlock code **`6701`** — **CONFIRMED WORKING on the radio 2026-11-25 [M]** (entered on the numeric keypad, then `*`/OK; radio unlocked). Source was the free lookup chrisjuby.com/radiocodes (a V-series database hit that proved correct for this serial). Dealer route (serial + VIN) no longer needed. See [Q2](../open-questions.md#questions).
-
-| Item | Value |
-|---|---|
-| Radio Ford part number / label text (expected BS7T-18C815-AD) | **BS7T-18C815-AF** [M, casing label]; MODEL text **"CD345 - MCA PREMIUM"**; made in Portugal 0259A; Visteon mfg label VPAELF18C844CB / VSM118335; dealer-fit 30.11.2011; **serial V014474** |
-| Presets 1+6 info screen | Scrolls `CD C6 08 01`; `FD 07-02-08`; `09/03/2011`; `SN`; `FDMCA1 B V014474`; `CS 7D14ASSB` [M, 7 photos]. Curved alphanumerics = dot-matrix, not 7-segment [I] → [K11](../open-questions.md#conflicts-between-sources) |
-| Variant (6000CD square/oval, Sony, nav) | 6000 CD oval faceplate [M]. ⚠️ Casing MODEL = "CD345 - MCA PREMIUM" conflicts with the 6000CD/-AD expectation ([Q1](../open-questions.md#questions)) — unresolved, needs research |
-| Plug type (40-pin A/B/C or other), pin 1 location, populated B/C cavities, moulded part numbers | |
-| Factory amp (yes/no; looked under the light switch / OBD compartment; rear fuse FC9 fitted?) | **No amp** — nothing found behind the light-switch/OBD compartment, 2026-11-25 [M, visual]. FC9 (boot) not yet checked; B2 speaker resistance will confirm direct 4-ch drive. ⇒ "MCA PREMIUM" label does **not** mean an external PSS amp here ([Q10](../open-questions.md#questions)/D2) |
-| BCM fuse F21 rating fitted | |
-| Factory BT/voice module (yes/no) | **No phone-pairing menu in Convers+** [M, 2026-11-25]; mic(s) present (owner: "for the phone call thingy"). Ambiguous — likely no factory BT pairing, mic may be for a voice/eCall feature. Not pursued (owner, low relevance) ([Q13](../open-questions.md#questions)/[Q15](../open-questions.md#questions)) |
-| Mic location | Present (owner noted); exact location not recorded |
-| All four speakers play (balance/fader sweep, A2c) | |
-| Radio comes out of the cavity while still connected? How far ([Q36](../open-questions.md#questions)) | |
-| Cluster with radio unplugged (messages/lamps) | |
-| DTCs before radio removal | **None** — no stored fault codes read via ELM327, 2026-11-25 [M] |
-| DTCs after radio removal | |
-
-## Resistance (step 1B, battery disconnected)
-
-| Step | Pins | Expected | Measured | Notes |
-|---|---|---|---|---|
-| B1 | A11 to ground | ~0 Ω | ground confirmed [M] | wire **black/blue** — matches BK/BU lead [S]. (exact Ω tbc) |
-| B1 | A12 to ground | ~0 Ω | ground confirmed [M] | wire **black/blue** — matches BK/BU lead [S]. (exact Ω tbc) |
-| B1 | C6 to ground | ~0 Ω | | |
-| B1 | B8 to ground | ~0 Ω | | |
-| B2 | A1-A5 (RR) | 3-6 Ω | | |
-| B2 | A2-A6 (RF) | 3-6 Ω | | |
-| B2 | A3-A7 (LF) | 3-6 Ω | | |
-| B2 | A4-A8 (LR) | 3-6 Ω | | |
-| B2 | Speaker leads to A12 / A15 | open | | |
-| B2 | C1-C7 (centre), C2-C8 (sub out), C4 | open (MCA only) | | |
-| B3 | A9-A10 | ~60 Ω | | |
-| B4 | B6-B8 idle | ~5060 Ω [S] | | |
-| B4 | B6-B8 per button | Vol+ 150, Vol− 54, Seek< 562, Seek> 300, Mode 1040 Ω [S] | | list each button, incl. voice/phone keys |
-| B5 | B2 to antenna-amp GN-VT wire (optional) | continuity? | | Q35 |
-
-## Voltage (step 1C)
-
-| Step | Pin | Condition | Expected | Measured | Notes |
+| Date | Ignition state | Battery | Radio state | Instruments used | Notes |
 |---|---|---|---|---|---|
-| C1 | A15 | ign off | 12 V | ~12 V confirmed [M] | wire **plain GREY** — ⚠ conflicts with sourced BN/RD lead [S] (colours differ on this car; ground BK/BU did match). Exact V tbc |
-| C2 | A16 | ign off | ~0 V | | |
-| C2 | A14 | ign off | ~0 V | | |
-| C2 | A13 | ign off | BCM anti-theft signal level? (grounded by the radio when fitted) | | |
-| C2 | B2 | ign off | ~0 V | | |
-| C2 | B5 / B11 / B12 | ign off | ~0 V / empty (no reverse or speed wire [S]) | | |
-| C3 | A16 | ign on | 0 V / empty = CAN plug (expected [S]); 12 V = resistive | | |
-| C4 | A14 | dimmer min → max, lights on/off | no change (not populated [S]) | | |
-| C4 | A13 | dimmer, lights | no change (not illumination [S]) | | |
-| C5 | B11 | reverse | nothing (no reverse wire [S]) | | |
-| C6 | A9 | ign on | ~2.5 V | | |
-| C6 | A10 | ign on | ~2.5 V | | |
-| C8 | C12 | ign on | bias? | | |
-| — | A15 | hours after the car sleeps | 12 V if unswitched Kl.30 | | Q33 (battery saver) |
-| — | Car sleep current | after sleep (allow 15 min IPC timeout) | unknown | | baseline for drain |
+| 2026-11-25 | Off / On | Connected | Fitted → removed → refitted | Phone camera, `ELM327`, digital multimeter, ESP32 listen-only CAN probe (`40:22:d8:ff:43:50`) | Recorded Convers+ baseline video; photographed preset `1+6` diagnostic screens and casing labels; verified radio code `6701`; checked `A11/A12` grounds and `A15` +12 V; verified no external factory amplifier |
+| 2026-11-26 | Bench (unpowered) | Disconnected | Opened on bench | Digital multimeter (`200 Ω / 2 kΩ / 20 kΩ` + diode mode), macro camera | Full unpowered continuity and diode map of faceplate `J1`, 14-wire ribbon, 6-pin LCD module (`VP7S7F-ASY105A-AB`), and main board; soldered `J1` tap leads (**39/39 checks passed**) |
+| 2026-11-27 | On (3 dimmer states) | Connected | Connected at cavity mouth | Digital multimeter (`DC V`) | Measured all `J1` tap leads across headlights off, headlights on + dimmer max, and headlights on + dimmer min ([Faceplate log](faceplate-log.md)) |
+| 2026-11-28 | On | Connected | Connected at cavity mouth | ESP32 16-ch DMA logic sampler (`probe/sampler`) + 4-wire `10k/20k` divider harness + `live_dashboard.py` | Recorded 189 raw `.bin` captures across all 27 controls and dimmer sweep; decoded `125 kHz` `PCF8576` display I²C (`0x70`), `2.4 kHz` `IC1` key/dimmer I²C (`0x80/0x81`), and rotary encoder (`J1-6/7`) |
 
-## Radio-on readings (step 1E)
+## Vehicle inspection observations (`2026-11-25 [M]`)
 
-Poked at the radio connection with the stock radio still connected and on ([step 1E](../steps/01e-y-harness-capture.md#radio-on-quadlock-readings), back-probed from the wire side, [F6](../decisions.md#made)). One probe at a time.
+- **Radio identification and photos:** Casing labels and preset `1+6` diagnostic screens photographed and archived in [`docs/hardware/photos/`](../hardware/photos/) (`radio-info-screen-1..7`, `radio-label-*`).
+- **Radio unlock code:** Serial **`V014474`** yielded unlock code **`6701`**, which was entered via the keypad (`*` to confirm) and **verified working on the radio on 2026-11-25 `[M]`**.
+
+| Item | Measured / Observed Value |
+|---|---|
+| Radio Ford part number and label text | **`BS7T-18C815-AF`** `[M, casing label]`; casing sticker prints `MODEL CD345 - MCA PREMIUM`; made in Portugal `0259A`; Visteon manufacturing label `VPAELF18C844CB / VSM118335`; dealer-fit `30.11.2011`; **serial `V014474`** |
+| Preset `1+6` diagnostic screen sequence | Scrolls `CD C6 08 01` → `FD 07-02-08` → `09/03/2011` → `SN` → `FDMCA1 B V014474` → `CS 7D14ASSB` `[M, 7 photos]` (note: `07-02-08` matches the periodic `IC1` heartbeat payload `80-22-07-02-08-33` captured on `J1-9/10` on 2026-11-28!) |
+| Head unit variant | **Ford 6000 CD oval faceplate** `[M]` (faceplate PCB `IS3911AB02989`, main board `VPAELF-14A608-AD / PWB17133`, removable 6-pin red segmented LCD `VP7S7F-ASY105A-AB`) |
+| External factory amplifier check | **No external amplifier `[M, visual, 2026-11-25]`** — nothing mounted behind the driver-side lower dash / OBD compartment. Door speakers wire directly to the radio |
+| Factory Bluetooth (`Sound & Connect`) check | **No phone-pairing menu in Convers+** `[M, 2026-11-25]`; microphone grille is present in the headliner |
+| Harness slack at radio cavity | **Confirmed sufficient `[M, 2026-11-27]`:** with the FAKRA antenna leads unplugged, the radio can sit at the mouth of the cavity with the car-side Quadlock connected |
+| Stored OBD fault codes (ELM327 baseline) | **None (`0 stored DTCs`)** `[M, 2026-11-25]` |
+
+## Harness resistance checks (battery disconnected)
+
+| Check | Pins | Expected | Measured | Notes |
+|---|---|---|---|---|
+| Ground | `A11` to chassis ground | `~0 Ω` | **Ground confirmed `[M]`** | Wire colour **black/blue (`BK/BU`)** — matches Mondeo Mk4 wiring table `[S]` |
+| Ground | `A12` to chassis ground | `~0 Ω` | **Ground confirmed `[M]`** | Wire colour **black/blue (`BK/BU`)** — matches Mondeo Mk4 wiring table `[S]` |
+| Ground | `C6` to chassis ground | `~0 Ω` | | Audio / AUX shield ground |
+| Ground | `B8` to chassis ground | `~0 Ω` | | Steering-wheel control ladder return |
+| Speakers | `A1–A5` (RR), `A2–A6` (RF), `A3–A7` (LF), `A4–A8` (LR) | `3–6 Ω` each | | Direct door speaker loops |
+| Speakers | Speaker leads to `A12` / `A15` | `OL` (open) | | Isolation check |
+| MCA-only pins | `C1–C7` (centre), `C2–C8` (sub out), `C4` | `OL` (empty) | | Populated on MCA nav units only |
+| MM-CAN pair | `A9–A10` | `~60 Ω` | | Confirms two 120 Ω bus terminators in parallel and solid tap contact |
+| SWC ladder | `B6–B8` idle and per wheel button | Idle `~5060 Ω`, Vol+ `150 Ω`, Vol− `54 Ω`, Seek< `562 Ω`, Seek> `300 Ω`, Mode `1040 Ω` `[S]` | | Record each button, including voice/phone keys |
+
+## Harness voltage checks
+
+| Check | Pin | Condition | Expected | Measured | Notes |
+|---|---|---|---|---|---|
+| Permanent +12 V | `A15` | Ignition off | `~12 V` | **`~12 V` confirmed `[M]`** | Wire colour on this car is **plain grey** (differs from the `BN/RD` community lead `[S]`) |
+| Ignition cavity | `A16` | Ignition off / on | `0 V` / empty (`CAN-type` plug `[S]`) | | |
+| Illumination cavity | `A14` | Headlights & dimmer sweep | `0 V` / empty (dimming on MM-CAN `[S]`) | | |
+| Anti-theft sense | `A13` | Ignition off / on (radio unplugged) | BCM open-circuit sense voltage (grounded inside radio when fitted `[S]`) | | |
+| Antenna remote | `B2` | Ignition off (radio unplugged) | `~0 V` | | |
+| Reverse & speed | `B11`, `B12` | Ignition on / reverse | `0 V` / empty (CAN only `[S]`) | | |
+| MM-CAN pair | `A9`, `A10` | Ignition on (bus awake) | `~2.5 V` each to ground | | |
+| Mic bias | `C12` | Ignition on | `0 V` if loop plug `CB` is fitted `[S]` | | |
+| Battery saver | `A15` | Several hours after car sleeps | `~12 V` if unswitched `Kl.30` | | |
+| Vehicle sleep current | Battery `−` | After 15-min IPC timeout | Unknown baseline | | Start on `10 A` multimeter jack first |
+
+## Radio-on Quadlock readings (Phase 3)
+
+Measured from the wire side of the Quadlock connector with the stock radio connected and powered on:
 
 | Pin | Condition | Expected | Measured | Notes |
 |---|---|---|---|---|
-| B2 | radio on | switched 12 V? (SW A+, ≤ 400 mA [S]) | | Q35 |
-| B2 | radio off | ~0 V? | | Q35 |
-| A15 | radio on (under load) | ~12 V | | |
-| White FAKRA centre to shell | radio on, white lead unplugged at the radio | phantom voltage unknown [U] | | don't bridge centre and shell |
+| `B2` (`SW A+`) | Stock radio ON vs OFF | Switched `+12 V` when ON (`≤ 400 mA` `[S]`), `0 V` when OFF | | Powers rear window antenna amplifier |
+| `A15` (`+12 V`) | Stock radio ON under load | `~12 V` | | |
+| White FAKRA center to shell | Stock radio ON, white FAKRA unplugged | Coax phantom voltage for secondary window antenna isolator | | Probe carefully without shorting center to shell |

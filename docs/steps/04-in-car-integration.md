@@ -1,30 +1,30 @@
-# Step 4: In-car integration on perfboard (emulation stages C-F)
+# In-car perfboard integration (Emulation Stages C–F)
 
-[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Step 3](03-bench-emulation.md) · Next: [Step 5](05-audio-dsp.md)
+[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Bench faceplate and Bluetooth prototype](03-bench-emulation.md) · Next: [Audio, DSP and amplifiers](05-audio-dsp.md)
 
-**Depends on:** [Step 3](03-bench-emulation.md) (stage B passed).
-**Uses:** [Power](../hardware/power.md) · [Convers+ emulation](../emulation/convers-plus-emulation.md) · [Bluetooth](../firmware/bluetooth.md) · [Baseboard](../hardware/baseboard-pcb.md) · [Radio variants and amp](../car/radio-variants-and-amp.md) · [Safety](../safety.md)
+**Prerequisites:** [Bench faceplate and Bluetooth prototype](03-bench-emulation.md) (bench prototype and Stage B CAN rehearsal passed).
+**References:** [Power](../hardware/power.md) · [Convers+ emulation](../emulation/convers-plus-emulation.md) · [Bluetooth](../firmware/bluetooth.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md) · [Radio variants and amp](../car/radio-variants-and-amp.md) · [Safety](../safety.md)
 
-**Goal:** the system runs in the car from car power, stock radio removed but kept ready to refit.
+**Goal:** Run the replacement system in the vehicle from automotive power via a plug-in Quadlock adapter harness, verify staged Convers+ CAN emulation (Stages C through F), test hands-free call clarity at speed, and confirm zero parasitic battery drain.
 
-> **Safety:** kill-switch jumper accessible. Transmit only recorded frames, on the radio's MM-CAN only, never HS-CAN, never to a sleeping bus. Fuse every tap at its source. Disconnect battery and wait before working near airbag-adjacent areas. Stop on any new lamp, message or fault.
+> **Safety:** Hardware kill-switch jumper accessible on the CAN transceiver's `TXD` line. Transmit only frames recorded from this car's stock radio, on the 125 kbps MM-CAN bus only—never HS-CAN, and never to a sleeping bus. Fuse every power feed at its source. Stop immediately and revert to the stock radio if any warning lamp, cluster message, or DTC appears.
 
-## Build
+## Hardware assembly
 
-- [ ] Perfboard prototype: fuse (2 A mini blade, re-size after measuring [I]), reverse-polarity (LM74700-Q1 + N-FET or Schottky [S]), TVS (SMBJ33A; SM8S33A if the alternator clamp is unknown [S]), buck (TPS54360 for anything left permanently; LM2596 modules only with the bench supply [S]; output set and checked first), optional ignition sense from the C21 pin 17 tap (68k/10k + clamp [I]), **A13 tied to ground** and a **B2 SW A+ output** (switched 12 V, well under 400 mA) like the stock radio, SWC ladder input on B6/B8, CAN module with **kill-switch jumper**, female headers for the ESP32 and modules ([Power](../hardware/power.md)). Feed from A15 (BCM F21 15 A, shared with the BT module); amps never from A15.
-- [ ] Connection via a plug-in Quadlock adapter lead ([Baseboard](../hardware/baseboard-pcb.md); mating parts in [Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts)) so the stock radio refits in minutes.
+- [ ] Assemble the automotive power and interface prototype: 2 A mini blade input fuse, reverse-polarity protection (`LM74700-Q1` + N-MOSFET or series Schottky `[S]`), load-dump TVS diode (`SMBJ33A` or `SM8S33A` `[S]`), 60 V buck converter (`TPS54360` `[S]`, output voltage verified with a multimeter before connecting the ESP32 boards), **`A13` tied to ground** (BCM anti-theft sense line), **`B2` switched +12 V antenna amplifier output** (current-limited well under `400 mA`), steering-wheel control resistor-ladder input (`B6/B8` into `ADC1`), and the `SN65HVD230` CAN transceiver with a **hardware `TXD` kill-switch jumper** ([Power](../hardware/power.md)).
+- [ ] Connect to the vehicle via a plug-in 40-pin Quadlock adapter harness ([Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts)) so the stock radio can be refitted in minutes.
 
-## Tests (in order)
+## Staged verification tests
 
-- [ ] Measure supply current at 13.8 V and 14.4 V on the bench supply (current-limited) before car power [I]. Then car power. Ignition on/off/crank behaviour; wake and sleep follow MM-CAN (0x285 and the 15-min IPC timeout as the power-off cue; no transmit to a sleeping bus) ([Power](../hardware/power.md#wake-and-sleep)).
-- [ ] Stage C: presence frames only. No new lamp, message or fault (ELM327 read).
-- [ ] Stage D: source and on/off state. Convers+ shows the right source.
-- [ ] Stage E: text with flow control. Appears, scrolls, clears.
-- [ ] Stage F: Bluetooth metadata on Convers+. Convers+ reportedly shows no BT track text, only MP3 (CD/USB) text [S, MH]: see the [stage F limitation](../emulation/convers-plus-emulation.md#staged-gates).
-- [ ] Ignition and illumination from MM-CAN, SWC from the B6/B8 ladder (per 1B/1C/1E); faceplate dimming from 0x287/0x289.
-- [ ] **Call test at speed** with the chosen mic (INMP441 is omnidirectional [S, secondary]) (D4, [Q27](../open-questions.md#questions)).
-- [ ] Overnight drain test vs the baseline ([Q28](../open-questions.md#questions)); DTC check.
+- [ ] Verify supply current at `13.8 V` and `14.4 V` on a current-limited bench power supply before connecting to vehicle power. In the car, confirm clean power-up, cranking behavior, and automatic shutdown when MM-CAN traffic stops after the 15-minute IPC timeout ([Power](../hardware/power.md#wake-and-sleep)).
+- [ ] **Stage C (Presence only):** Transmit only the stock radio's periodic presence and network-management frames. Confirm the Convers+ audio menu stays visible and an `ELM327` scan shows zero new fault codes.
+- [ ] **Stage D (Audio state):** Add active-source and on/off state frames; confirm Convers+ displays the selected audio source.
+- [ ] **Stage E (ISO-TP text with flow control):** Transmit station/track text strings using `ID + 8` cluster flow control; verify text renders, scrolls, and clears on the Convers+ screen.
+- [ ] **Stage F (Live Bluetooth metadata):** Route live `AVRCP` track titles to both the red faceplate LCD (`0x70` I²C) and Convers+ (using MP3/CD source emulation if Convers+ ignores raw Bluetooth source text `[S, MH]`).
+- [ ] Verify ignition wake (`0x285`), faceplate and button PWM dimming from MM-CAN (`0x287/0x289` → `81-50` `IC1` commands), and steering-wheel audio buttons (`B6/B8`).
+- [ ] **Hands-free call road test** at highway speed to evaluate microphone placement and echo cancellation on `ESP32 #1`.
+- [ ] **Overnight parasitic drain check** compared against the stock vehicle sleep-current baseline, followed by a final `ELM327` DTC scan.
 
 ## Exit criteria
 
-Stable power and sleep; no new lamps or faults; no extra overnight drain; calls usable; Convers+ at least at stage D.
+Stable automotive power and sleep sequencing; zero warning lamps or stored fault codes; no increase in overnight battery drain; clear hands-free calls; and Convers+ cluster integration operating reliably through at least Stage D/E.

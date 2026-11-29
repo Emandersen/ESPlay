@@ -1,26 +1,23 @@
-# Step 5: Audio: DSP, amps, speakers, sub
+# Audio, DSP, amplifiers, speakers and subwoofer
 
-[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Step 4](04-in-car-integration.md) · Next: [Step 6](06-final-pcb-polish.md)
+[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [In-car perfboard integration](04-in-car-integration.md) · Next: [Final 2-board PCBA and enclosure polish](06-final-pcb-polish.md)
 
-**Depends on:** [Step 4](04-in-car-integration.md) (or combined directly into the final 2-Board PCBA Stack in [Step 6](06-final-pcb-polish.md) under [F25](../decisions.md#made)).
-**Uses:** [Audio and DSP](../hardware/audio-dsp.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md) · [Speakers and sub](../hardware/speakers-and-sub.md) · [Power](../hardware/power.md#amp-remote-sequencing-no-pops) · [Radio variants and amp](../car/radio-variants-and-amp.md#factory-amp-d2) · [Decisions](../decisions.md#made) (`F23` no factory amp; `F25` on-board `1..4× TAS5825M` 8-ch digital Class-D DSP amps + `PCM5122` Sub RCA DAC)
+**Prerequisites:** [In-car perfboard integration](04-in-car-integration.md) (or integrated directly into the 2-Board Universal PCBA Stack in [Final 2-board PCBA and enclosure polish](06-final-pcb-polish.md)).
+**References:** [Audio and DSP](../hardware/audio-dsp.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md) · [Speakers and sub](../hardware/speakers-and-sub.md) · [Power](../hardware/power.md#amp-remote-sequencing-no-pops) · [Radio variants and amp](../car/radio-variants-and-amp.md#factory-amp)
 
-**Goal:** drive all 8 Mondeo door speakers actively (`4× woofers + 4× tweeters`, up to `8 × 50–65 W RMS`) from **Board 1's on-board `TI TAS5825M` digital-input Class-D DSP amplifiers**, plus the sealed 12" JBL CS1214 trunk subwoofer (`250 W RMS`) from **Board 1's `TI PCM5122/5142` Sub RCA output** with live digital DSP tuning from the faceplate and the `ESP32 #2` Wi-Fi Web Server / BLE app ([F12](../decisions.md#made), [F25](../decisions.md#made)).
+**Goal:** Drive all 8 Mondeo door speakers actively (`4× woofers + 4× tweeters`, up to `8 × 50–65 W RMS`) from **Board 1's on-board `TI TAS5825M` digital-input Class-D DSP amplifiers**, plus the sealed 12" **JBL CS1214** trunk subwoofer (`250 W RMS`) from **Board 1's `TI PCM5122/5142` Sub RCA output**, with live digital DSP tuning from both the stock faceplate and `ESP32 #2`'s Wi-Fi Web Server / BLE interface.
 
-> **Safety:** amp power from the battery on its own fuse near the battery, heavy wire, own ground; never through the radio plug. Secure the amp.
+> **Safety:** High-current power for the external trunk subwoofer amplifier (and any high-power 8-channel boost stage above the `A15` `1.5 mm²` continuous current budget) must run from the battery through a dedicated inline fuse mounted near the battery terminal and a dedicated chassis ground—never overload the `15 A` BCM `F21` radio feed.
 
 ## Tasks
 
-- [ ] Decide D2 (factory amp) consequences: bypass or feed.
-- [ ] Decide D6: DSP board. Bench-test the chosen board for days; check self-boot, supply, I2S input clocking: ADAU1701 input must be synchronous to its MCLK [S]; ADAU1452 boards via ASRC [S] ([Audio and DSP](../hardware/audio-dsp.md#requirements-for-any-dsp-board-in-the-car)).
-- [ ] **Stage 1 (4 ch):** ESP32 I2S → DSP → 4-ch amp → stock speaker pairs on A1-A8 (passives kept; 8 × 4 Ω speakers, 165 mm woofers [S, community]).
-- [ ] Sub: sealed box from the old box's wood, near-flush in the rear wheel arch; sub amp with own fuse; DSP low-pass ([Speakers and sub](../hardware/speakers-and-sub.md)). CS1214: 4 Ω SVC, 250 W RMS; sealed 28 L optimum (0.75-1.1 ft³) [S]/[S, secondary].
-- [ ] Amp power: battery, own fuse near the battery, heavy wire, own ground. Remote from the baseboard with sequencing (no pops).
-- [ ] **Stage 2 (active):** extra runs for tweeters, more amp channels, DSP crossovers, delays, EQ. Tweeter protection caps.
-- [ ] Calls: front-channel routing and music ducking.
-- [ ] Chimes: if the stock radio made them, generate them from decoded CAN.
-- [ ] Tune: level matching, time alignment, EQ. Check hiss, hum (isolator only if needed), pops.
+- [x] **Confirm no external factory amplifier (`2026-11-25 [M, visual]`):** Verified that the door speakers connect directly to the radio's `Quadlock A1–A8` pins.
+- [ ] **Stage 1 (4-channel stock door wiring + Sub RCA):** Before pulling dedicated tweeter wires into the doors, configure Board 1's `TAS5825M` amplifiers over `I²C` to drive the 4 stock `Quadlock A1–A8` speaker pairs (with their factory in-door passive tweeter filters) plus the `PCM5122` Sub RCA output.
+- [ ] **Subwoofer enclosure and trunk amplifier:** Rebuild the existing ported enclosure's wood into a **28 L (`1.0 ft³`) sealed enclosure** fitted near-flush in the estate's rear wheel-arch cavity for the **12" JBL CS1214** (`4 Ω` SVC, `250 W RMS` `[S]`), driven by an external `≥ 250 W RMS` mono amplifier with pop-free remote turn-on sequencing from Board 1 ([Speakers and sub](../hardware/speakers-and-sub.md)).
+- [ ] **Stage 2 (Full 8 + 1 active system):** Run dedicated tweeter wires into the four doors (adding series protection capacitors on each tweeter to guard against configuration faults), enable all four `TAS5825M` stereo Class-D DSP amplifiers (`0x4C..0x4F`), and configure the 24 dB/octave active crossovers (`~2.5 kHz` tweeter high-pass, `~80 Hz–2.5 kHz` woofer band-pass, and `~80 Hz` subwoofer low-pass + subsonic filter) via `ESP32 #2`'s Wi-Fi Web UI (`http://192.168.4.1`).
+- [ ] **Hands-free call routing and warning chimes:** Route incoming HFP call audio to the front channels while ducking/muting music, and synthesize any required vehicle warning chimes decoded from MM-CAN.
+- [ ] **Acoustic tuning:** Set per-driver levels, time-alignment delays, 15-band parametric EQ, and digital subwoofer level/phase modulation. Verify zero turn-on/turn-off pops and zero alternator whine.
 
 ## Exit criteria
 
-Clean audio at all levels, no pops at power on/off, calls clear, chimes present if needed.
+Clean, pop-free audio across all 8 active door channels and the sealed trunk subwoofer; live DSP/EQ/subwoofer tuning working from the faceplate `SOUND` menu and the Wi-Fi Web UI; clear hands-free calls; and seamless chime playback.

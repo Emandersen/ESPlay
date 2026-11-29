@@ -1,7 +1,7 @@
 // ESP32-hijack DESK-ONLY test sender. NEVER connect a board running this to the car.
 //
-// Transmits a deterministic pseudo-random frame stream on the isolated desk bus (allowed
-// before stage C: docs F19). Runs in TWAI_MODE_NO_ACK (self-test), because the only other
+// Transmits a deterministic pseudo-random frame stream on the isolated desk bus (never connected
+// to the car). Runs in TWAI_MODE_NO_ACK (self-test), because the only other
 // node is the listen-only sniffer, which sends no ACKs.
 //
 // Frame k is fully defined by frame_for(k) (same function in probe/tools/soakcheck.py), so the

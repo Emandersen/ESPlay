@@ -6,11 +6,7 @@ managed_components/
 __pycache__/
 *.pyc
 
-# Claude Code: per-session worktrees and local settings
-.claude/worktrees/
-.claude/settings.local.json
-
-# Reports are temporary (ADMIN_RULES 2)
+# Temporary local HTML reports
 report-*.html
 
 # Desk test logs and live sampler scratch (archived captures live in captures/)
@@ -18,6 +14,6 @@ probe/test-runs/
 probe/sampler/tools/captures/
 probe/sampler/tools/live_session.json
 
-# Large reference media kept local only (too big for the mirrored GitHub repo)
+# Large reference media kept local only (too big for the public GitHub repo)
 docs/hardware/photos/*.mp4
 docs/hardware/photos/*.mov

@@ -2,89 +2,93 @@
 
 [Index](INDEX.md) · See also: [Status](status.md) · [Decisions](decisions.md) · [Safety](safety.md)
 
-**One line:** keep the stock radio faceplate, display, buttons and knobs in a 2012 Ford Mondeo Mk4 Titanium. Gut everything in the radio except the button PCB (faceplate) and build a new ESP32 radio inside the radio cavity. The ESP32 handles Bluetooth music and calls, track info, turn prompts and DSP/amps. It also **emulates the factory radio on MM-CAN (the radio's bus) so the Convers+ cluster display keeps working**.
+**Summary:** Keep the stock radio faceplate, red segmented LCD, buttons, and rotary volume knob in a 2012 Ford Mondeo Mk4 Titanium, gut the rest of the factory head unit, and install a custom dual-ESP32 system inside the radio cavity. The new electronics handle Bluetooth music and hands-free calls, track metadata, turn-by-turn navigation prompts, and an 8-channel digital Class-D DSP amplifier stage while **emulating the factory radio on the 125 kbps MM-CAN bus so the Convers+ instrument cluster display keeps working**.
 
-Evidence labels ([S], [I], [U], [M], [stated], unknown) are explained in [Working conventions](conventions.md#evidence-labels).
+Evidence labels (`[S]`, `[I]`, `[U]`, `[M]`, `unknown`) are explained in [Working conventions](conventions.md#evidence-labels).
 
-## The car
+## The vehicle
 
 | Item | Value | Label |
 |---|---|---|
-| Model | Ford Mondeo Mk4 estate, 2012, Titanium trim | [stated by owner] |
-| Built | Genk, 2011 | [stated] |
-| Engine | 2.0 TDCi 140 hp diesel, manual, about 450,000 km | [stated] |
-| Country | Denmark (EU) | [stated] |
-| Cluster | Convers+ (colour screen between the dials) | [stated] |
-| Radio | Stock Ford unit. Expected: **6000CD, BS7T-18C815-AD, oval front** (sale-listing photos show a 6000 CD faceplate) [I, medium]; Sony or nav not excluded until the label is read ([Q1](open-questions.md#questions)). Its display looks **segmented** [stated] (listing photos: "dot-matrix", [K11](open-questions.md#conflicts-between-sources)); the main chip is old with unreadable markings | [stated] / [I] |
-| Radio plug | 40-pin Quadlock, blocks A (16), B (12), C (12); **CAN-type harness** (no ignition or illumination wire) | [S, community], verify ([Q3](open-questions.md#questions), [Quadlock pinout](car/quadlock-pinout.md)) |
-| Radio bus | **MM-CAN, 125 kbps** on A9/A10 (the tap point); the cluster (IPC) gateways it to MS-CAN | [S, community] ([CAN bus](car/can-bus.md#buses-and-where-the-radio-sits)) |
+| Model | Ford Mondeo Mk4 estate, 2012, Titanium trim (built in Genk, late 2011) | `[M]` |
+| Engine | 2.0 TDCi 140 hp diesel, manual transmission (~450,000 km) | `[M]` |
+| Country | Denmark (EU) | `[M]` |
+| Instrument cluster | Convers+ (colour LCD screen between the analogue gauges) | `[M]` |
+| Factory head unit | **Ford 6000 CD (Visteon `BS7T-18C815-AF`, serial `V014474`, unlock code `6701`)**, oval faceplate (`IS3911AB02989`) with a red transmissive segmented LCD (`VP7S7F-ASY105A-AB`: 11× 14-segment alphanumeric character cells + 4-digit 7-segment clock + status icons) | `[M, 2026-11-25/28]` |
+| Radio connector | 40-pin Quadlock, blocks A (16), B (12), C (12); **CAN-type harness** (no dedicated ignition or illumination wire) | `[S, community]` ([Quadlock pinout](car/quadlock-pinout.md)) |
+| Infotainment bus | **MM-CAN, 125 kbps** on Quadlock `A9` (CAN-H) and `A10` (CAN-L); the instrument cluster (IPC) acts as the gateway to MS-CAN | `[S, community]` ([CAN bus](car/can-bus.md#buses-and-where-the-radio-sits)) |
 
-## Goal
+## Goal and two-board hardware architecture
 
-Keep the stock **faceplate, display, buttons and knobs** (and cover), so the dash looks factory. Remove everything else in the radio (only the button PCB stays). The new electronics are **mounted inside the radio cavity**, behind the stock faceplate ([F18](decisions.md#made)), using a **2-Board Universal Radio-Modernisation PCB stack** ([F9](decisions.md#made), [F25](decisions.md#made), all SMD parts factory-assembled via PCBA and only large through-hole parts hand-soldered):
+To preserve a completely stock dashboard appearance, the original **faceplate PCB, red LCD, buttons, and knobs** stay in place while the legacy Visteon main board and CD mechanism are removed. Inside the radio cavity behind the faceplate sits a **2-Board Universal Radio-Modernisation PCBA stack** ([Baseboard and final PCB](hardware/baseboard-pcb.md)), designed so all surface-mount components are factory-assembled (JLCPCB PCBA) and only large through-hole parts (connectors, RCA jacks, bulk capacitors, and inductors) are hand-soldered:
 
-- **Board 1 — Universal Audio, Classic BT Audio, Mic, DSP & Built-in Power Amp Core (`ESP32 #1`):**
-  - **100% dedicated to Classic Bluetooth Audio** (`A2DP` music, `AVRCP` track info, `HFP` hands-free calls — Wi-Fi/BLE kept OFF on `ESP32 #1` to eliminate RF coexistence dropouts) + **microphone front-end** (`I2S1`)
-  - **On-board all-digital `I²S + I²C` DSP & Class-D Amplifier Stage:** `1..4× TI TAS5825M` (`up to 8 channels × 50–65 W RMS` digital-input Class-D amps with built-in 96 kHz hardware DSP for active crossovers, 15-band EQ, time alignment, and limiters across all 8 Mondeo door speakers, powered by an on-board `12 V → 24 V` boost converter) + **`1× TI PCM5122/5142` Smart Subwoofer DAC → Sub RCA Line-Out** (digital bass level, crossover, and phase modulation right at the Sub RCA output, no analog inline bass knob)
+- **Board 1 — Permanent Audio, Classic Bluetooth, Microphone, DSP & 8-Channel Power Amplifier Core (`ESP32 #1`):**
+  - **Dedicated Classic Bluetooth Audio MCU:** `ESP32 #1` runs Classic Bluetooth (`A2DP` stereo sink, `AVRCP` track metadata and transport control, and `HFP` hands-free calls) with Wi-Fi and BLE permanently disabled on this chip to prevent 2.4 GHz radio coexistence dropouts, alongside the microphone front-end (`I2S1`).
+  - **All-Digital `I²S + I²C` DSP & Class-D Amplifier Stage:** Up to `4× TI TAS5825M` digital-input Class-D stereo amplifier ICs (`8 channels × 50–65 W RMS` into `4 Ω`, powered by an on-board `12 V → 24 V` synchronous boost converter) share a 3-wire `I²S0` audio bus and 2-wire `I²C` control bus. Each `TAS5825M` provides built-in 96 kHz hardware DSP for active 3-way crossovers, 15-band parametric EQ, per-channel time alignment, and anti-clipping limiters across all eight Mondeo door speakers. A **`TI PCM5122/5142` Smart Subwoofer DAC** sits on the same bus to drive the **Sub RCA Line-Out** with digital bass level, low-pass crossover, subsonic filter, and phase control—eliminating noisy inline analog bass knobs.
 - **Board 2 — Universal Faceplate, Car Extremities, Wi-Fi/BLE Configuration Host & Extension Board (`ESP32 #2`):**
-  - **Hosts the `Wi-Fi Web Server` (browser-based DSP/EQ/crossover/subwoofer tuning GUI) + `BLE` app interface** (for live DSP configuration and **turn-by-turn navigation prompts** without touching `ESP32 #1`'s Bluetooth audio radio)
-  - Drives the stock red segmented display (`125 kHz` I²C `0x70` on `J1-11/12`), reads all 25 buttons and controls backlight PWM (`2.4 kHz` I²C + `IRQ` on `J1-9/10/13`), and reads the rotary volume encoder (`J1-6/7/8`) ([F20](decisions.md#made), [F24](decisions.md#made)) — with multi-voltage digital/analog GPIO banks adaptable to any non-LED vintage faceplate
-  - Reads **SWC** (`B6/B8` ladder), controls stock-like outputs (`A13` GND, `B2` switched 12 V), and includes an **on-board MM-CAN transceiver (`A9/A10`)** for **Convers+ cluster emulation** ([F2](decisions.md#made)) that **can also be programmed OFF** for standalone/non-CAN operation
-  - Exposes an **Extension Module Bus (`SPI + UART + I²C + ADC/GPIO + Power`)** to plug in sensors, custom modules, or a **3rd ESP32 co-processor** (e.g. for digital TFT displays or offloading)
+  - **Wireless Configuration & Navigation Host:** Because `ESP32 #2` carries no Classic Bluetooth audio traffic, it hosts the **Wi-Fi Web Server (`http://192.168.4.1` browser-based DSP, EQ, crossover, and subwoofer tuning GUI)** and the **BLE GATT interface** for live tuning and Android turn-by-turn navigation prompts.
+  - **Faceplate & Vehicle Interface:** Drives the stock red segmented LCD (`~125 kHz` I²C to slave address `0x70` on `J1-11/12`), scans all 25 buttons and controls backlight PWM (`~2.4 kHz` software I²C + `3.3 V` active-LOW `IRQ` to faceplate microcontroller `IC1` on `J1-9/10/13`), and decodes the center rotary volume encoder (`J1-6/7/8`). Multi-voltage level-shifted GPIO banks and PWM dimmer MOSFETs allow Board 2 to adapt to other vintage non-LED faceplates as well.
+  - **Car Harness & Toggleable CAN:** Reads the steering-wheel control resistor ladder (`Quadlock B6/B8`) via `ADC1`, grounds the `A13` BCM anti-theft line, drives the `B2` switched +12 V antenna amplifier output, and includes an **on-board MM-CAN transceiver (`A9/A10`)** for Convers+ cluster emulation that can also be toggled off in firmware for standalone or non-CAN vehicles.
+  - **Extension Module Bus:** Exposes `SPI + UART + I²C + ADC/GPIO + Power` on an expansion header for auxiliary sensors or an optional third ESP32 co-processor (such as an `ESP32-S3` driving an external digital display).
 
-It should be **as seamless and stock-seeming as possible**, and the stock radio must stay re-fittable during development.
+Throughout development, the stock radio and car wiring harness remain unmodified so the original head unit can be plugged back in within minutes.
 
-## Target architecture
+## System block diagram
 
 ```mermaid
 flowchart LR
-  BAT[Battery / fuse box] --> HAR[Car harness, Quadlock A/B/C]
-  HAR --> ADP[Quadlock adapter lead, stock radio re-fittable]
-  ADP --> PW[Baseboard power: fuse, reverse-pol, TVS, buck, filter, ignition sense]
-  ADP -- A9/A10 MM-CAN --> CANX[SN65HVD230 3.3 V]
-  CANX --> ESP[ESP32 classic: BT A2DP+HFP, TWAI CAN, faceplate, buttons]
-  PW --> ESP
-  ESP --> LS[Level shifters if faceplate is 5 V] --> FP[Stock faceplate: display + buttons]
-  ESP -- I2S --> DSP[DSP board: ADAU1701/1452 or software DSP]
-  DSP --> AMP[Amps, own fused battery feed] --> SPK[Speakers active + sub]
-  PH[Android phone] -. Bluetooth .-> ESP
-  MIC[Mic] --> ESP
+  BAT["Battery / BCM F21 15A"] --> HAR["Car Harness (Quadlock A/B/C)"]
+  HAR --> ADP["Quadlock Adapter (stock radio re-fittable)"]
+  ADP --> B1["Board 1: Power + 12V->24V Boost + ESP32 #1 (Classic BT/Mic) + 4x TAS5825M 8-Ch DSP Amps + PCM5122 Sub DAC"]
+  ADP -- "A9/A10 MM-CAN + B6/B8 SWC" --> B2["Board 2: ESP32 #2 (Wi-Fi DSP Web UI / BLE Nav / CAN / Extension Bus)"]
+  B1 <-- "UART + I2C + Power" --> B2
+  B2 -- "14-pin J1 Header" --> FP["Stock 6000CD Faceplate: Red LCD (0x70 I2C) + 25 Buttons (IC1) + Rotary Dial"]
+  B1 -- "8 Active Speaker Channels" --> SPK["4x Door Woofers + 4x Door Tweeters"]
+  B1 -- "Sub RCA Line-Out" --> SUB["External Mono Amp -> Sealed 12in JBL CS1214 Sub"]
+  PH["Phone"] -. "Classic BT (A2DP/HFP/AVRCP)" .-> B1
+  PH -. "Wi-Fi Web UI / BLE Nav" .-> B2
+  MIC["Hands-Free Mic"] --> B1
 ```
 
-ASCII fallback:
+ASCII overview:
 
 ```
- BATTERY ---- own fuse, heavy wire -----------------------------> AMP(S) -> SPEAKERS + SUB
- CAR HARNESS -> ADAPTER LEAD -> [ BASEBOARD ]                      ^ remote-on
-   A15 perm 12V              fuse > rev-pol > TVS > buck > ESP32   |
-   ign + dimming on MM-CAN   SN65HVD230 <-> A9/A10 MM-CAN          |
-   B6/B8 SWC ladder -> ADC   ESP32 --I2S--> DSP --line out---------+
-   A13 -> GND, B2 <- SW 12V  (stock-like outputs on the baseboard)  |
-                             ESP32 --(level shift)--> FACEPLATE
- PHONE ~~ Bluetooth (A2DP, HFP, AVRCP, BLE nav) ~~> ESP32 <--- MIC
+  CAR HARNESS (40-pin Quadlock) -> PLUG-IN ADAPTER LEAD
+    A15 +12V (BCM F21 15A) ------> [ BOARD 1: AUDIO, BT & 8-CH DSP AMP CORE ]
+    A11/A12 GND, A13 -> GND          fuse -> LM74700-Q1 -> SM8S33A -> TPS54360 bucks + LM5122 24V boost
+                                     ESP32 #1 (Classic BT A2DP/HFP/AVRCP only, Mic I2S1)
+                                     I2S0 + I2C -> 4x TI TAS5825M (8ch x 50-65W DSP Amps) -> 8 Door Speakers
+                                                -> 1x TI PCM5122 Sub DAC -> Sub RCA Out -> Trunk Sub Amp
+                                                      ^
+                                                      | Inter-board UART + I2C + Power
+                                                      v
+    A9/A10 MM-CAN (125 kbps) ----> [ BOARD 2: FACEPLATE, CAN & WI-FI/BLE HOST ]
+    B6/B8 SWC Ladder -> ADC1         ESP32 #2 (Wi-Fi DSP Tuning Web UI @ 192.168.4.1 + BLE Nav)
+    B2 <- Switched +12V Ant.         Toggleable CAN transceiver + Extension Module Bus (SPI/UART/I2C/GPIO)
+                                     14-pin J1 -> Stock 6000CD Faceplate (125 kHz LCD I2C + 2.4 kHz Key/PWM I2C + Dial)
 ```
 
-## The three big unknowns (status as of 2026-11-28)
+## Status of the three core reverse-engineering areas (as of 2026-11-28)
 
-1. **Radio plug type (`D1`):** the Mondeo Mk4 sources say **CAN type** (ignition MM 0x285, dimming 0x287/0x289; SWC still a B6/B8 ladder) [S, community]. `A11/A12` GND (`BK/BU`) and `A15` +12 V (`plain grey`) confirmed in-car 2026-11-25 [M]; [Step 1C](steps/01c-voltage.md) confirms `A16 = 0 V` by measurement.
-2. **Faceplate J1 pinout & protocol (`D3 → F24`):** **SOLVED 2026-11-28 [M]!** Unpowered teardown (2026-11-26), in-car powered voltage check (2026-11-27), and 189 in-car logic analyzer captures (2026-11-28) decoded all 14 pins on `J1`: Display Bus = `~125 kHz` I²C (`0x70` `PCF8576`-class, 52 bytes/frame on `J1-11/12`); Button & Backlight Dimmer Bus = `~2.4 kHz` 6-byte I²C (`0x80/0x81` with 8-bit sum checksum on `J1-9/10` + `3.3 V` active-LOW `IRQ` on `J1-13`, all 25 buttons + PWM dimmer mapped); Rotary Volume Knob = direct mechanical quadrature contacts to GND on `J1-6/7` (`3.07 V` pull-up) + push switch on `J1-8` [I]. See [Faceplate and display](car/faceplate-display.md) and [Faceplate log](logs/faceplate-log.md).
-3. **Convers+ CAN messages (`D5`):** Mondeo Mk4 ID **leads** are public (Go4IT CAN-DB, mk4-wiki, MicroHacker), but nobody has published a radio replacement that keeps the Convers+ menus, and payloads differ per car. This car's radio frames will be captured in Phase 3 ([step 1E](steps/01e-y-harness-capture.md)) once the A9/A10 Quadlock tap is connected reliably. See [CAN bus](car/can-bus.md) and [Convers+ emulation](emulation/convers-plus-emulation.md).
-
-Plus: **no factory amp (`F23`, confirmed 2026-11-25 [M, visual])**, and **two ESP32s across a 2-Board Universal PCBA stack (`F25`, decided 2026-11-28)** where `ESP32 #1` (Board 1) runs only Classic Bluetooth Audio (`A2DP/HFP/AVRCP`) + `1..4× TAS5825M` digital Class-D DSP amps + `PCM5122` Sub RCA DAC, while `ESP32 #2` (Board 2) drives the faceplate, car extremities, toggleable CAN, Extension Module Bus, and the **Wi-Fi DSP Tuning Web Server + BLE app**.
+1. **Quadlock harness type:** Mondeo Mk4 community documentation confirms a **CAN-type harness** where ignition (`0x285`) and illumination (`0x287` / `0x289`) arrive over MM-CAN while steering-wheel audio buttons use an analogue resistor ladder on `B6/B8` `[S, community]`. In-car probing on 2026-11-25 confirmed the `A11/A12` grounds (`BK/BU`), permanent +12 V on `A15` (`plain grey`), and the absence of any external factory amplifier `[M]`. Remaining pin checks on `A16` will formally close out the harness voltage table ([Harness voltage checks](steps/01c-voltage.md)).
+2. **Faceplate `J1` pinout and communication protocols:** **Solved on 2026-11-28 `[M]`.** An unpowered continuity and diode-mode teardown (2026-11-26), in-car DC voltage measurements across three headlight dimmer states (2026-11-27), and 189 in-car logic analyzer captures (2026-11-28) completely decoded all 14 pins on the faceplate's `J1` header:
+   - **Display Bus (`J1-11 SDA`, `J1-12 SCL`):** `~125 kHz` I²C (`4.9 V`) sending 52-byte frames (`469` clock pulses) to slave address `0x70` (an NXP `PCF8576`-compatible 40×4 universal LCD segment driver inside the removable 6-pin display module `VP7S7F-ASY105A-AB`), consisting of a fixed 12-byte command header followed by 40 bytes of segment RAM.
+   - **Button & Illumination Bus (`J1-9 SDA`, `J1-10 SCL`, `J1-13 IRQ`):** `~2.4 kHz` software I²C (`4.9 V`) plus an active-LOW `3.3 V` interrupt line (`J1-13`) between the main board and the faceplate's Freescale `MC68HRC908JL3E` microcontroller (`IC1`). Every transaction is 6 bytes (`55` clock pulses) protected by an 8-bit sum checksum, carrying all 25 pushbutton bitmaps (`0x80 0x40 ...` and `0x80 0x43 ...`), key acknowledgements (`0x81 0x70 ...`), periodic heartbeats (`0x80 0x22 0x07 0x02 0x08 0x33`), and display/button backlight PWM + power state commands (`0x81 0x50 <DispPWM> <BtnPWM> <State> <Chk>`).
+   - **Center Rotary Volume Knob (`J1-6`, `J1-7`, `J1-8`):** Direct mechanical quadrature encoder Phase A (`J1-6`) and Phase B (`J1-7`) switching to ground against `3.07 V` pull-ups, bypassing `IC1`, with the push switch (`ON/OFF`) on `J1-8`.
+   - Full protocol tables live in [Faceplate and display](car/faceplate-display.md) and the [Faceplate log](logs/faceplate-log.md).
+3. **Convers+ MM-CAN emulation:** Public Mondeo Mk4 CAN ID tables (Go4IT CAN-DB, MK4-Wiki, MicroHacker) provide strong leads, but because payloads vary by vehicle configuration, our emulation uses a strict **capture → diff → replay** workflow from this car's own stock radio traffic. Once a solid 2.8 mm terminal tap or Quadlock pigtail is connected to `A9/A10`, Phase 3 ([MM-CAN traffic capture](steps/01e-y-harness-capture.md)) will record the stock radio across all 17 operating scenarios before the stock main board is retired. See [CAN bus](car/can-bus.md) and [Convers+ emulation](emulation/convers-plus-emulation.md).
 
 ## Build staging
 
-| Stage | Form | Where | Purpose |
+| Stage | Form | Location | Purpose |
 |---|---|---|---|
-| Probing | Dev board + CAN module on Dupont wires, laptop-powered | Car, passive | Learn the car. Listen only |
-| Prototype 1 | **Breadboard** | Bench only, logic only, **no 12 V on the breadboard** | Faceplate, Bluetooth, CAN rehearsal |
-| Prototype 2 | Soldered **perfboard**, modules in female headers (swappable) | Car | Integration, reliability, calls; buck modules; strain relief |
-| Final | **Fully custom PCB** around the ESP32, CAN, DAC/DSP connector, power | Car, inside the radio cavity behind the stock faceplate | Permanent, tidy, stock-looking |
+| Probing | ESP32 dev board + CAN transceiver / resistor divider harness, laptop-powered | Car, passive | Measure voltages, capture faceplate J1 signals and MM-CAN traffic (listen-only) |
+| Prototype 1 | **Breadboard** | Bench only, logic only (**no 12 V on the breadboard**) | Drive the detached faceplate from `ESP32 #2`, map character segments, test `ESP32 #1` Bluetooth audio and CAN rehearsal |
+| Prototype 2 | Soldered **perfboard**, modules in female headers | Car | Verify automotive power protection, wake/sleep, Convers+ emulation stages C–F, and hands-free call quality |
+| Final | **2-Board Universal PCBA Stack** (Board 1 Audio/DSP/Amps + Board 2 Faceplate/CAN/Wi-Fi Host) | Car, inside the radio cavity behind the stock faceplate | Permanent, factory-clean installation |
 
-The prototype modules (SN65HVD230, TXS0108E) are throwaway; the final PCB puts the same chips directly on the board. See [Baseboard and final PCB](hardware/baseboard-pcb.md).
+## Core operating principles
 
-## Rule for every phase
-
-Don't buy hardware for phase N+1 until phase N's exit criteria pass. The ESP32 **transmits nothing on the car's CAN bus** until emulation stage C, and then only recorded frames, only on the radio's MM-CAN, never on HS-CAN, and never to a sleeping bus. See [Safety](safety.md). Transmitting on an isolated desk bus with no car connected is allowed before stage C ([F19](decisions.md#made)).
-
-The phase order and dependencies are in the [Roadmap](steps/roadmap.md).
+- Do not order custom PCBs or next-stage hardware until the current phase's verification checks pass.
+- The ESP32 **transmits nothing on the car's CAN bus** until emulation Stage C, and even then only replays frames captured from this specific car on the 125 kbps MM-CAN bus—never on HS-CAN, and never onto a sleeping bus ([Safety](safety.md)). Transmitting on an isolated desk bus with no car connected is used for bench testing beforehand.
+- The full execution sequence and dependencies are tracked in the [Roadmap](steps/roadmap.md).

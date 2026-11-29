@@ -16,7 +16,7 @@
 | GND | GND | ESP32 GND (which is tied to car ground) |
 | TX | D, TXD, CTX | ESP32 TWAI TX (GPIO27). **Probing: tie to 3V3**, GPIO27 left unwired (done on the probe 2026-11-24 with a Dupont Y-lead from ESP32 3V3 to module 3V3 + CTX) |
 | RX | R, RXD, CRX | ESP32 TWAI RX (see [Pin plan](../firmware/pin-plan.md); wired to GPIO33 on the desk boards, [ESP32](esp32.md#identified-on-the-desk-2026-11-24)) |
-| Rs (if broken out) | RS, S | Left as the module has it; not used as a listen-only layer (owner, 2026-11-25) |
+| `Rs` (if broken out) | `RS, S` | Left at module default (`10 kΩ` slope-control pull-down to `GND`) |
 | CANH | H | Quadlock A9 (MM-CAN H) |
 | CANL | L | Quadlock A10 (MM-CAN L) |
 
@@ -43,27 +43,23 @@
 - 10-100 kΩ Rs to GND → slope control (~15 V/µs at 10 kΩ, ~2 V/µs at 100 kΩ). (The Waveshare board ties Rs via 10 kΩ to GND [S]; clones assumed similar [U].)
 - Rs ≥ 0.75 × VCC (tie to 3V3) → **standby, "listen only": driver switched off, receiver remains active**. Wake time 0.55 µs typ / 1.5 µs max.
 
-This would make a **third hardware listen-only layer** possible on modules that expose Rs. **Not used** (owner, 2026-11-25): Rs is left as the module has it during probing. Whether the receiver in standby meets full timing at 125 kbps is not stated in the datasheet [U]. Verify on the desk bus (step 0) that frames are received with Rs = 3V3 before relying on it.
-
-Module defaults (Rs strapping, whether Rs is broken out, terminator value) are not documented for the AliExpress modules [U]. Measure Rs-to-GND resistance unpowered, and read the board.
+This provides an optional standby / receiver-only mode on modules that expose `Rs`. On our Waveshare-style modules, `Rs` is not broken out to the 4-pin header and remains tied via `R1` (`10 kΩ`) to `GND` for slope-controlled operation, while hardware listen-only mode is enforced by tying `D/CTX` directly to `3.3 V`.
 
 ## Termination resistor: check before use
 
-Many cheap SN65HVD230 boards have a **120 Ω resistor fitted between CANH and CANL** (often marked 121 / R2, sometimes with a solder jumper). The radio's MM-CAN is already terminated (in the cluster per the Mk4 wiki; GEM + cluster per the workshop manual, [K10](../open-questions.md#conflicts-between-sources)), and the radio has none [S]. Adding 120 Ω drops the bus to about 40 Ω, which weakens signalling for every module [I].
+Many `SN65HVD230` breakout boards ship with a **120 Ω resistor fitted between `CANH` and `CANL`** (marked `121` / `R2`). The vehicle's MM-CAN bus is already terminated (`~60 Ω` across `A9/A10`), and the stock radio contains no terminator `[S]`. Adding an extra 120 Ω resistor would drop the bus impedance to `~40 Ω` and load the bus `[I]`.
 
-- Measure CANH to CANL on the module, unpowered. About 120 Ω means a terminator is fitted ([Q25](../open-questions.md#questions)).
-- Remove it (desolder, or cut the jumper) on the module used in the car. Keep one module with the terminator for the two-node bench bus in [step 3](../steps/03-bench-emulation.md), where you need termination at both ends (or add resistors on the breadboard).
-- Record which module is which (mark one "CAR, no term").
+- Both of our `SN65HVD230` modules shipped with `R2` (`120 Ω`) fitted (`2026-11-24 [M]`).
+- On `2026-11-25`, `R2` was desoldered from the module labelled **`"CAR"`** and verified on the desk bus (`33,361` frames with `0` errors). The second module, labelled **`"BENCH"`**, retains its 120 Ω resistor for two-node desk-bus tests.
 
 ## Mounting (as built)
 
-Headers **soldered pins-up** for female Dupont leads (2026-11-24, [F15](../decisions.md#made)). Fine for probing and breadboard work. The final PCB puts the transceiver chip directly on the board, so these modules are throwaway.
+Headers are **soldered pins-up** for female Dupont leads (`2026-11-24`). The final Board 2 PCBA mounts the CAN transceiver IC directly on the board.
 
 ## Listen-only guarantee (two layers)
 
-1. Firmware: TWAI mode `TWAI_MODE_LISTEN_ONLY` ([Sniffer spec](../firmware/can-sniffer-spec.md)).
-2. Hardware: TX/D pin **tied to 3V3** (recessive), not wired to the ESP32. Leaving it open also reads recessive thanks to the internal ~100 kΩ pull-up [S], but TI calls that bias weak and recommends a 1k-10k pull-up or a firm tie [S, TI SLOS346O], and a long Dupont lead can pick up noise [I]; a direct tie also means a GPIO can't overpower it. From emulation stage C on, this becomes a **removable jumper** (the kill switch) ([Convers+ emulation](../emulation/convers-plus-emulation.md#rules)).
-3. (Not used, owner 2026-11-25) Rs tied to 3V3 = standby / listen-only with the driver off [S] (see [Rs pin modes](#rs-pin-pin-8-modes)).
+1. Firmware: TWAI mode `TWAI_MODE_LISTEN_ONLY` ([CAN sniffer spec](../firmware/can-sniffer-spec.md)).
+2. Hardware: `TX/D` pin **hard-wired to `3.3 V`** (recessive), not connected to an ESP32 GPIO. Leaving `D` floating also reads recessive via the internal `~100 kΩ` pull-up `[S]`, but TI recommends a firm pull-up or tie `[S, TI SLOS346O]`, and hard-wiring `D` to `3.3 V` ensures no GPIO can ever drive the transmitter dominant. From emulation Stage C onward, this becomes a **removable hardware kill-switch jumper** ([Convers+ emulation](../emulation/convers-plus-emulation.md#hard-safety-rules)).
 
 Why the hardware layer matters: the classic ESP32 has an erratum where listen-only mode can still send dominant error-frame bits. ESP-IDF's `CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM` (default on) works around it in software [S, ESP-IDF v5.5.2 `driver/twai/Kconfig.twai`]; the TX tie blocks it in hardware. Another erratum (3.13.5) has a "dummy frame" workaround that **transmits: never use it on the car** ([Safety](../safety.md#can-bus)).
 

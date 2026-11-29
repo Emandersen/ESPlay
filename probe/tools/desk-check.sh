@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Desk CAN test: flash sniffer + desk-sender, record with capture.py, verify with soakcheck.py.
 # Run inside `nix develop` from probe/:  bash tools/desk-check.sh <seconds> <label> [noflash]
-# Boards are interchangeable (owner, 2026-11-27); for this two-board desk test, default MAC mapping:
+# Both 30-pin ESP32 boards are interchangeable (2026-11-27); default MAC mapping for this two-board desk test:
 #   sniffer (listen-only)  40:22:d8:ff:43:50  ZAVE USB-C board (override with SNIFFER_MAC)
 #   sender (desk only)     c8:f0:9e:30:5b:00  older micro-USB board (override with SENDER_MAC)
 set -euo pipefail

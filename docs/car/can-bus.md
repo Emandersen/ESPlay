@@ -2,7 +2,7 @@
 
 [Index](../INDEX.md) · See also: [Quadlock pinout](quadlock-pinout.md) · [Convers+ emulation](../emulation/convers-plus-emulation.md) · [CAN transceiver](../hardware/can-transceiver.md) · [Sniffer spec](../firmware/can-sniffer-spec.md) · [CAN capture log](../logs/can-capture-log.md)
 
-> **Safety:** listen only until emulation stage C. Never transmit on HS-CAN. No extra 120 Ω terminator. **Every ID on this page is a lead: never transmit any of them** ([ADMIN_RULES](../../ADMIN_RULES.md) 4). Full rules: [Safety](../safety.md#can-bus).
+> **Safety:** Listen-only until emulation Stage C. Never transmit on HS-CAN. Do not add an extra 120 Ω terminator. **Every CAN ID listed on this page is a reference lead: never transmit any of them.** Full safety rules: [Safety](../safety.md#can-bus).
 
 ## Buses and where the radio sits
 
@@ -21,17 +21,17 @@ The 2007.5 workshop manual (S8) treats MS and MM as one low-speed network, which
 | **MM-CAN** | 125 kbps, 11-bit, CAN 2.0A | **ACM (radio)**, CDDJ, SRM/BT module, DAB module (FL, MCA only), PSS amp; IPC as gateway [S, W] | W schema: drawn **only at the IPC** (two bars; the IPC sits at both ends of the drawn loop); the ACM has none [S, W schema image]. Meaning [I]: **the cluster holds both MM-CAN terminators**. Expect ~60 Ω across A9/A10 with the car off | **1 (H) / 8 (L)** [S, community lead: W [komponenten](https://mk4-wiki.denkdose.de/doku.php?id=artikel:can-bus:komponenten); [CB](https://github.com/andrzejogh/convers-bt-audio) docs/TESTING.md]; unfiltered at the port [S, W] | **BU/GY, VT/GY** |
 | LIN | ~20 kbps | Doors, switches, light/rain sensor, wipers, headlamps, alternator, TPMS, gear lever, horn/alarm; BCM LIN 1 to the steering-wheel module [S] | none | — | — |
 
-Gateways: **IPC = MS↔MM**, **BCM = HS↔MS** [S, W]. So the ESP32's TWAI on A9/A10 sees only what the IPC gateways onto MM-CAN; the BCM's MS-CAN ignition frame 0x048 is not directly on that bus, and the radio gets MM **0x285** instead [S/I]. The terminator location differs between S8 (GEM + cluster) and W (IPC only on MM-CAN): recorded as [K10](../open-questions.md#conflicts-between-sources). Either way **the radio has no terminator** [S], so the ESP32 replacing it must not add one.
+Gateways: **IPC = MS↔MM**, **BCM = HS↔MS** `[S, W]`. Consequently, the ESP32's TWAI interface on `A9/A10` sees only what the IPC gateways onto MM-CAN; the BCM's MS-CAN ignition frame `0x048` does not appear directly on MM-CAN, and the radio receives **`0x285`** instead `[S/I]`. While the 2007.5 workshop manual (`S8`) lists 120 Ω terminators in the GEM and cluster and the MK4-Wiki (`W`) draws both MM-CAN terminators inside the IPC ([Open questions and source conflicts](../open-questions.md#conflicts-between-sources)), both sources agree that **the radio itself has no terminator** `[S]`, so the replacement system must not add one.
 
-Expected bus readings [I]: about 60 Ω between CAN-H and CAN-L with the car unpowered (two 120 Ω in parallel); about 2.5 V each to ground at rest on a live bus. A DMM averages a live bus: CAN-H a little above and CAN-L a little below 2.5 V while traffic flows; recessive ≈ 2.5 V each [I]. The bus uses the two-wire ISO 11898-2 physical layer, consistent with the 120 Ω terminators [I]; the SN65HVD230 is an ISO 11898-2 part [S].
+Expected bus readings `[I]`: about `60 Ω` between `CAN-H` and `CAN-L` with the car unpowered (two 120 Ω terminators in parallel), and about `2.5 V` each to ground at rest on a live bus. A digital multimeter averages an active bus (`CAN-H` slightly above `2.5 V` and `CAN-L` slightly below `2.5 V` while frames are flowing; recessive idle `≈ 2.5 V` each `[I]`). The bus uses the two-wire ISO 11898-2 physical layer (`SN65HVD230` is an ISO 11898-2 transceiver `[S]`).
 
-**OBD port (reference only):** MM-CAN is reported on OBD pins 1/8 [S, community lead; U on this car]. It is **not used as a tap** (owner, 2026-11-25): the tap is at the radio, A9/A10. A basic ELM327 clone may not see MS/MM modules.
+**OBD port (reference only):** MM-CAN is reported on OBD pins `1` (`H`) and `8` (`L`) `[S, community lead]`. In this project, MM-CAN is tapped directly at the radio connector (`Quadlock A9/A10`) rather than at the OBD port.
 
-**Second MM-CAN access point: the CD-changer plug** (boot, if wired): pin 1 MM_CAN_H (BU-GY), pin 7 MM_CAN_L (VT-GY), pin 3 GND, pin 9 +12 V (FC5 7.5 A), pins 5/6/11/12 stereo to the radio's AUX inputs [S, W [CD-changer plug](https://mk4-wiki.denkdose.de/doku.php?id=artikel:cd-wechsler:pinout_cd-changer_plug)]. Whether this car has the plug wired: unknown.
+**Second MM-CAN access point: the CD-changer plug** (in the boot, if wired): pin 1 `MM_CAN_H` (`BU-GY`), pin 7 `MM_CAN_L` (`VT-GY`), pin 3 `GND`, pin 9 `+12 V` (`FC5` 7.5 A), pins `5/6/11/12` stereo audio to the radio's AUX inputs `[S, W` [CD-changer plug](https://mk4-wiki.denkdose.de/doku.php?id=artikel:cd-wechsler:pinout_cd-changer_plug)`]`.
 
 ### Where the radio connects
 
-A9 = MM-CAN H, A10 = MM-CAN L on the Quadlock [S, W + vendors + forums; U here]. **This is the tap point** (owner, 2026-11-25): Dupont pins slid in from the wire side of the car-side Quadlock at A9/A10 (back-probing, [F6](../decisions.md#made)), radio unplugged ([step 1D](../steps/01d-can-listen.md#wiring)) or connected ([step 1E](../steps/01e-y-harness-capture.md#setup)). No force; don't push a terminal out of the housing. Bus identity check before recording: 0x285 every 125 ms and 0x287/0x289 every 200 ms = MM-CAN; **0x048 seen = MS-CAN, not MM-CAN** ([step 1D](../steps/01d-can-listen.md#confirm-the-bus-and-bitrate-listen-only-safe)).
+`A9 = MM-CAN H` and `A10 = MM-CAN L` on the 40-pin Quadlock connector `[S, W + interface vendors + forums]`. Tap `A9/A10` at the car-side Quadlock using a 2.8 mm terminal tap or Quadlock pigtail with the radio unplugged ([MM-CAN passive baseline](../steps/01d-can-listen.md#wiring)) or connected ([MM-CAN traffic capture](../steps/01e-y-harness-capture.md#setup)). Confirm bus identity before recording: `0x285` every 125 ms and `0x287/0x289` every 200 ms indicate MM-CAN, whereas **`0x048` indicates MS-CAN**.
 
 ## Mondeo Mk4 ID leads
 
@@ -43,10 +43,10 @@ A public **Mondeo Mk4 CAN table does exist** (the old docs said none did: correc
 |---|---|---|---|---|
 | **0x285** (MM) | IPC→radio | **Ignition / radio enable.** DLC 3; `60 00 00` = Z2 (ignition on); mask bit 5 of D0 = "radio on". The ACC (Z1) value is unpublished | 125 ms | [S] W [zuendplus_erzeugen](https://mk4-wiki.denkdose.de/artikel/zubehoer_radio_einbauen/zuendplus_erzeugen) (Mondeo); PB 206 frames, all `60 00 00` (S-Max) |
 | 0x048 (**MS**, not MM) | BCM→all | Ignition state in D4: 0x21 Z0, 0x24 Z1 ACC, 0x26 Z2, 0x27 Z3 running/crank | ~60 ms (DB) | [S] W can_zuendungs_status (Mondeo/S-Max/Galaxy; full URL not recorded); bench use MH t=134 |
-| **0x287** (MM) | IPC→radio | **Display backlight**, 16-bit LE, 0x0002 off … 0x03FF max, **0x0000 = full (lights off)**. Byte position conflicts: W says "3rd and 4th byte from the left" (D2-D3); PB payload `03 FC 03 00 03 FC 00 00` fits D1-D2 better ([K12](../open-questions.md#conflicts-between-sources)) | 200 ms | [S] W [radio_satnav_brightness](https://mk4-wiki.denkdose.de/artikel/can-bus/kommunikationen/radio_satnav_brightness) (Mondeo); PB |
+| **0x287** (MM) | IPC→radio | **Display backlight**, 16-bit LE, 0x0002 off … 0x03FF max, **0x0000 = full (lights off)**. Byte position conflicts: W says "3rd and 4th byte from the left" (D2-D3); PB payload `03 FC 03 00 03 FC 00 00` fits D1-D2 better ([Open questions and source conflicts](../open-questions.md#conflicts-between-sources)) | 200 ms | [S] W [radio_satnav_brightness](https://mk4-wiki.denkdose.de/artikel/can-bus/kommunikationen/radio_satnav_brightness) (Mondeo); PB |
 | **0x289** (MM) | IPC→radio | **Key/LED brightness**, same encoding, 0x0000 = off | 200 ms | [S] W (Mondeo); PB all zeros (daylight?) |
 | 0x080 (all buses) | BCM | Date/time YY MM DD HH MM SS 00 00 | 1 s (W) / 250 ms (DB) | [S] W datum_uhrzeit (Mondeo; full URL not recorded); PB |
-| 0x100 (MS, via IPC from the radio) | radio→BCM | Set clock: sent twice, D1 = 01 then 00; the BCM accepts it without a lock. **A write to the BCM: out of scope unless the owner decides** | event | [S] W datum_uhrzeit (Mondeo) |
+| 0x100 (MS, via IPC from the radio) | radio→BCM | Set clock: sent twice, D1 = 01 then 00; the BCM accepts it without a lock. **Out of scope (writes to the BCM)** | event | [S] W datum_uhrzeit (Mondeo) |
 | 0x433 (MM, gatewayed) | IPC | Reverse gear D4.1, headlights D4.7 | 100 ms | [S] DB (Mondeo FL); PB |
 | 0x201 (MM) | IPC | Unlabelled; on MS the speed is 0x084/0x08B. Speed on MM unconfirmed [U] | 100 ms | [S] DB |
 | 0x400 / 0x405 (MM) | BCM via IPC | CCC (as-built) multiplex / VIN + odometer | 250 ms | [S] DB |
@@ -58,7 +58,7 @@ A public **Mondeo Mk4 CAN table does exist** (the old docs said none did: correc
 | 0x4DB / 0x4DC / 0x4DE | radio→ | Show Navigation / USB-AUX / Telefon in the Convers+ list (0x4DB nav-only) | 1 s | [S] MH t=127 (FX) |
 | **NM ring 0x500 + node** | all | OSEK-style ring: 0x50C (ACM, node 0x0C), 0x50F (BT ≈ 0x0F), 0x511 (IPC 0x11); D0 = successor | ~300 ms | [S] PB (S-Max): `50C 0F 02 08`, `50F 11 12/02 …`, `511 0C 02 20 …`; interpretation [I] |
 | 0x4C1 / 0x4B2 / 0x4B3 / 0x4C7 / 0x4B0 / 0x4C3 / 0x4C6 | radio/SRM→IPC | Text, ISO-TP: radiotext + nav targets (4C1), station names (4B2/4B3), USB MP3 titles (4C7), BT (4B0), phone (4C3/4C6). In PB first frames are answered on **ID + 8** (0x4B0→0x4B8, 0x4B1→0x4B9, 0x4C3→0x4CB, 0x4C6→0x4CE) | event | [S] MH t=127 (Go4IT, Mondeo FL MCA); CB; PB |
-| UDS | | ACM 0x727/0x72F; IPC 0x720 on MM and MS; CDDJ 0x770; SRM 0x772. **Reads only** (no writes, ADMIN_RULES 4) | — | [S] W modules; GR |
+| UDS | | ACM `0x727/0x72F`; IPC `0x720` on MM and MS; CDDJ `0x770`; SRM `0x772`. **Reads only** (diagnostic writes are strictly forbidden) | — | `[S]` W modules; GR |
 | Steering-wheel audio keys | **not CAN** | Resistor ladder on Quadlock B6/B8 straight to the radio | — | [S] W ([Quadlock pinout](quadlock-pinout.md#block-b-12-pins--xy-black)) |
 | Vehicle speed | CAN only | "vehicle speed also comes over CAN in the Mondeo"; no wire | — | [S] W [zubehoer funktion](https://mk4-wiki.denkdose.de/artikel/zubehoer_radio_einbauen/funktion) |
 
@@ -110,4 +110,4 @@ Presence / network management (periodic, plus the NM ring), audio state (on/off,
 - The Galaxy 6000CD on the bench is silent until it sees bus traffic and sleeps about 1 s after the bus goes silent [S, GR].
 - The **BCM** draws **6 mA in deep sleep** (no CAN or LIN traffic), 240 mA awake with ignition on, and **wakes on any message on HS- or MS-CAN** [S, W [BCM Stromverbrauch](https://mk4-wiki.denkdose.de/artikel/bcm/stromverbrauch)].
 - **ESP32 consequences [I]:** treat "MM-CAN messages stop" (and 0x285 going off) as the power-off cue; go silent within about 1 s of bus silence; **never transmit to a sleeping bus** (a frame from the ESP32 could wake the IPC, and through it the rest of the car). Details in [Power](../hardware/power.md#wake-and-sleep).
-- Bench wake (desk bus only, [F19](../decisions.md#made), never the car): on MS-CAN, sending 0x048 with D4 = 0x26/0x27 every 200 ms-1 s wakes an IPC (MH t=134).
+- Bench wake (isolated desk bus only, [Decisions](../decisions.md#made), never on the car): on MS-CAN, sending `0x048` with `D4 = 0x26/0x27` every 200 ms–1 s wakes an IPC (MH t=134).

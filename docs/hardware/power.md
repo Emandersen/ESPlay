@@ -6,19 +6,19 @@
 
 ## During probing
 
-No 12 V conversion at all: the ESP32 runs from the laptop over USB, laptop on battery, ESP32 GND tied to car body ground ([F5](../decisions.md#made)).
+No 12 V DC-DC conversion is used during passive probing: the ESP32 is powered over USB from a laptop running on battery, with ESP32 `GND` tied to vehicle chassis ground.
 
 ## What the car provides at the radio plug
 
 | Item | Value | Label / source |
 |---|---|---|
-| Permanent feed | **A15, BN/RD, 1.5 mm²**, from **BCM fuse F21 15 A** ("AUDIO 30 FEED", BCM C1BP02-C pin 65), via splice SP558. **Shared with the BT/S&C module** (C2MM01 pin 18) | [S, W [BCM fuses FL](https://mk4-wiki.denkdose.de/artikel/bcm/sicherungen_fl), [BCM C3 FL](https://mk4-wiki.denkdose.de/artikel/bcm/pinbelegung_c3_fl), [S&C pinout](https://mk4-wiki.denkdose.de/artikel/sound_connect/pinout_srm)] |
-| Current budget on A15 | Wiki rule of thumb ≤ 5 A/mm² continuous, so 1.5 mm² ≈ 7.5 A continuous; the 15 A fuse is shared with the BT module. A few A for ESP32 + DSP + faceplate is fine [I]. **Aftermarket amps must not run from A15** (own fused battery feed) | [S, W [Leitungsquerschnitte](https://mk4-wiki.denkdose.de/artikel/leitungsquerschnitte/start)]; [I] |
-| Grounds | A12 load ground and A11 signal ground (both BK/BU), bridged with A13 inside the radio; harness ground to **G2D114 "IP bracket radio ground"** via SP197. C6 = audio/AUX shield ground | [S, W [S&C pinout](https://mk4-wiki.denkdose.de/artikel/sound_connect/pinout_srm), [quadlock](https://mk4-wiki.denkdose.de/artikel/audio_navigation/quadlock)] |
-| Ignition wire at the plug | **None** (A16 not populated on the Mk4) | [S, W] |
-| Illumination wire at the plug | **None** (A14 not populated) | [S, W] |
-| Switched output from the radio | **B2 SW A+**: 12 V while the radio is on, max 400 mA (limited at 1.2 A); probably powers the antenna amp. **The new PCB must reproduce it** ([Quadlock pinout](../car/quadlock-pinout.md#block-b-12-pins--xy-black)) | [S]; [I] |
-| Is A15 battery-saver switched? | **Open.** "AUDIO 30 FEED" suggests Kl.30 [I], but the wiki fears a BCM relay is involved [S, W [DAB funktion](https://mk4-wiki.denkdose.de/artikel/dab/funktion)]. Measure: does A15 still read 12 V hours after the car sleeps? ([Q33](../open-questions.md#questions), [K16](../open-questions.md#conflicts-between-sources)) | [U] |
+| Permanent feed | **`A15`, `1.5 mm²`** (`plain grey` wire on this car `[M, 2026-11-25]`, listed as `BN/RD` in community tables), from **BCM fuse `F21` 15 A** (`"AUDIO 30 FEED"`, BCM `C1BP02-C` pin 65) via splice `SP558`. **Shared with the BT/S&C module** (`C2MM01` pin 18) | `[S, W` [BCM fuses FL](https://mk4-wiki.denkdose.de/artikel/bcm/sicherungen_fl)`, ` [BCM C3 FL](https://mk4-wiki.denkdose.de/artikel/bcm/pinbelegung_c3_fl)`, ` [S&C pinout](https://mk4-wiki.denkdose.de/artikel/sound_connect/pinout_srm)`]` |
+| Current budget on `A15` | Community guideline `≤ 5 A/mm²` continuous → `1.5 mm² ≈ 7.5 A` continuous; the 15 A fuse is shared with the BT module. External high-power trunk subwoofer amplifiers must run from a dedicated fused battery feed rather than `A15` | `[S, W` [Leitungsquerschnitte](https://mk4-wiki.denkdose.de/artikel/leitungsquerschnitte/start)`]`; `[I]` |
+| Grounds | `A12` load ground and `A11` signal ground (both `BK/BU`, confirmed `2026-11-25 [M]`), bridged with `A13` inside the radio; harness ground returns to **`G2D114 "IP bracket radio ground"`** via `SP197`. `C6` = audio/AUX shield ground | `[S, W` [S&C pinout](https://mk4-wiki.denkdose.de/artikel/sound_connect/pinout_srm)`, ` [quadlock](https://mk4-wiki.denkdose.de/artikel/audio_navigation/quadlock)`]` |
+| Ignition wire at the plug | **None** (`A16` unpopulated on the Mondeo Mk4) | `[S, W]` |
+| Illumination wire at the plug | **None** (`A14` unpopulated) | `[S, W]` |
+| Switched output from the radio | **`B2 SW A+`**: `+12 V` while the radio is on, max `400 mA` (limited at `1.2 A`); powers the rear window antenna amplifier. **Board 2 reproduces this output** ([Quadlock pinout](../car/quadlock-pinout.md#block-b-12-pins--xy-black)) | `[S]`; `[I]` |
+| Is `A15` battery-saver switched? | **Open.** `"AUDIO 30 FEED"` indicates permanent `Kl.30` `[I]`, though the wiki's DAB page wonders whether a BCM relay sits upstream `[S, W` [DAB funktion](https://mk4-wiki.denkdose.de/artikel/dab/funktion)`]`. Verify whether `A15` still reads 12 V several hours after the car sleeps ([Open questions and source conflicts](../open-questions.md)) | `[U]` |
 
 ## Prototype and final power tree
 
@@ -75,7 +75,7 @@ No 12 V conversion at all: the ESP32 runs from the laptop over USB, laptop on ba
 
 What the car does [S, community]:
 - **Ignition is a CAN frame:** MM-CAN **0x285** from the IPC, every 125 ms, DLC 3, `60 00 00` = ignition on (mask bit 5 of D0 = "radio on") [S, W [zuendplus_erzeugen](https://mk4-wiki.denkdose.de/artikel/zubehoer_radio_einbauen/zuendplus_erzeugen); lead, ACC value unpublished].
-- **Illumination is CAN:** MM **0x287** (display) and **0x289** (keys), every 200 ms, 16-bit, 0x0000 / 0x0002-0x03FF [S, W [brightness](https://mk4-wiki.denkdose.de/artikel/can-bus/kommunikationen/radio_satnav_brightness); byte position conflict [K12](../open-questions.md#conflicts-between-sources)]. A wire alternative exists at the BCM: C1BP02-C pin 54 BN "SW ILLUMINATION" [S, W [BCM C3 FL](https://mk4-wiki.denkdose.de/artikel/bcm/pinbelegung_c3_fl), [stromversorgung](https://mk4-wiki.denkdose.de/artikel/stromversorgung/start)].
+- **Illumination is CAN:** MM-CAN **`0x287`** (display) and **`0x289`** (keys), every 200 ms, 16-bit (`0x0000` / `0x0002–0x03FF`) `[S, W` [brightness](https://mk4-wiki.denkdose.de/artikel/can-bus/kommunikationen/radio_satnav_brightness)`]`. A hard-wired alternative also exists at the BCM: `C1BP02-C` pin 54 `BN` `"SW ILLUMINATION"` `[S, W` [BCM C3 FL](https://mk4-wiki.denkdose.de/artikel/bcm/pinbelegung_c3_fl)`, ` [stromversorgung](https://mk4-wiki.denkdose.de/artikel/stromversorgung/start)`]`.
 - **15-minute cluster timeout:** if the radio is on without ignition (door opened) or left on after ignition-off, it turns off after **15 min**, because the IPC (source of the MM-CAN control messages) times out and the messages stop. Switched on again, it stays on for 1 h [S, W [FAQ](https://mk4-wiki.denkdose.de/artikel/audio_navigation/faq)]. **Use "MM-CAN messages stop" as the power-off cue** [I].
 - **BCM sleep:** **6 mA in deep sleep** (no CAN/LIN traffic), 240 mA awake with ignition on; it **wakes on any message on HS- or MS-CAN** [S, W [BCM Stromverbrauch](https://mk4-wiki.denkdose.de/artikel/bcm/stromverbrauch)]. The ESP32 is on MM-CAN, behind the IPC gateway; a frame from it could still wake the IPC and, through it, the car [I]. **Rule: the ESP32 must never transmit to a sleeping bus.** With A15 permanent, the ESP32 must cut its own rails or sleep below about 1 mA [I].
 - "Abschaltplus": the wiki describes a feed that turns on with ignition and off 15 min after, without naming the pin. BCM C3 pin 63 BN/BU "BATT SAVER" feeds the ACC radar via F5, not the radio [S, W [stromversorgung](https://mk4-wiki.denkdose.de/artikel/stromversorgung/start)].
@@ -92,7 +92,7 @@ Prefer (b) with (c) as a backup [I]. Additional rules:
 
 - Dev boards draw current even in deep sleep (LDO, LED, CH340). **Switch off the whole 5 V rail** when the car sleeps rather than rely on deep sleep.
 - **Stop transmitting on CAN before cutting power**, and never start transmitting after the bus has gone quiet; a node that keeps sending can keep the network awake [I].
-- Whole-car parasitic-drain limit for the FL Mondeo: unknown (no Ford figure found). Measure the car's sleep current before the install (meter in series with the battery negative, after the car has gone to sleep; the IPC timeout is up to 15 min) and compare after ([step 4](../steps/04-in-car-integration.md), [Q28](../open-questions.md#questions)).
+- Whole-car parasitic-drain limit for the facelift Mondeo: measure the vehicle's baseline sleep current before installation (multimeter in series with the battery negative terminal after the 15-minute IPC timeout, starting on the 10 A jack) and compare after installation ([In-car perfboard integration](../steps/04-in-car-integration.md)).
 
 ## Amp remote sequencing (no pops)
 
