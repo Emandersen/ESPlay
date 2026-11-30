@@ -19,6 +19,8 @@ import serial
 #   N2: 0x8=I (top-center vert), 0x4=A (top horiz),     0x2=colon/dot
 #   N3: 0x8=K (bot-left diag),  0x4=H (top-left diag),  0x2=G1 (mid-left horiz)
 #   N4: 0x8=D (bot horiz),      0x4=F (top-left vert),  0x2=E (bot-left vert)
+# Uppercase glyphs generated 2026-11-30 from the measured segment map (tools/lcd_segment_calibrator.py):
+# N2 bit 8 = lower centre vertical (L), N2 bit 2 = upper centre vertical (I). Symbols are standard shapes, not photo-checked.
 FONT_14SEG = {
     " ": "00000",
     "A": "62426",
@@ -29,7 +31,7 @@ FONT_14SEG = {
     "F": "02426",
     "G": "2240E",
     "H": "62026",
-    "I": "00A00",
+    "I": "00E08",
     "J": "6000A",
     "K": "0C026",
     "L": "0000E",
@@ -45,7 +47,7 @@ FONT_14SEG = {
     "V": "04086",
     "W": "68086",
     "X": "0C0C0",
-    "Y": "04240",
+    "Y": "04840",
     "Z": "04488",
     "0": "6040E",
     "1": "60000",
@@ -62,14 +64,14 @@ FONT_14SEG = {
     "=": "02028",
     "/": "04080",
     "\\": "08040",
-    "*": "0E2E0",
+    "*": "0EAE0",
     "+": "02A20",
-    "<": "6C000",
-    ">": "000C6",
+    "<": "0C000",
+    ">": "000C0",
     "[": "0040E",
     "]": "60408",
-    "!": "00800",
-    "?": "42400",
+    "!": "00200",
+    "?": "42C00",
     "|": "00A00",
     # Lowercase 14-segment glyphs (a-z)
     "a": "2222A",
