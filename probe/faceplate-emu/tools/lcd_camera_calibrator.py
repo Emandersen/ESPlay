@@ -31,6 +31,7 @@ import faceplate_dashboard as fd  # noqa: E402
 
 CALIB_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "calib"))
 DASH_URL = "http://127.0.0.1:8766"
+STATUS = {"phase": "idle"}  # last progress report posted by the page
 
 
 def known_bit_mask():
@@ -59,7 +60,9 @@ def dash_post(path, obj):
 
 
 def send_lcd(b40):
-    dash_post("/api/cmd", {"cmd": "!LCD " + "".join(f"{b:02X}" for b in b40)})
+    out = json.loads(dash_post("/api/cmd", {"cmd": "!LCD " + "".join(f"{b:02X}" for b in b40)}))
+    if not out.get("ok"):
+        raise RuntimeError(out.get("error", "dashboard refused the LCD frame"))
 
 
 HTML = r"""<!DOCTYPE html>
@@ -91,18 +94,21 @@ HTML = r"""<!DOCTYPE html>
  <div>
   <div class="card"><h2>1 · Camera</h2>
    <video id="vid" autoplay playsinline muted></video>
-   <div style="margin-top:6px"><select id="camSel"></select> <button onclick="startCam()">Start camera</button></div>
+   <div style="margin-top:6px"><select id="camSel"></select> <button onclick="run(startCam)">Start camera</button></div>
    <p class="small mut">Fill the frame with the LCD window and keep the camera still for the whole run. Dim the room lights; leave the buttons dark.</p>
   </div>
   <div class="card"><h2>2 · Capture and sweep</h2>
-   <button class="p" onclick="shotDark()">A. Dark frame</button>
-   <button class="p" onclick="shotLamp()">B. Lamp frame + region</button><br>
+   <button class="p" style="font-size:1.05rem;padding:11px 18px" onclick="run(autoRun)">&#9654; Start auto run (camera, dark, lamp, sweep, save)</button><br>
+   <span class="small mut">Position the camera so the lit LCD is in view (it does not need to fill the frame), then press once.</span><br>
+   <button onclick="run(shotDark)">A. Dark frame</button>
+   <button onclick="run(shotLamp)">B. Lamp frame + region</button><br>
    <label class="small">Sweep <select id="scope"><option value="unknown">unknown bits only</option><option value="all">all 320 bits</option></select></label><br>
-   <label class="small">Colour threshold <input id="thr" type="number" value="40" min="5" max="200"></label>
+   <label class="small">Colour threshold <input id="thr" type="number" value="40" min="3" max="200"> <span class="mut">(auto-set from the lamp frame)</span></label>
    <label class="small">Min pixels <input id="minpx" type="number" value="10" min="1" max="2000"></label><br>
-   <button class="p" onclick="sweep()">C. Sweep bits</button>
+   <button onclick="run(sweep)">C. Sweep bits</button>
    <button onclick="stopFlag=true">Stop</button>
-   <button onclick="restoreText()">Restore text</button>
+   <button onclick="run(restoreText)">Restore text</button>
+   <div id="phase" style="font-weight:700;margin:6px 0">idle</div>
    <progress id="prog" value="0" max="1"></progress>
    <div id="log"></div>
   </div>
@@ -130,6 +136,13 @@ let stream=null, stopFlag=false, dark=null, roi=null, lampImg=null, known=null, 
 let results={};            // key "byte.bit" -> {byte,bit,lit,px,bbox,cx,cy,label,manual,known}
 const key=(b,t)=>b+'.'+t;
 function log(m){const l=$('log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight;}
+let lastStatus=0;
+function report(phase,msg,done,total,force){ // progress for the page and for the status endpoint
+  $('phase').textContent=phase+(msg?': '+msg:'');
+  const now=Date.now(); if(!force&&now-lastStatus<400)return; lastStatus=now;
+  fetch('/api/status',{method:'POST',body:JSON.stringify({phase,msg,done,total,t:now})}).catch(()=>{});
+}
+async function run(fn){try{await fn();}catch(e){log('ERROR: '+(e&&e.message||e));report('error',String(e&&e.message||e),0,0,true);}}
 
 async function ping(){
   try{const r=await (await fetch('/api/ping')).json();$('chipDash').textContent=r.ok?'dashboard :8766 ok':'dashboard down';$('chipDash').className='chip '+(r.ok?'ok':'bad');}
@@ -149,11 +162,21 @@ async function startCam(){
     const id=$('camSel').value, c={video:{width:{ideal:1280},height:{ideal:720}}};
     if(id)c.video.deviceId={exact:id};
     stream=await navigator.mediaDevices.getUserMedia(c);
-    vid.srcObject=stream; await vid.play(); await listCams();
+    vid.srcObject=stream; await vid.play(); await listCams(); await sleep(1200);
     grabCv.width=vid.videoWidth; grabCv.height=vid.videoHeight;
     $('chipCam').textContent='camera '+vid.videoWidth+'x'+vid.videoHeight; $('chipCam').className='chip ok';
     log('camera started');
   }catch(e){log('camera error: '+e.message);$('chipCam').className='chip bad';}
+}
+async function lockExposure(){ // best effort: fixed exposure/white balance/focus so frames compare fairly
+  try{
+    const tr=stream.getVideoTracks()[0], caps=tr.getCapabilities?tr.getCapabilities():{}, s=tr.getSettings(), adv={};
+    if(caps.exposureMode&&caps.exposureMode.includes('manual')){adv.exposureMode='manual';if(s.exposureTime)adv.exposureTime=s.exposureTime;}
+    if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('manual')){adv.whiteBalanceMode='manual';if(s.colorTemperature)adv.colorTemperature=s.colorTemperature;}
+    if(caps.focusMode&&caps.focusMode.includes('manual')){adv.focusMode='manual';if(s.focusDistance)adv.focusDistance=s.focusDistance;}
+    if(Object.keys(adv).length){await tr.applyConstraints({advanced:[adv]});log('camera locked: '+Object.keys(adv).join(', '));}
+    else log('camera has no manual exposure control; relying on dark-frame subtraction');
+  }catch(e){log('camera lock not applied: '+e.message);}
 }
 function grab(){gctx.drawImage(vid,0,0,grabCv.width,grabCv.height);return gctx.getImageData(0,0,grabCv.width,grabCv.height);}
 function redScore(img){const d=img.data,o=new Float32Array(d.length/4);for(let i=0,j=0;i<d.length;i+=4,j++)o[j]=d[i]-(d[i+1]+d[i+2])/2;return o;}
@@ -171,7 +194,7 @@ async function upload(name,src){
   const blob=await new Promise(r=>src.toBlob(r,'image/jpeg',0.92));
   await fetch('/api/save?name='+encodeURIComponent(name),{method:'POST',body:blob});
 }
-function needCam(){if(!stream){log('start the camera first');return true;}return false;}
+function needCam(){if(!stream)throw new Error('start the camera first');return false;}
 
 async function shotDark(){
   if(needCam())return;
@@ -181,10 +204,15 @@ async function shotDark(){
 async function shotLamp(){
   if(needCam())return; if(!dark)await shotDark();
   await setLcd(new Array(40).fill(255),700);
-  const cur=await grabAvg(4), W=grabCv.width, H=grabCv.height, T=+$('thr').value;
+  const cur=await grabAvg(4), W=grabCv.width, H=grabCv.height;
+  const pos=[]; for(let i=0;i<cur.length;i++){const d=cur[i]-dark[i];if(d>6)pos.push(d);}
+  if(pos.length<200)throw new Error('lamp frame shows almost no change ('+pos.length+' px). Is the LCD in view and the dashboard connected?');
+  pos.sort((a,b)=>a-b); const P=pos[Math.floor(pos.length*0.98)];
+  const T=Math.max(10,Math.min(60,Math.round(0.3*P))); $('thr').value=T;
+  log('lamp brightness p98='+Math.round(P)+' -> colour threshold '+T+(P<25?' (dim: darken the room or move closer)':''));
   let minx=W,miny=H,maxx=-1,maxy=-1,n=0;
   for(let i=0;i<cur.length;i++){if(cur[i]-dark[i]>T){n++;const x=i%W,y=(i/W)|0;if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;}}
-  if(n<200){log('lamp frame shows almost no change ('+n+' px). Check aim, focus and threshold.');return;}
+  if(n<200)throw new Error('lamp region too small ('+n+' px)');
   const mx=(maxx-minx)*0.03,my=(maxy-miny)*0.06;
   roi={x:Math.max(0,minx-mx),y:Math.max(0,miny-my),w:Math.min(W,maxx+mx)-Math.max(0,minx-mx),h:Math.min(H,maxy+my)-Math.max(0,miny-my)};
   gctx.drawImage(vid,0,0); lampImg=document.createElement('canvas'); lampImg.width=W; lampImg.height=H; lampImg.getContext('2d').drawImage(grabCv,0,0);
@@ -241,11 +269,24 @@ async function sweep(){
         tc.fillStyle='#fff';tc.font='bold 16px monospace';tc.fillText('B'+byte+' bit'+bit+' px'+c,6,18);thumbs.push(t);}}
     else if(old.manual){r.cx=old.cx;r.cy=old.cy;r.manual=true;r.lit='manual';}
     results[key(byte,bit)]=r; $('prog').value=n+1;
+    report('sweep','B'+byte+' bit'+bit+' ('+(n+1)+'/'+bits.length+')',n+1,bits.length);
     if(lit)log('B'+byte+' bit'+bit+(k?' (known)':' NEW')+' px='+c);
     if(n%12===0){draw();renderTable();}
   }
   log(stopFlag?'sweep stopped':'sweep done'); draw(); renderTable(); persist();
   await contactSheets(thumbs); await restoreText();
+  report(stopFlag?'stopped':'sweep finished','',bits.length,bits.length,true);
+}
+async function autoRun(){
+  report('auto','starting camera',0,0,true);
+  await startCam(); if(!stream)throw new Error('camera did not start (permission denied or busy)');
+  report('auto','settling exposure on the lit LCD',0,0,true);
+  await setLcd(new Array(40).fill(255),1500); await lockExposure();
+  report('auto','dark frame',0,0,true); await shotDark();
+  report('auto','lamp frame',0,0,true); await shotLamp();
+  await sweep();
+  persist(); report('done','results in calib/segmap.json and contact sheets',0,0,true);
+  document.title='DONE - 6000 CD LCD calibrator';
 }
 async function contactSheets(thumbs){
   const per=12,cols=3; let page=0;
@@ -290,7 +331,7 @@ async function restore(){
   if(!Object.keys(results).length){for(let b=0;b<40;b++)for(let t=0;t<8;t++)results[key(b,t)]={byte:b,bit:t,known:!!((known[b]>>t)&1),lit:false,px:0,label:''};}
   renderTable();draw();listCams();
 }
-restore();
+restore().then(()=>{if(new URLSearchParams(location.search).get('auto')==='1')run(autoRun);});
 </script></body></html>
 """
 
@@ -315,10 +356,13 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"mask": known_bit_mask()})
         elif p.path == "/api/ping":
             try:
-                urllib.request.urlopen(DASH_URL + "/api/state", timeout=1).read()
-                self._json({"ok": True})
+                st = json.loads(urllib.request.urlopen(DASH_URL + "/api/state", timeout=1).read())
+                self._json({"ok": bool(st.get("connected")),
+                            "why": "" if st.get("connected") else "ESP32 serial not connected"})
             except Exception:
                 self._json({"ok": False})
+        elif p.path == "/api/status":
+            self._json(STATUS)
         elif p.path == "/api/results":
             f = os.path.join(CALIB_DIR, "segmap.json")
             if os.path.exists(f):
@@ -348,6 +392,10 @@ class Handler(BaseHTTPRequestHandler):
                 if len(b40) != 40 or any(not 0 <= int(b) <= 255 for b in b40):
                     raise ValueError("need 40 bytes in 0..255")
                 send_lcd([int(b) for b in b40])
+                self._json({"ok": True})
+            elif p.path == "/api/status":
+                STATUS.clear()
+                STATUS.update(json.loads(raw))
                 self._json({"ok": True})
             elif p.path == "/api/restore":
                 dash_post("/api/text", {"text": "ESPLAY", "clock": "12:00"})

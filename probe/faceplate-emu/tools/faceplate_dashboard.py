@@ -312,18 +312,42 @@ def parse_serial_line(line):
             add_log(line)
 
 def send_uart_cmd(cmd_str):
+    """Write one command line to the ESP32. Returns False (and drops the port so the worker
+    reconnects) if the USB serial link is gone."""
     global SER
-    if SER and SER.is_open:
-        SER.write((cmd_str.strip() + "\n").encode("utf-8"))
+    try:
+        if SER and SER.is_open:
+            SER.write((cmd_str.strip() + "\n").encode("utf-8"))
+            return True
+    except Exception:
+        with LOCK:
+            STATE["connected"] = False
+        try:
+            SER.close()
+        except Exception:
+            pass
+    return False
+
+
+def pick_port(preferred):
+    """Use the requested port if it exists, else the first /dev/ttyUSB* or /dev/ttyACM* (the
+    ESP32 re-enumerates as ttyUSB1, ttyUSB2, ... after a USB drop)."""
+    import glob
+    import os
+    if os.path.exists(preferred):
+        return preferred
+    found = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+    return found[0] if found else preferred
 
 def serial_worker(port):
     global SER
     while True:
         try:
-            SER = serial.Serial(port, 115200, timeout=0.1)
+            use = pick_port(port)
+            SER = serial.Serial(use, 115200, timeout=0.1)
             with LOCK:
                 STATE["connected"] = True
-                add_log(f"Connected to ESP32 on {port}")
+                add_log(f"Connected to ESP32 on {use}")
             # Send initial HALLO WORLD on connect!
             time.sleep(0.15)
             hex80, _ = encode_text_to_40bytes(STATE["custom_text"])
@@ -1053,12 +1077,11 @@ class Handler(BaseHTTPRequestHandler):
         data = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
         if parsed.path == "/api/cmd":
             cmd = data.get("cmd", "")
-            if cmd:
-                send_uart_cmd(cmd)
+            ok = send_uart_cmd(cmd) if cmd else True
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(b'{"ok":true}')
+            self.wfile.write(b'{"ok":true}' if ok else b'{"ok":false,"error":"serial link down"}')
         elif parsed.path == "/api/text":
             txt = str(data.get("text", ""))[:12]
             clk = str(data.get("clock", STATE.get("clock_text", "15:19")))[:5]
