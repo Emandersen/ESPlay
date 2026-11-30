@@ -787,14 +787,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <div class="cols-2">
     <!-- Left Panel: Illumination PWM & Screen Presets -->
     <div class="panel">
-      <h2>1 · Backlight PWM Dimming &amp; Power State (<code>81-50-&lt;BtnPWM&gt;-&lt;DispPWM&gt;-&lt;State&gt;-&lt;Chk&gt;</code>)</h2>
+      <h2>1 · Backlight PWM Dimming &amp; Power State (<code>81-50-&lt;Dim1&gt;-&lt;Dim2&gt;-&lt;State&gt;-&lt;Chk&gt;</code>)</h2>
       <div class="slider-row">
-        <label>Button Backlight LEDs (<code>Byte 2: 0x00..0x1E</code>):</label>
+        <label>Display dimmer 1 (<code>Byte 2: 0x00..0x1E</code>):</label>
         <input type="range" id="dispSlider" min="0" max="30" value="30" oninput="sendPwm()">
         <div class="slider-val" id="dispVal">0x1E (100%)</div>
       </div>
       <div class="slider-row">
-        <label>Red LCD Display Backlight (<code>Byte 3: 0x00..0x64</code>):</label>
+        <label>Display dimmer 2 (<code>Byte 3: 0x00..0x64</code>):</label>
         <input type="range" id="btnSlider" min="0" max="100" value="100" oninput="sendPwm()">
         <div class="slider-val" id="btnVal">0x64 (100%)</div>
       </div>

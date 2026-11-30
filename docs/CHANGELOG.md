@@ -4,6 +4,7 @@
 
 Documentation changes only (hands-on project progress is tracked in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-30 — Corrected the dimmer finding: both `81-50` dimmer bytes dim the segmented display and there are no (green) button LEDs on this unit; renamed the bytes `<Dim1>`/`<Dim2>` instead of `<BtnPWM>`/`<DispPWM>` (car/faceplate-display.md, logs/faceplate-log.md, status.md, overview.md, steps/02-bench-faceplate.md, steps/03-bench-emulation.md, Status.html, faceplate-status.html)
 - 2026-11-30 — Docs sweep: corrected the character cell count to 12 (was 11) and the illumination frame order to `81-50-<BtnPWM>-<DispPWM>-…` (byte 2 buttons, byte 3 LCD) where older text still had them the other way round or assumed green button LEDs (overview.md, open-questions.md, status.md, steps/02-bench-faceplate.md, steps/03-bench-emulation.md, Status.html)
 - 2026-11-30 — Recorded the finished LCD map: measured segment of every character bit (centre verticals swapped), punctuation cells, clock digit tables (hours tens only 1 or 2), hand-named status icons with the round icon as number plus two halves, and the four manual calibrator tools (car/faceplate-display.md, logs/faceplate-log.md, status.md)
 - 2026-11-30 — Recorded the manual bit-by-bit LCD check (320 bits): verified character segments, punctuation after characters, status icons (NEWS, TP, TA-L/D, round disc icon 1–6), clock bits, and dropped the camera sweep (car/faceplate-display.md, logs/faceplate-log.md, steps/03-bench-emulation.md, status.md)
