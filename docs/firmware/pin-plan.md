@@ -4,6 +4,8 @@
 
 **Status: Updated 2026-11-28 following the `J1` faceplate protocol decode and the Universal 2-Board PCBA Architecture.** All ESP32 GPIOs operate at `3.3 V` logic and are not 5 V tolerant ([Level shifters](../hardware/level-shifters.md)). Under the 2-board architecture, GPIO duties divide cleanly across **`ESP32 #1` (Board 1: Audio / Classic BT / Mic / DSP-Amp Core)** and **`ESP32 #2` (Board 2: Faceplate `J1` / Car Extremities / Wi-Fi+BLE Config Host / Extension Bus)**.
 
+> **Exploratory, not final.** The GPIO numbers below map how the two ESP32s, the amplifiers and the faceplate will talk to each other; they are proposals (`[I]`) to be fixed in the PCB design, not settled assignments. This includes the inter-board `UART` link (the Board 2 end is not pinned yet), any per-amplifier power-down lines, and the bench layout. Datasheet facts such as the `TAS5830` `I²C` addresses are firm, but which chip gets which address is a layout choice.
+
 ## Restricted pins
 
 | GPIO | Restriction |

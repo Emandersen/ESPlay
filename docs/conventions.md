@@ -29,6 +29,7 @@ Qualifiers on `[S]` indicate the strength of a source:
 - When new hardware measurements or signal captures are taken, update the corresponding log ([Measurement log](logs/measurement-log.md), [CAN capture log](logs/can-capture-log.md), or [Faceplate log](logs/faceplate-log.md)), the relevant hardware/car reference pages, [Open questions](open-questions.md), [Status](status.md), and the [Roadmap](steps/roadmap.md).
 - When an architectural or hardware question is settled, record the outcome in [Decisions](decisions.md) with the date and a link to the supporting evidence.
 - When measurements or hardware findings contradict existing documentation, flag the discrepancy explicitly and record unresolved differences under [Open questions and conflicts](open-questions.md#conflicts-between-sources).
+- Pin assignments, board layouts and test or bring-up setups in the docs are exploratory maps of how the parts will talk to each other, not final design choices. Treat any GPIO number, header pinout or resistor-to-chip assignment as a proposal (`[I]`) until it is fixed in the PCB design; only datasheet facts (`[S]`) and measurements (`[M]`) are firm.
 - Every documentation file must be linked from [INDEX.md](INDEX.md) so there are no orphaned pages.
 - Write all documentation, status pages, and logs in clear, natural engineering prose. Integrate file paths, component designators (such as `IC1`, `J1`, `R181`), voltages, and capture references directly into readable sentences or structured tables.
 

@@ -4,6 +4,8 @@
 
 Documentation changes only (hands-on project progress is tracked in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-11-30 — Stated that pin assignments, board layouts and bring-up setups are exploratory maps of how the parts talk, not final choices (conventions.md, firmware/pin-plan.md)
+
 - 2026-11-30 — Chose the TI TAS5830 as the Board 1 amplifier (rated 2 × 65 W into 4 Ω at 26 V, pad-up HTSSOP, I²C addresses 0x60..0x63 replacing 0x4C..0x4F, Class-H output); moved the amplifier decision to the settled table, replaced the TAS5825M/TAS5828M candidate wording everywhere, rewrote the output-power section of audio-dsp.md with the three datasheets' figures, changed the cooling plan to a heatsink on top of the chips, and added open questions for the current limit, Class-H hookup and JLCPCB sourcing (decisions.md, audio-dsp.md, baseboard-pcb.md, open-questions.md, glossary.md, quadlock-pinout.md, pin-plan.md, architecture.md, bluetooth.md, features.md, INDEX.md, inventory.md, overview.md, speakers-and-sub.md, status.md, steps/05, 06, roadmap.md, README.md)
 
 - 2026-11-30 — Replaced the "8 × 50–65 W RMS into 4 Ω" amplifier claim (it was the TAS5825M mono-PBTL rating) with sourced stereo figures and a design target of up to 50 W per channel as music peaks; added a TAS5828M/TAS5830/TAS5825M amplifier-IC decision, a cooling and power budget (own heatsink and fan, replacing the stock-heatsink assumption) and a power-feed decision, plus new open questions (audio-dsp.md, baseboard-pcb.md, decisions.md, open-questions.md, power.md, status.md, overview.md, speakers-and-sub.md, inventory.md, glossary.md, steps/02, 03, 05, 06 and roadmap.md)
