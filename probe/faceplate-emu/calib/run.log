@@ -1,0 +1,46 @@
+restored 320 saved bit results
+restored 320 saved bit results
+camera controls available: aspectRatio, brightness, colorTemperature, contrast, deviceId, exposureMode, exposureTime, facingMode, frameRate, groupId, height, resizeMode, saturation, sharpness, whiteBalanceMode, width
+camera started
+dark frame stored
+dark frame stored
+lamp brightness p98=85 -> colour threshold 25
+lamp frame stored, region 812x290 px, 40563 px lit
+lamp brightness p98=84 -> colour threshold 25
+lamp frame stored, region 812x290 px, 42023 px lit
+lamp brightness p98=101 -> colour threshold 30
+lamp frame stored, region 963x295 px, 47534 px lit
+lamp brightness p98=187 -> colour threshold 56
+lamp frame stored, region 1246x330 px, 71088 px lit
+lamp brightness p98=188 -> colour threshold 56
+lamp frame stored, region 1248x332 px, 71191 px lit
+camera controls available: aspectRatio, brightness, colorTemperature, contrast, deviceId, exposureMode, exposureTime, facingMode, frameRate, groupId, height, resizeMode, saturation, sharpness, whiteBalanceMode, width
+camera started
+camera settings: {"aspectRatio":1.7777777777777777,"brightness":23,"colorTemperature":4000,"contrast":5,"deviceId":"cf21a7b38f6ca54dd566bb353f75ec7ce66840db78a8e6b52db36d9903faf0ce","exposureMode":"manual","exposureTime":1250,"frameRate":30,"groupId":"822cccee5a537c987bc40bd1f05f7c119054f5fae037baa5260c40e176c04180","height":720,"resizeMode":"none","saturation":64,"sharpness":2,"whiteBalanceMode":"continuous","width":1280}
+start peak red 243
+camera locked: exposureMode, exposureTime, whiteBalanceMode, colorTemperature
+dark frame stored
+lamp brightness p98=79 -> colour threshold 24
+lamp frame stored, region 981x187 px, 56269 px lit
+sweeping 133 bits
+B12 bit1 NEW px=897
+B12 bit2 NEW px=447
+B12 bit3 NEW px=1429
+B13 bit1 NEW px=224
+B13 bit2 NEW px=288
+B13 bit3 NEW px=86
+B13 bit5 NEW px=310
+B13 bit6 NEW px=268
+B13 bit7 NEW px=328
+B14 bit1 NEW px=193
+B14 bit2 NEW px=217
+B14 bit3 NEW px=304
+B14 bit5 NEW px=248
+B14 bit6 NEW px=291
+B14 bit7 NEW px=98
+B15 bit5 NEW px=1128
+B17 bit1 NEW px=244
+B17 bit2 NEW px=258
+B17 bit3 NEW px=196
+sweep stopped
+saved 2 contact sheet(s) of 19 unknown lit bits (calib/contact_N.jpg)
