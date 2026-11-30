@@ -51,7 +51,7 @@ HTML = r"""<!DOCTYPE html>
  .mut{color:var(--mut)} .small{font-size:.8rem} .big{font-size:1.5rem;font-weight:800}
  svg{width:100%;max-width:240px;background:#07090d;border:1px solid var(--line);border-radius:10px;display:block;margin:0 auto}
  .seg{stroke:#2a313c;stroke-width:15;stroke-linecap:round;cursor:pointer;fill:none} .seg:hover{stroke:#4a5666}
- .seg.used{stroke:#1f6f3a} .seg.dup{stroke:#9b2c2c} .seg.lit{stroke:#ff3b2f}
+ .seg.used{stroke:#1f6f3a} .seg.dup{stroke:#9b2c2c} .seg.lit{stroke:#ff3b2f} .seg.pend{stroke:#f0b429}
  .lbl{fill:#e6edf3;font:bold 13px monospace;pointer-events:none;text-anchor:middle}
  table{border-collapse:collapse;width:100%;font-size:.82rem} th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left}
  tr.cur{background:#1f2f45} textarea{width:100%;height:230px;background:#090c10;color:var(--fg);border:1px solid var(--line);border-radius:6px;font:12px monospace}
@@ -65,10 +65,12 @@ HTML = r"""<!DOCTYPE html>
    <div id="strip" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px"></div>
    <div class="big" id="curName">-</div>
    <div class="mut small" id="curWhere"></div>
-   <p class="small">Only this one bit is lit on the glass. <b>Click the slot on the diagram</b> where it lit (A top, B upper right, C lower right, D bottom, E lower left, F upper left, G middle). If nothing lit, press Skip.</p>
+   <p class="small">Only this one bit is lit on the glass. <b>Click the slot on the diagram</b> where it lit (A top, B upper right, C lower right, D bottom, E lower left, F upper left, G middle). If nothing lit, press Skip. If <b>more than one segment</b> lit for this one bit, turn on &ldquo;Multiple segments&rdquo;, click every slot that lit, then press Confirm (or Enter).</p>
    <button class="no" onclick="skip()">Nothing lit (skip)</button>
    <button onclick="back()">&#9664; Back</button>
    <button onclick="lightCur()">Light again</button>
+   <button id="multiBtn" onclick="toggleMulti()">Multiple segments: off</button>
+   <button class="p" onclick="commit()">Confirm this bit (Enter)</button>
    <button onclick="restart()">Clear this digit</button>
    <button onclick="copyPrev()">Copy previous digit's answers here</button>
   </div>
@@ -105,7 +107,7 @@ const DIG={D1:[[15,7],[15,6],[15,5]],
 const POS=['D1','D2','D3','D4'], COLON=[17,6];
 const SLOTS={A:[30,25,110,25],B:[122,38,122,112],C:[122,128,122,202],D:[30,215,110,215],E:[18,128,18,202],F:[18,38,18,112],G:[30,120,110,120]};
 const GL={'0':'A B C D E F','1':'B C','2':'A B D E G','3':'A B C D G','4':'B C F G','5':'A C D F G','6':'A C D E F G','7':'A B C','8':'A B C D E F G','9':'A B C D F G',' ':''};
-let pos=1, idx=0, maps={D1:{},D2:{},D3:{},D4:{}}, verify=false, lastLit=null;  // maps[pos]: "byte.bit" -> slot|null
+let pos='D1', idx=0, maps={D1:{},D2:{},D3:{},D4:{}}, verify=false, lastLit=null, multi=false, pending=[];  // maps[pos]: "byte.bit" -> slot|null
 const M=()=>maps[pos], key=b=>b[0]+'.'+b[1], bitsOf=p=>DIG[p];
 async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:undefined);return r.json();}
 async function lcd(b40){const r=await api('/api/lcd',{bytes:b40});if(!r.ok)$('curWhere').textContent='LCD error: '+(r.error||'dashboard down');return r.ok;}
@@ -117,14 +119,15 @@ function buildDiagram(){
     l.setAttribute('class','seg');l.dataset.slot=k;l.onclick=()=>slotClick(k);s.appendChild(l);
     const t=document.createElementNS(NS,'text');t.setAttribute('class','lbl');t.setAttribute('x',(x1+x2)/2+(x1===x2?(x1>70?-17:17):0));t.setAttribute('y',(y1+y2)/2+(y1===y2?(y1<120?-13:24):4));t.textContent=k;s.appendChild(t);}
 }
-function slotUsers(slot,p=pos){return bitsOf(p).filter(b=>maps[p][key(b)]===slot);}
+function slotsOf(p,b){const v=maps[p][key(b)];return Array.isArray(v)?v:(v?[v]:[]);}   // slots a bit lights (0, 1 or more)
+function slotUsers(slot,p=pos){return bitsOf(p).filter(b=>slotsOf(p,b).includes(slot));}
 function done(p){return bitsOf(p).filter(b=>key(b) in maps[p]).length;}
 function paint(){
-  document.querySelectorAll('.seg').forEach(l=>{const u=slotUsers(l.dataset.slot);l.classList.toggle('used',u.length===1);l.classList.toggle('dup',u.length>1);l.classList.toggle('lit',lastLit===l.dataset.slot);});
+  document.querySelectorAll('.seg').forEach(l=>{const u=slotUsers(l.dataset.slot);l.classList.toggle('used',u.length===1);l.classList.toggle('dup',u.length>1);l.classList.toggle('lit',lastLit===l.dataset.slot);l.classList.toggle('pend',pending.includes(l.dataset.slot));});
   let tot=0;POS.forEach(p=>tot+=done(p));$('prog').textContent=tot+' / 24';$('prog').className='chip '+(tot===24?'ok':'');
   $('strip').innerHTML=POS.map(p=>{const n=done(p),m=bitsOf(p).length;return `<span class="cc ${n===m?'done':n?'part':''} ${p===pos?'cur':''}" onclick="gotoPos('${p}')">${p} ${n}/${m}</span>`;}).join('');
   const bs=bitsOf(pos),cur=idx<bs.length?bs[idx]:null;
-  $('rows').innerHTML=bs.map((b,i)=>{const sl=key(b) in M()?(M()[key(b)]||'(nothing)'):'';
+  $('rows').innerHTML=bs.map((b,i)=>{const sa=slotsOf(pos,b),sl=key(b) in M()?(sa.length?sa.join(' + '):'(nothing)'):'';
     return `<tr class="${cur&&key(cur)===key(b)?'cur':''}" onclick="gotoBit(${i})"><td>${pos} #${i+1}</td><td>${b[0]}.${b[1]}</td><td><b>${sl}</b></td><td>${key(b) in M()?'<button onclick="event.stopPropagation();unset('+i+')">clear</button>':''}</td></tr>`;}).join('');
   if(cur){$('curName').textContent='Digit '+pos+' - bit '+(idx+1)+' of '+bs.length;$('curWhere').textContent='RAM byte '+cur[0]+' bit '+cur[1]+'. Click the slot where it lit.';}
   else{$('curName').textContent='Digit '+pos+': all bits answered';$('curWhere').textContent='Use verify mode and the test clock, or jump to another digit.';}
@@ -135,43 +138,53 @@ function nextOpen(p,i){ // next unanswered position after (p,i), scanning digits
   for(let k=1;k<=all.length;k++){const x=all[(cur+k+all.length)%all.length];if(!(key(x[2]) in maps[x[0]]))return [x[0],x[1]];}
   return null;
 }
-function advance(){const n=nextOpen(pos,idx);if(n){pos=n[0];idx=n[1];}else idx=bitsOf(pos).length;paint();lightCur();}
+function advance(){pending=[];const n=nextOpen(pos,idx);if(n){pos=n[0];idx=n[1];}else idx=bitsOf(pos).length;paint();lightCur();}
 async function lightCur(){const bs=bitsOf(pos);if(idx>=bs.length)return;lastLit=null;await lcd(maskOf([bs[idx]]));paint();}
 async function slotClick(slot){
   if(verify){const bs=slotUsers(slot);lastLit=slot;await lcd(maskOf(bs));paint();$('curWhere').textContent=bs.length?(pos+' slot '+slot+' = '+bs.map(key).join(', ')):(pos+' slot '+slot+' has no bit assigned');return;}
-  const bs=bitsOf(pos);if(idx>=bs.length)return;M()[key(bs[idx])]=slot;await save();advance();
+  const bs=bitsOf(pos);if(idx>=bs.length)return;
+  if(multi){pending=pending.includes(slot)?pending.filter(x=>x!==slot):pending.concat(slot);paint();$('curWhere').textContent='Selected: '+(pending.join(' + ')||'none')+'. Press Confirm (Enter) when all lit slots are selected.';return;}
+  M()[key(bs[idx])]=[slot];await save();advance();
 }
+async function commit(){const bs=bitsOf(pos);if(idx>=bs.length)return;
+  if(!pending.length){$('curWhere').textContent='Nothing selected. Click the slot(s) that lit, or press Skip.';return;}
+  M()[key(bs[idx])]=pending.slice();await save();advance();}
+function toggleMulti(){multi=!multi;pending=[];$('multiBtn').textContent='Multiple segments: '+(multi?'ON (click all that lit, then Confirm)':'off');paint();}
 async function skip(){const bs=bitsOf(pos);if(idx>=bs.length)return;M()[key(bs[idx])]=null;await save();advance();}
-function back(){idx=Math.max(0,Math.min(idx,bitsOf(pos).length)-1);paint();lightCur();}
-function gotoBit(i){idx=i;paint();lightCur();}
-function gotoPos(p){pos=p;const o=bitsOf(p).findIndex(b=>!(key(b) in maps[p]));idx=o<0?bitsOf(p).length:o;paint();lightCur();}
+function back(){pending=[];idx=Math.max(0,Math.min(idx,bitsOf(pos).length)-1);paint();lightCur();}
+function gotoBit(i){pending=[];idx=i;paint();lightCur();}
+function gotoPos(p){pending=[];pos=p;const o=bitsOf(p).findIndex(b=>!(key(b) in maps[p]));idx=o<0?bitsOf(p).length:o;paint();lightCur();}
 async function unset(i){delete M()[key(bitsOf(pos)[i])];await save();idx=i;paint();lightCur();}
 async function restart(){if(!confirm('Clear all answers for '+pos+'?'))return;maps[pos]={};idx=0;await save();paint();lightCur();}
 async function copyPrev(){ // only meaningful between digits with the same bit order (D2, D3, D4 have 7 bits)
   const i=POS.indexOf(pos);if(i<1||bitsOf(pos).length!==bitsOf(POS[i-1]).length)return;
-  const prev=POS[i-1];maps[pos]={};bitsOf(prev).forEach((b,k)=>{const v=maps[prev][key(b)];if(v!==undefined)maps[pos][key(bitsOf(pos)[k])]=v;});
+  const prev=POS[i-1];maps[pos]={};bitsOf(prev).forEach((b,k)=>{const v=maps[prev][key(b)];if(v!==undefined)maps[pos][key(bitsOf(pos)[k])]=Array.isArray(v)?v.slice():v;});
   await save();idx=bitsOf(pos).length;paint();$('curWhere').textContent='Copied '+prev+' into '+pos+' by bit order. Check it with verify mode or the test clock.';}
 function toggleVerify(){verify=!verify;$('verBtn').textContent='Verify mode: '+(verify?'ON (click a slot)':'off');}
 async function save(){await api('/api/clockmap',{maps,pos,saved:new Date().toISOString()});}
-function digitBits(p,ch){const out=[];(GL[ch]||'').split(' ').filter(Boolean).forEach(s=>slotUsers(s,p).forEach(b=>out.push(b)));return out;}
+function digitInfo(p,ch){ // bits to light for digit ch in position p, plus the slots that cannot be drawn exactly
+  const need=new Set((GL[ch]||'').split(' ').filter(Boolean)),bits=[],covered=new Set();
+  bitsOf(p).forEach(b=>{const sa=slotsOf(p,b);if(sa.length&&sa.every(x=>need.has(x))){bits.push(b);sa.forEach(x=>covered.add(x));}});
+  return {bits,missing:[...need].filter(x=>!covered.has(x))};
+}
+function digitBits(p,ch){return digitInfo(p,ch).bits;}
 async function showClock(){
   const raw=$('txt').value.replace(':',''),t=(' '+raw).slice(-4).padStart(4,' '),pairs=[COLON];
   POS.forEach((p,i)=>pairs.push(...digitBits(p,t[i])));
   await lcd(maskOf(pairs));$('curWhere').textContent='showing '+$('txt').value;
 }
 function tableFor(){ // CLOCK_DIGITS[pos][digit] = {byte: mask}
-  const out={};POS.forEach(p=>{out[p]={};for(const d of Object.keys(GL)){if(d===' ')continue;const m={};
-    (GL[d].split(' ').filter(Boolean)).forEach(s=>slotUsers(s,p).forEach(b=>{m[b[0]]=(m[b[0]]||0)|(1<<b[1]);}));
-    const missing=GL[d].split(' ').filter(Boolean).filter(s=>slotUsers(s,p).length===0);
-    out[p][d]={m,missing};}});return out;}
+  const out={};POS.forEach(p=>{out[p]={};for(const d of Object.keys(GL)){if(d===' ')continue;const m={},info=digitInfo(p,d);
+    info.bits.forEach(b=>{m[b[0]]=(m[b[0]]||0)|(1<<b[1]);});out[p][d]={m,missing:info.missing};}});return out;}
 function buildTable(){
   const t=tableFor(),lines=['CLOCK_DIGITS = {'];
   POS.forEach(p=>{lines.push('    "'+p+'": {');for(const d of Object.keys(t[p])){const e=t[p][d],ks=Object.keys(e.m).sort((a,b)=>a-b);
-    lines.push('        "'+d+'": {'+ks.map(k=>k+': 0x'+e.m[k].toString(16).toUpperCase().padStart(2,'0')).join(', ')+'},'+(e.missing.length?'  # cannot draw: no bit for slot '+e.missing.join(','):''));}
+    lines.push('        "'+d+'": {'+ks.map(k=>k+': 0x'+e.m[k].toString(16).toUpperCase().padStart(2,'0')).join(', ')+'},'+(e.missing.length?'  # cannot draw exactly: no usable bit for slot '+e.missing.join(','):''));}
     lines.push('    },');});
   lines.push('}','COLON_BIT = (17, 6)');$('out').value=lines.join('\n');
   const unans=POS.filter(p=>done(p)<bitsOf(p).length);$('msg').textContent=unans.length?('Digits not fully answered: '+unans.join(', ')):'built from the current map';
 }
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(multi&&e.key==='Enter'){e.preventDefault();commit();}});
 let sweeping=false;
 async function runSweep(){
   if(sweeping){sweeping=false;return;} sweeping=true;$('sweepBtn').textContent='Stop sweep';
@@ -182,7 +195,7 @@ async function runSweep(){
 async function ping(){try{const r=await api('/api/ping');$('chip').textContent=r.ok?'dashboard :8766 ok':'dashboard: '+(r.why||'down');$('chip').className='chip '+(r.ok?'ok':'bad');}catch(e){$('chip').className='chip bad';}}
 (async()=>{
   ['12:50','00:00','11:11','23:45','19:59','10:08'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{$('txt').value=c;showClock();};$('quick').appendChild(b);});
-  try{const s=await api('/api/clockmap');if(s&&s.maps)maps=Object.assign(maps,s.maps);}catch(e){}
+  try{const s=await api('/api/clockmap');if(s&&s.maps){maps=Object.assign(maps,s.maps);POS.forEach(p=>{for(const k of Object.keys(maps[p]))if(typeof maps[p][k]==='string')maps[p][k]=[maps[p][k]];});}}catch(e){}
   buildDiagram();ping();setInterval(ping,4000);
   const o=nextOpen('D4',DIG.D4.length-1);const first=POS.find(p=>done(p)<bitsOf(p).length);
   if(first){pos=first;idx=bitsOf(first).findIndex(b=>!(key(b) in maps[first]));}else{pos='D1';idx=bitsOf('D1').length;}
