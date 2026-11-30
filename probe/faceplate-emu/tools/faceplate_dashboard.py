@@ -102,63 +102,48 @@ FONT_14SEG = {
     "z": "000A8",
 }
 
-# 7-segment digit table for the 4-digit clock (Bytes 15..19):
-# Each ones digit (D2 in Byte 15_low + Byte 16; D4 in Byte 18_low + Byte 19) uses:
-#   prev_low_nib: 0x08=E (bot-left), 0x02=F (top-left)
-#   main_byte:    0x80=D (bot), 0x40=A (top), 0x20=G (mid), 0x08=C (bot-right), 0x02=B (top-right)
-CLOCK_ONES_7SEG = {
-    "0": (0x0A, 0xCA),
-    "1": (0x00, 0x0A),
-    "2": (0x08, 0xE2),
-    "3": (0x00, 0xEA),
-    "4": (0x02, 0x2A),
-    "5": (0x02, 0xE8),
-    "6": (0x0A, 0xE8),
-    "7": (0x00, 0x4A),
-    "8": (0x0A, 0xEA),
-    "9": (0x02, 0xEA),
-    " ": (0x00, 0x00),
+# Clock digit table, measured 2026-11-30 with tools/lcd_clock_calibrator.py (each bit's segment was
+# located on the glass). CLOCK_DIGITS[position][digit] = {RAM byte: bit mask}. D1 is the hours-tens
+# position and can only draw "1" (segments B+C) and "2"; the other digits cannot be drawn exactly there.
+CLOCK_DIGITS = {
+    "D1": {
+        "1": {15: 0xC0},
+        "2": {15: 0x60},
+    },
+    "D2": {
+        "0": {15: 0x0A, 16: 0xCA}, "1": {16: 0x0A}, "2": {15: 0x08, 16: 0xE2}, "3": {16: 0xEA},
+        "4": {15: 0x02, 16: 0x2A}, "5": {15: 0x02, 16: 0xE8}, "6": {15: 0x0A, 16: 0xE8},
+        "7": {16: 0x4A}, "8": {15: 0x0A, 16: 0xEA}, "9": {15: 0x02, 16: 0xEA},
+    },
+    "D3": {
+        "0": {17: 0xAC, 18: 0xA0}, "1": {18: 0xA0}, "2": {17: 0x8E, 18: 0x20}, "3": {17: 0x0E, 18: 0xA0},
+        "4": {17: 0x22, 18: 0xA0}, "5": {17: 0x2E, 18: 0x80}, "6": {17: 0xAE, 18: 0x80},
+        "7": {17: 0x04, 18: 0xA0}, "8": {17: 0xAE, 18: 0xA0}, "9": {17: 0x2E, 18: 0xA0},
+    },
+    "D4": {
+        "0": {18: 0x0A, 19: 0xCA}, "1": {19: 0x0A}, "2": {18: 0x08, 19: 0xE2}, "3": {19: 0xEA},
+        "4": {18: 0x02, 19: 0x2A}, "5": {18: 0x02, 19: 0xE8}, "6": {18: 0x0A, 19: 0xE8},
+        "7": {19: 0x4A}, "8": {18: 0x0A, 19: 0xEA}, "9": {18: 0x02, 19: 0xEA},
+    },
 }
+COLON_BIT = (17, 6)
 
-# Tens digit of minutes (D3 in Byte 17 + Byte 18_high) & hours (D1 in Byte 15_high):
-CLOCK_MIN_TENS = {
-    "0": (0x8A, 0xA0),
-    "1": (0x00, 0xA0),
-    "2": (0xAC, 0x20),
-    "3": (0x2E, 0xA0),
-    "4": (0x06, 0xA0),
-    "5": (0x2E, 0x80),
-    " ": (0x00, 0x00),
-}
 
 def encode_clock_5bytes(clock_str, colon_on=True):
     """
-    Encode 'HH:MM' or 'HHMM' into Bytes 15..19 (10 hex chars).
+    Encode 'HH:MM' or 'HHMM' into RAM bytes 15..19 (10 hex chars). A space or a digit the position
+    cannot draw (anything but 1 or 2 in the hours-tens position) leaves that digit blank.
     """
-    c = clock_str.replace(":", "").strip()
-    if len(c) == 3:
-        c = " " + c
-    c = (c + "1519")[:4]
-    d1, d2, d3, d4 = c[0], c[1], c[2], c[3]
+    c = clock_str.replace(":", "")
+    c = (c.rjust(4) if len(c) < 4 else c[:4])
+    out = [0] * 5
+    for pos, ch in zip(("D1", "D2", "D3", "D4"), c):
+        for byte, mask in CLOCK_DIGITS[pos].get(ch, {}).items():
+            out[byte - 15] |= mask
+    if colon_on:
+        out[COLON_BIT[0] - 15] |= 1 << COLON_BIT[1]
+    return "".join(f"{b:02X}" for b in out)
 
-    # D1 (Hours tens: ' ', '0', '1', '2')
-    if d1 == "1":
-        b15_hi = 0xC0
-    elif d1 == "2":
-        b15_hi = 0x40
-    else:
-        b15_hi = 0x00
-
-    d2_lo, b16 = CLOCK_ONES_7SEG.get(d2, (0x02, 0xE8))
-    b15 = b15_hi | d2_lo
-
-    b17_base, b18_hi = CLOCK_MIN_TENS.get(d3, (0x00, 0xA0))
-    b17 = b17_base | (0x40 if colon_on else 0x00)
-
-    d4_lo, b19 = CLOCK_ONES_7SEG.get(d4, (0x02, 0xEA))
-    b18 = b18_hi | d4_lo
-
-    return f"{b15:02X}{b16:02X}{b17:02X}{b18:02X}{b19:02X}"
 
 # Punctuation mark that follows a character cell (the "8" bit of nibble N0), measured 2026-11-30:
 # C1 dot, C3/C7/C8 comma, C9/C10 colon. Other cells have no mark.
