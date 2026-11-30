@@ -21,7 +21,7 @@ The vehicle has a 2-way component speaker set (165 mm woofer + upper door tweete
 
 ## Target 8 + 1 active audio system (`2026-11-28`)
 
-All **8 door speakers are driven actively** (eliminating passive crossover losses) by **Board 1's on-board `4× TI TAS5825M` digital-input Class-D DSP amplifiers (`8 channels × 50–65 W RMS`)**, while the **12" JBL CS1214 trunk subwoofer (`250 W RMS`)** is fed by **Board 1's `TI PCM5122/5142` Smart Subwoofer DAC → Sub RCA Line-Out** (`8 + 1 = 9 active channels total`):
+All **8 door speakers are driven actively** (eliminating passive crossover losses) by **Board 1's on-board `4×` stereo digital-input Class-D DSP amplifier ICs (`8 channels`, design target up to `50 W` per channel as music peaks with the candidate `TAS5828M`; the `TAS5825M` fallback gives about `30 W`; see [Audio and DSP](audio-dsp.md#output-power-what-the-chips-can-deliver))**, while the **12" JBL CS1214 trunk subwoofer (`250 W RMS`)** is fed by **Board 1's `TI PCM5122/5142` Smart Subwoofer DAC → Sub RCA Line-Out** (`8 + 1 = 9 active channels total`):
 
 | Channel | Amplifier / Output on Board 1 | Driver & DSP Processing |
 |---|---|---|

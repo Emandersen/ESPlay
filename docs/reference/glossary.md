@@ -49,7 +49,8 @@
 | SN65HVD230 | `3.3 V` ISO 11898-2 CAN transceiver IC |
 | SRS | Supplemental Restraint System (airbags); identified by yellow connectors and never touched or probed |
 | SWC | Steering-Wheel Controls (`Quadlock B6/B8` analogue resistor ladder on the Mondeo Mk4) |
-| TAS5825M | Texas Instruments digital-input (`I²S`) closed-loop Class-D stereo power amplifier IC (`2 × 50–65 W RMS` at `24–26 V`) with built-in 96 kHz hardware DSP (`15-band EQ`, 3-way crossovers, time alignment, and AGL limiter), configured over `I²C` on Board 1 |
+| TAS5828M | Texas Instruments digital-input (`I²S`) closed-loop Class-D stereo power amplifier IC in a 32-pin HTSSOP (`2 × 50 W` into `4 Ω` at `23 V`, `1 %` THD+N, `[S]` datasheet SLASEX7C); candidate amplifier for Board 1, same family as the `TAS5825M` but a different package. Its pinout, I²C addressing and DSP block count are not yet checked `[U]` |
+| TAS5825M | Texas Instruments digital-input (`I²S`) closed-loop Class-D stereo power amplifier IC in a 5 × 5 mm VQFN (`2 × 30 W` into `8 Ω` at `24 V`, `1 %` THD+N; about `31 W` per channel into `4 Ω` at `19 V` on TI's curves; the `53 W / 65 W` headline is mono PBTL only `[S]`) with built-in 96 kHz hardware DSP (`15-band EQ`, 3-way crossovers, time alignment, and AGL limiter), configured over `I²C` on Board 1 |
 | TDM | Time-Division Multiplexed multi-channel digital audio (not supported on the classic ESP32 in ESP-IDF `[S]`) |
 | TVS | Transient Voltage Suppressor diode (`SMBJ33A` / `SM8S33A`) clamping load-dump and inductive spikes on the 12 V input |
 | TWAI | Espressif's Two-Wire Automotive Interface (CAN 2.0A/B controller) |
