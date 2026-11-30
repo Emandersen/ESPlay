@@ -14,7 +14,7 @@ Evidence labels (`[S]`, `[I]`, `[U]`, `[M]`, `unknown`) are explained in [Workin
 | Engine | 2.0 TDCi 140 hp diesel, manual transmission (~450,000 km) | `[M]` |
 | Country | Denmark (EU) | `[M]` |
 | Instrument cluster | Convers+ (colour LCD screen between the analogue gauges) | `[M]` |
-| Factory head unit | **Ford 6000 CD (Visteon `BS7T-18C815-AF`, serial `V014474`, unlock code `6701`)**, oval faceplate (`IS3911AB02989`) with a red transmissive segmented LCD (`VP7S7F-ASY105A-AB`: 11× 14-segment alphanumeric character cells + 4-digit 7-segment clock + status icons) | `[M, 2026-11-25/28]` |
+| Factory head unit | **Ford 6000 CD (Visteon `BS7T-18C815-AF`, serial `V014474`, unlock code `6701`)**, oval faceplate (`IS3911AB02989`) with a red transmissive segmented LCD (`VP7S7F-ASY105A-AB`: 12× 14-segment alphanumeric character cells (corrected from 11 on 2026-11-30) + 4-digit 7-segment clock + status icons) | `[M, 2026-11-25/28]` |
 | Radio connector | 40-pin Quadlock, blocks A (16), B (12), C (12); **CAN-type harness** (no dedicated ignition or illumination wire) | `[S, community]` ([Quadlock pinout](car/quadlock-pinout.md)) |
 | Infotainment bus | **MM-CAN, 125 kbps** on Quadlock `A9` (CAN-H) and `A10` (CAN-L); the instrument cluster (IPC) acts as the gateway to MS-CAN | `[S, community]` ([CAN bus](car/can-bus.md#buses-and-where-the-radio-sits)) |
 
