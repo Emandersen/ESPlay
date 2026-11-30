@@ -58,8 +58,8 @@ typedef struct {
 static QueueHandle_t g_evt_queue;
 
 /* Desired illumination and power state sent to IC1 in 0x81-0x50 frames */
-static volatile uint8_t g_disp_pwm = 0x1E; /* byte 2 of 81-50: dims the segmented display (bench-measured 2026-11-30; there are no button LEDs; name is historic). 0x1E = max */
-static volatile uint8_t g_btn_pwm  = 0x64; /* byte 3 of 81-50: also dims the segmented display (bench-measured; name is historic). 0x64 = 100% */
+static volatile uint8_t g_disp_pwm = 0x1E; /* byte 2 of 81-50: dims the BUTTON LEDs (bench-measured 2026-11-30; name is historic). 0x1E = max */
+static volatile uint8_t g_btn_pwm  = 0x64; /* byte 3 of 81-50: dims the red LCD (bench-measured; name is historic). 0x64 = 100% */
 static volatile uint8_t g_pwr_state = 0x1F; /* 0x1F = Radio ON, 0x13 = Standby OFF */
 static volatile bool    g_send_key_ack = false;
 static volatile bool    g_force_dimmer_tx = true;
