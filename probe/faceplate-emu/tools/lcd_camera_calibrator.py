@@ -178,8 +178,8 @@ async function autoExpose(){ // with the lamp frame lit, tune manual exposure un
     const d=grab().data, hist=new Uint32Array(256); for(let i=0;i<d.length;i+=4)hist[d[i]]++;
     let acc=0,p=255; const tot=d.length/4; for(let v=255;v>=0;v--){acc+=hist[v];if(acc>tot*0.002){p=v;break;}}
     log('exposure '+et+' -> peak red '+p);
-    if(p>=150&&p<=235)return;
-    et=Math.min(caps.exposureTime.max,Math.max(caps.exposureTime.min,et*(190/Math.max(p,3))));
+    if(p>=150)return; // bright enough (clipping is fine for detection); never lower the exposure
+    et=Math.min(caps.exposureTime.max,Math.max(caps.exposureTime.min,et*(230/Math.max(p,3))));
     await tr.applyConstraints({advanced:[{exposureMode:'manual',exposureTime:et}]});
   }
   log('exposure did not converge; continuing with the last value');
