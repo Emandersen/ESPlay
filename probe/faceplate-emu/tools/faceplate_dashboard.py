@@ -149,14 +149,21 @@ def encode_clock_5bytes(clock_str, colon_on=True):
 # C1 dot, C3/C7/C8 comma, C9/C10 colon. Other cells have no mark.
 PUNCT_CELLS = {0: ".", 2: ",", 6: ",", 7: ",", 8: ":", 9: ":"}
 
-# Named status-icon bits (byte, bit) in the 40-byte LCD RAM, measured 2026-11-30 by lighting every bit.
+# Named status-icon bits (byte, bit) in the 40-byte LCD RAM, named by hand on the glass 2026-11-30 with
+# tools/lcd_icon_calibrator.py. Each numbered disc 1..6 is three bits: the number itself plus a left and a
+# right half circle; with all three lit it reads as one round disc. NUMn = number only, LEFTn / RIGHTn =
+# one half, DISCn = number + both halves.
+_NUM = {1: (20, 2), 2: (20, 1), 3: (20, 3), 4: (20, 6), 5: (20, 5), 6: (20, 7)}
+_LEFT = {3: (13, 7), 1: (13, 6), 2: (13, 5), 6: (14, 7), 4: (14, 6), 5: (14, 5)}
+_RIGHT = {3: (13, 3), 1: (13, 2), 2: (13, 1), 6: (14, 3), 4: (14, 2), 5: (14, 1)}
 ICON_BITS = {
-    "TP": [(12, 2)], "TP_BOX": [(21, 6)], "TA": [(12, 1)], "D": [(21, 5)], "NEWS": [(12, 3)],
-    "DISC1": [(20, 2)], "DISC2": [(20, 1)], "DISC3": [(20, 3)],
-    "DISC4": [(20, 6)], "DISC5": [(20, 5)], "DISC6": [(20, 7)],
-    "RING_L": [(13, 7), (13, 6), (13, 5), (13, 3), (13, 2), (13, 1)],
-    "RING_R": [(14, 7), (14, 6), (14, 5), (14, 3), (14, 2), (14, 1)],
+    "NEWS": [(12, 3)], "TP": [(12, 2)], "TA_L": [(12, 1)], "BOX_AROUND_TP": [(21, 6)], "L_TO_D": [(21, 5)],
 }
+for _n in range(1, 7):
+    ICON_BITS[f"NUM{_n}"] = [_NUM[_n]]
+    ICON_BITS[f"LEFT{_n}"] = [_LEFT[_n]]
+    ICON_BITS[f"RIGHT{_n}"] = [_RIGHT[_n]]
+    ICON_BITS[f"DISC{_n}"] = [_NUM[_n], _LEFT[_n], _RIGHT[_n]]
 
 
 def parse_cells(text):
@@ -909,7 +916,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     sendLiveText();
   }
 
-  const ICON_NAMES = ['TP','TP_BOX','TA','D','NEWS','DISC1','DISC2','DISC3','DISC4','DISC5','DISC6','RING_L','RING_R'];
+  const ICON_NAMES = ['NEWS','TP','BOX_AROUND_TP','TA_L','L_TO_D','DISC1','DISC2','DISC3','DISC4','DISC5','DISC6'];
   const activeIcons = new Set();
   (function buildIconBar() {
     const bar = document.getElementById('iconBar');

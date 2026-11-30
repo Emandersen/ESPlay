@@ -66,7 +66,7 @@ HTML = r"""<!DOCTYPE html>
    </div>
   </div>
   <div class="card"><h2>2 · Light a whole icon</h2>
-   <div class="small mut">Click a name to light every bit with that name, e.g. TA + D should read TA-D, TP + TP_BOX a boxed TP.</div>
+   <div class="small mut">Click a name to light every bit with that name, TA_L alone reads TA-L; TA_L + L_TO_D reads TA-D. OTHER_12_3 is unidentified: check what it lights.</div>
    <div id="groups"></div>
    <button onclick="lightAllIcons()">All icons</button><button onclick="clearLcd()">Clear</button>
   </div>
@@ -87,18 +87,18 @@ HTML = r"""<!DOCTYPE html>
 <script>
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 // bits that lit something in the manual check, with their provisional names
-const LIT=[[12,3,'NEWS'],[12,2,'TP'],[12,1,'TA'],[21,6,'TP_BOX'],[21,5,'D'],[20,2,'DISC1'],[20,1,'DISC2'],[20,3,'DISC3'],[20,6,'DISC4'],[20,5,'DISC5'],[20,7,'DISC6'],
+const LIT=[[12,3,'OTHER_12_3'],[12,2,'TP'],[12,1,'TA_L'],[21,6,'NEWS'],[21,5,'L_TO_D'],[20,2,'DISC1'],[20,1,'DISC2'],[20,3,'DISC3'],[20,6,'DISC4'],[20,5,'DISC5'],[20,7,'DISC6'],
  [13,7,'RING_L'],[13,6,'RING_L'],[13,5,'RING_L'],[13,3,'RING_L'],[13,2,'RING_L'],[13,1,'RING_L'],
  [14,7,'RING_R'],[14,6,'RING_R'],[14,5,'RING_R'],[14,3,'RING_R'],[14,2,'RING_R'],[14,1,'RING_R']];
 const NOTHING=[[12,0],[13,4],[13,0],[14,4],[14,0],[20,4],[20,0],[21,7],[21,4],[39,7],[39,6],[39,5],[39,4],[39,3],[39,2],[39,1],[39,0]];
-const PRESETS=['TP','TP_BOX','TA','D','NEWS','DISC1','DISC2','DISC3','DISC4','DISC5','DISC6'];
+const PRESETS=['TP','OTHER_12_3','TA_L','L_TO_D','NEWS','DISC1','DISC2','DISC3','DISC4','DISC5','DISC6'];
 let list=[], idx=0, recs={}, ringArmed=false; // recs["byte.bit"] = {name,x,y,angle,r}
 const key=b=>b[0]+'.'+b[1];
 async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:undefined);return r.json();}
 async function lcd(b40){const r=await api('/api/lcd',{bytes:b40});if(!r.ok)$('curWhere').textContent='LCD error: '+(r.error||'dashboard down');return r.ok;}
 function maskOf(pairs){const b=new Array(40).fill(0);pairs.forEach(([by,bt])=>b[by]|=1<<bt);return b;}
 function rebuild(){list=LIT.map(x=>[x[0],x[1]]);if($('allBits').checked)NOTHING.forEach(x=>list.push(x));paint();}
-function nameOf(b){const r=recs[key(b)];if(r&&r.name!==undefined)return r.name;const p=LIT.find(x=>x[0]===b[0]&&x[1]===b[1]);return p?p[2]:'';}
+function nameOf(b){const r=recs[key(b)];return(r&&r.name!==undefined)?r.name:'';}
 function paintRing(){
   const s=$('ring');s.innerHTML='';
   const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);s.appendChild(e);return e;};
@@ -111,10 +111,10 @@ function paint(){
   const done=LIT.filter(x=>nameOf(x)!==''||recs[key(x)]).length;$('prog').textContent=LIT.length+' bits';$('prog').className='chip ok';
   $('presets').innerHTML=PRESETS.map(n=>`<button class="${list[idx]&&nameOf(list[idx])===n?'on':''}" onclick="setName('${n}')">${n}</button>`).join('');
   $('rows').innerHTML=list.map((b,i)=>{const r=recs[key(b)],pos=r&&r.angle!==undefined?(Math.round(r.angle)+'&deg; '+(r.r<0.65?'inner':'outer')):'';
-    return `<tr class="${i===idx?'cur':''}" onclick="gotoBit(${i})"><td>${b[0]}.${b[1]}</td><td><b>${nameOf(b)||'(nothing)'}</b></td><td>${pos}</td></tr>`;}).join('');
+    return `<tr class="${i===idx?'cur':''}" onclick="gotoBit(${i})"><td>${b[0]}.${b[1]}</td><td><b>${nameOf(b)||'(not named yet)'}</b></td><td>${pos}</td></tr>`;}).join('');
   const names=[...new Set(list.map(nameOf).filter(Boolean))];
   $('groups').innerHTML=names.map(n=>`<button onclick="lightGroup('${n.replace(/'/g,'')}')">${n} (${list.filter(b=>nameOf(b)===n).length})</button>`).join('');
-  const cur=list[idx];if(cur){$('curName').textContent='Bit '+cur[0]+'.'+cur[1]+'  ('+(idx+1)+' of '+list.length+')';$('curWhere').textContent='Now named: '+(nameOf(cur)||'(nothing)');}
+  const cur=list[idx];if(cur){$('curName').textContent='Bit '+cur[0]+'.'+cur[1]+'  ('+(idx+1)+' of '+list.length+')';$('curWhere').textContent='Now named: '+(nameOf(cur)||'(not named yet)');}
   paintRing();
 }
 async function lightCur(){const b=list[idx];if(b)await lcd(maskOf([b]));}
