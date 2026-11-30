@@ -38,14 +38,14 @@ Pins `A1–A8` sit in a separate 8-pin speaker insert; pins `A9–A16` sit in th
 
 | Pin | Function (Mk4) | Mk4 FL colour | Gauge | Galaxy 2010 colour (`H`) | Expected (car side, radio unplugged) | Replacement system (`Board 1 / Board 2`) | Measured on this car |
 |---|---|---|---|---|---|---|---|
-| `A1` | Rear right speaker + | `BN/WH` | `1.0 mm²` `[I]` | brown/white | `3–6 Ω` to `A5` | Board 1 `TAS5825M` RR+ | |
-| `A2` | Front right speaker + | `WH/VT` | `1.0 mm²` `[I]` | purple/white | `3–6 Ω` to `A6` | Board 1 `TAS5825M` RF+ | |
-| `A3` | Front left speaker + | `WH` | `1.0 mm²` `[I]` | white | `3–6 Ω` to `A7` | Board 1 `TAS5825M` LF+ | |
-| `A4` | Rear left speaker + | `BN/GN` | `1.0 mm²` `[I]` | brown/green | `3–6 Ω` to `A8` | Board 1 `TAS5825M` LR+ | |
-| `A5` | Rear right speaker − | `BN/BU` | `1.0 mm²` `[I]` | brown/blue | | Board 1 `TAS5825M` RR− | |
-| `A6` | Front right speaker − | `WH/OG` | `1.0 mm²` `[I]` | orange/white | | Board 1 `TAS5825M` RF− | |
-| `A7` | Front left speaker − | `WH/BN` | `1.0 mm²` `[I]` | white/brown | | Board 1 `TAS5825M` LF− | |
-| `A8` | Rear left speaker − | `BN/YE` | `1.0 mm²` `[I]` | brown/yellow | | Board 1 `TAS5825M` LR− | |
+| `A1` | Rear right speaker + | `BN/WH` | `1.0 mm²` `[I]` | brown/white | `3–6 Ω` to `A5` | Board 1 `TAS5830` RR+ | |
+| `A2` | Front right speaker + | `WH/VT` | `1.0 mm²` `[I]` | purple/white | `3–6 Ω` to `A6` | Board 1 `TAS5830` RF+ | |
+| `A3` | Front left speaker + | `WH` | `1.0 mm²` `[I]` | white | `3–6 Ω` to `A7` | Board 1 `TAS5830` LF+ | |
+| `A4` | Rear left speaker + | `BN/GN` | `1.0 mm²` `[I]` | brown/green | `3–6 Ω` to `A8` | Board 1 `TAS5830` LR+ | |
+| `A5` | Rear right speaker − | `BN/BU` | `1.0 mm²` `[I]` | brown/blue | | Board 1 `TAS5830` RR− | |
+| `A6` | Front right speaker − | `WH/OG` | `1.0 mm²` `[I]` | orange/white | | Board 1 `TAS5830` RF− | |
+| `A7` | Front left speaker − | `WH/BN` | `1.0 mm²` `[I]` | white/brown | | Board 1 `TAS5830` LF− | |
+| `A8` | Rear left speaker − | `BN/YE` | `1.0 mm²` `[I]` | brown/yellow | | Board 1 `TAS5830` LR− | |
 | `A9` | **MM-CAN High**, 125 kbps | `BU/GY` | `0.35 mm²` `[S]` | blue/white | `~2.5 V` live; `~60 Ω` to `A10` unpowered | Board 2 CAN transceiver `CANH` | |
 | `A10` | **MM-CAN Low**, 125 kbps | `VT/GY` | `0.35 mm²` `[S]` | purple | `~2.5 V` live | Board 2 CAN transceiver `CANL` | |
 | `A11` | Ground, signal | `BK/BU` | unknown | black/blue | `0 Ω` to chassis | Common ground | **Confirmed GND, wire `BK/BU` `[M, 2026-11-25]`** |

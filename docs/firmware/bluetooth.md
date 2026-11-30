@@ -8,7 +8,7 @@ Classic Bluetooth audio streaming, track metadata, and hands-free call handling 
 
 | Profile | MCU | Role | ESP-IDF Implementation |
 |---|---|---|---|
-| **`A2DP` sink** | `ESP32 #1` (Board 1) | Stereo music streaming from phone → `I2S0` (`4× TI TAS5825M` + `PCM5122` Sub DAC) | ESP-IDF Bluedroid `A2DP` sink / `walinsky/a2dpSinkHfpClient` `[S]` |
+| **`A2DP` sink** | `ESP32 #1` (Board 1) | Stereo music streaming from phone → `I2S0` (`4× TI TAS5830` + `PCM5122` Sub DAC) | ESP-IDF Bluedroid `A2DP` sink / `walinsky/a2dpSinkHfpClient` `[S]` |
 | **`AVRCP`** | `ESP32 #1` (Board 1) | Play/pause/skip transport control + track title/artist/album metadata (forwarded over UART to `ESP32 #2` for the red LCD & Convers+) | ESP-IDF Bluedroid `AVRCP` `[S]` |
 | **`HFP` client** | `ESP32 #1` (Board 1) | Hands-free calls: answer, reject, dial, caller ID, voice assistant (`BVRA`), `I2S1` microphone input | ESP-IDF `esp_hf_client_*` `[S]` |
 | **`PBAP`** | `ESP32 #1` (Board 1) | Phonebook contact lookup for incoming caller names | `walinsky` component `[S]` |

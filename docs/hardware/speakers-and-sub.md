@@ -21,14 +21,14 @@ The vehicle has a 2-way component speaker set (165 mm woofer + upper door tweete
 
 ## Target 8 + 1 active audio system (`2026-11-28`)
 
-All **8 door speakers are driven actively** (eliminating passive crossover losses) by **Board 1's on-board `4×` stereo digital-input Class-D DSP amplifier ICs (`8 channels`, design target up to `50 W` per channel as music peaks with the candidate `TAS5828M`; the `TAS5825M` fallback gives about `30 W`; see [Audio and DSP](audio-dsp.md#output-power-what-the-chips-can-deliver))**, while the **12" JBL CS1214 trunk subwoofer (`250 W RMS`)** is fed by **Board 1's `TI PCM5122/5142` Smart Subwoofer DAC → Sub RCA Line-Out** (`8 + 1 = 9 active channels total`):
+All **8 door speakers are driven actively** (eliminating passive crossover losses) by **Board 1's on-board `4×` stereo digital-input Class-D DSP amplifier ICs (`8 channels`, design target up to `50 W` per channel as music peaks with the `TI TAS5830`, rated `65 W` per channel at `26 V`; see [Audio and DSP](audio-dsp.md#output-power-what-the-chips-can-deliver))**, while the **12" JBL CS1214 trunk subwoofer (`250 W RMS`)** is fed by **Board 1's `TI PCM5122/5142` Smart Subwoofer DAC → Sub RCA Line-Out** (`8 + 1 = 9 active channels total`):
 
 | Channel | Amplifier / Output on Board 1 | Driver & DSP Processing |
 |---|---|---|
-| **1 & 2** | `TAS5825M #1` (`I²C 0x4C`) | **Front Left Tweeter** & **Front Right Tweeter** (`~2.5 kHz` 24 dB/oct High-Pass + 15-band EQ + time alignment + AGL tweeter limiter) |
-| **3 & 4** | `TAS5825M #2` (`I²C 0x4D`) | **Front Left Woofer** & **Front Right Woofer** (`165 mm`, `~80 Hz – 2.5 kHz` Band-Pass + 15-band EQ + time alignment) |
-| **5 & 6** | `TAS5825M #3` (`I²C 0x4E`) | **Rear Left Tweeter** & **Rear Right Tweeter** (`~2.5 kHz` 24 dB/oct High-Pass + 15-band EQ + rear fader) |
-| **7 & 8** | `TAS5825M #4` (`I²C 0x4F`) | **Rear Left Woofer** & **Rear Right Woofer** (`165 mm`, `~80 Hz – 2.5 kHz` Band-Pass + 15-band EQ + rear fader) |
+| **1 & 2** | `TAS5830 #1` (`I²C 0x60`) | **Front Left Tweeter** & **Front Right Tweeter** (`~2.5 kHz` 24 dB/oct High-Pass + 15-band EQ + time alignment + AGL tweeter limiter) |
+| **3 & 4** | `TAS5830 #2` (`I²C 0x61`) | **Front Left Woofer** & **Front Right Woofer** (`165 mm`, `~80 Hz – 2.5 kHz` Band-Pass + 15-band EQ + time alignment) |
+| **5 & 6** | `TAS5830 #3` (`I²C 0x62`) | **Rear Left Tweeter** & **Rear Right Tweeter** (`~2.5 kHz` 24 dB/oct High-Pass + 15-band EQ + rear fader) |
+| **7 & 8** | `TAS5830 #4` (`I²C 0x63`) | **Rear Left Woofer** & **Rear Right Woofer** (`165 mm`, `~80 Hz – 2.5 kHz` Band-Pass + 15-band EQ + rear fader) |
 | **9 (`Sub RCA`)** | `PCM5122 / PCM5142` (`I²C 0x4A`, `2.1 V RMS` Sub RCA out) | **Trunk Subwoofer (`JBL CS1214` 12" sealed, external `≥ 250 W RMS` mono amp)** — digital low-pass (`40–150 Hz`), subsonic high-pass (`15–35 Hz`), phase (`0°/180°`), and bass level modulated digitally on the Sub RCA stage |
 
 *(Staged wiring advantage: before dedicated tweeter wires are pulled into the doors, Board 1 can drive the 4 stock `Quadlock A1–A8` speaker pairs in 4-channel mode + Sub RCA simply by selecting a 4-channel crossover preset in `ESP32 #2`'s Wi-Fi Web UI at `http://192.168.4.1`.)*

@@ -57,18 +57,18 @@ The Board 2 table below keeps the earlier plan (encoder on `GPIO 34/35` `PCNT`, 
 
 | Function | GPIO | Notes |
 |---|---|---|
-| `I2S0` BCLK → `1..4× TAS5825M` & `PCM5122` Sub DAC (or bench `PCM5102A`) | 26 | 3-wire stereo `I2S0` master (no MCLK needed; chips use internal PLL from BCLK `[S]`) |
-| `I2S0` WS / LRCK | 25 | Shared across all `TAS5825M` amps + `PCM5122` Sub DAC |
+| `I2S0` BCLK → `1..4× TAS5830` & `PCM5122` Sub DAC (or bench `PCM5102A`) | 26 | 3-wire stereo `I2S0` master (no MCLK needed; chips use internal PLL from BCLK `[S]`) |
+| `I2S0` WS / LRCK | 25 | Shared across all `TAS5830` amps + `PCM5122` Sub DAC |
 | `I2S0` DOUT | 13 | Shared stereo PCM data out |
 | `I2S1` BCLK (Mic) | 32 | Digital `I²S` microphone (`INMP441`) or `I²S` mic ADC |
 | `I2S1` WS (Mic) | 33 | |
 | `I2S1` DIN (Mic data in) | 35 | Input only, fits a mic |
-| `I²C` SDA (DSP/Amp control: `TAS5825M` `0x4C..0x4F` + `PCM5122` `0x4A`) | 21 | Configures 8-ch active crossovers, 15-band EQ, delays, limiters & Sub RCA modulation |
+| `I²C` SDA (DSP/Amp control: `TAS5830` `0x60..0x63` + `PCM5122` `0x4A`) | 21 | Configures 8-ch active crossovers, 15-band EQ, delays, limiters & Sub RCA modulation |
 | `I²C` SCL | 22 | |
 | Inter-board `UART2` RX ← `ESP32 #2` (Board 2) | 18 | Receives volume/DSP/EQ updates, button actions & track commands from Board 2 |
 | Inter-board `UART2` TX → `ESP32 #2` (Board 2) | 19 | Sends `AVRCP` track title/artist, call status & amp telemetry to Board 2 |
 | Amp `/PDN` / Mute & Sub Amp Remote enable | 12 | 10 kΩ pull-down keeps amps muted/off at boot **and** satisfies the MTDI boot strap (`GPIO12 = 0`) `[S]` |
-| Amp `/FAULT` & `/WARN` sense ← `TAS5825M` | 34 | Input-only monitor for thermal/clipping warning |
+| Amp `/FAULT` & `/WARN` sense ← `TAS5830` | 34 | Input-only monitor for thermal/clipping warning |
 
 ### Board 2 — `ESP32 #2` (Faceplate `J1`, Car Extremities, Wi-Fi/BLE Config Host & Extension Bus)
 
