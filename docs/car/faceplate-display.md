@@ -121,7 +121,7 @@ With the main board unplugged, an open-circuit check of `J1-9..12` read at most 
 
 The `PCF8576`-class driver has 40 bytes of RAM, which this document treats as 80 nibbles `n[0..79]` written as a hex string (two hex digits per byte, so `n[2k]` is the high nibble of byte `k`).
 
-**Character cells `[M]`.** There are **12** 14-segment cells (earlier notes said 11), each using five nibbles `N0..N4`:
+**Cell-to-nibble layout `[M]`.** There are **12** 14-segment cells (earlier notes said 11), each using five nibbles `N0..N4`:
 
 | Cell | Nibbles | Order |
 |---|---|---|
@@ -138,15 +138,45 @@ The `PCF8576`-class driver has 40 bytes of RAM, which this document treats as 80
 | C11 | `n[48:53]` | forward |
 | C12 | `n[43:48]` | forward |
 
-**Clock `[M]` for the position, `[I]` for the digit tables.** The clock is four 7-segment digits in bytes `15..19` (`n[30:40]`), and the colon is byte 17 bit `0x40`, which blinks at 1 Hz in car frames. The digit tables in `faceplate_dashboard.py` are partly guessed and still need a check on the glass.
+**Manual bit check `[M]`, 2026-11-30.** All 320 RAM bits were lit one at a time on the real glass and judged by eye (tool: `probe/faceplate-emu/tools/lcd_manual_calibrator.py`, raw verdicts in `analysis/lcd_manual_map_2026-11-30.json`). Result: 193 bits lit what the tool expected, 98 lit nothing, and 29 lit something other than expected. A "correct" verdict means the bit lights something inside the expected character, icon or digit. It does not prove which physical segment of a character it is, so the segment names below stay `[I]`.
 
-**Segment bit meaning per nibble `[I]`.** `N0`: `4`=B, `2`=C, `8`=decimal point. `N1`: `8`=M, `4`=J, `2`=G2. `N2`: `8`=I, `4`=A, `2`=dot. `N3`: `8`=K, `4`=H, `2`=G1. `N4`: `8`=D, `4`=F, `2`=E. A full cell of `6EEEE` lights all 14 segments.
+**Character cells `[M]`.** In every one of the 12 cells, the same 14 bits each light one segment, and the value-`1` bit of each nibble (`N0..N4`) lights nothing. The bit meaning per nibble is: `N0`: `4`=B, `2`=C. `N1`: `8`=M, `4`=J, `2`=G2. `N2`: `8`=I, `4`=A, `2`=L. `N3`: `8`=K, `4`=H, `2`=G1. `N4`: `8`=D, `4`=F, `2`=E. These names are `[I]` until the individual segments are located on the glass, and a full cell is `6EEEE`.
 
-**Font `[I]`, partly `[U]`.** The table is `FONT_14SEG` in `faceplate_dashboard.py`. Letters and digits are photographed against the factory strings but several glyphs (`I`, `J`, `K`, `Q`, `W`, `X`, `Z` and most punctuation) are guesses. `Y` was wrong (`04048` drew a floating V over an underscore) and was fixed to `04240` on 2026-11-30, with a visual check still pending. Lowercase glyphs were tried and looked poor, so the display is uppercase only, matching the factory firmware.
+**Dots, commas and colons `[M]`.** The `8` bit of `N0` is a punctuation mark after the character, and it exists only in some cells:
 
-**Status icons `[U]`.** The glass also has TP, TA-D/TA-L, NEWS and round badges, but none of their bits are mapped yet. 192 of the 320 bits are accounted for (12 × 14 character segments plus 24 clock segments), leaving 133 candidate bits for the camera calibrator. A car capture hint `[I]`: byte 12 bit `0x02` was ON until the `TA` button press in capture `#42`, so it may be the TA icon. Public search found no published segment map for `VP7S7F-ASY105A-AB` / `MAJ050T001A` and no all-segments self-test in the stock firmware (presets `1+6` only show version and serial) `[S, weak]`.
+| Cell | Result |
+|---|---|
+| C1 | a dot (marked correct) |
+| C3, C7, C8 | a comma right after the character |
+| C9, C10 | a colon right after the character |
+| C2, C4, C5, C6, C11, C12 | nothing lights |
 
-**Open:** run the camera calibrator, map every icon to `(byte, bit)`, confirm the clock digit table and the guessed glyphs, then record the result here.
+**Clock `[M]`.** The clock is bytes `15..19`. Digit 1 (hours tens) has three bits: byte 15 bits 7, 6, 5. Digits 2 and 4 each use seven bits: byte 15 / 18 bits 3 and 1 (E and F), and byte 16 / 19 bits 7, 6, 5, 3, 1 (D, A, G, C, B), which matches the guessed layout. Digit 3 uses byte 17 bits 7, 5, 3, 2, 1 and byte 18 bits 7, 5. The colon is byte 17 bit 6, and it blinks at 1 Hz in car frames. The remaining clock bits light nothing. The digit tables in `faceplate_dashboard.py` still have to be checked against this list `[U]`.
+
+**Status icons `[M]`.** These are the bits the 2026-11-30 check found. Wording is taken from the notes typed during the check:
+
+| Bit | What lights |
+|---|---|
+| byte 12 bit 3 | `NEWS` text |
+| byte 12 bit 2 | `TP` text |
+| byte 12 bit 1 | `TA-L` text (the `TA` and the `L`) |
+| byte 21 bit 6 | square box around `TP` |
+| byte 21 bit 5 | right half of the `D` in `TA-D` |
+| byte 20 bits 2, 1, 3 | numbers `1`, `2`, `3` inside the round icon (top-left, middle-left, lowest-left) |
+| byte 20 bits 6, 5, 7 | numbers `4`, `5`, `6` inside the round icon (top-right, middle-right, lowest-right) |
+| byte 13 bit 7, 6, 5 | half-circle pieces of the round icon, lowest-left, top-left, middle-left (as typed in the check) |
+| byte 13 bit 3, 2, 1 | half-circle pieces on the left side of the round icon, lowest-left, top-left, middle-left |
+| byte 14 bit 7 | half-circle piece, lowest, on the right, curving to the right |
+| byte 14 bit 6, 5 | half-circle pieces, top and middle, on the right, curving to the left |
+| byte 14 bit 3, 2, 1 | half-circle pieces, lowest, top and middle, on the right, curving to the right |
+
+The notes for the `byte 13` and `byte 14` pieces were typed quickly (two bits are both described as "lowest, to the right"), so how these twelve pieces fit together into the ring is still to be confirmed by lighting them in groups `[U]`. All other bits in the icon bytes (`byte 12` bit 0, `byte 13` and `14` bits 4 and 0, `byte 20` bits 4 and 0, `byte 21` bits 7 and 4) and all of `byte 39` light nothing.
+
+**Font `[I]`, partly `[U]`.** The table is `FONT_14SEG` in `faceplate_dashboard.py`. Letters and digits are photographed against the factory strings, but several glyphs (`I`, `J`, `K`, `Q`, `W`, `X`, `Z` and most punctuation) are guesses. `Y` was wrong (`04048` drew a floating V over an underscore) and was fixed to `04240` on 2026-11-30, with a visual check still pending. Lowercase glyphs looked poor, so the display is uppercase only, matching the factory firmware.
+
+**Camera approach dropped.** An automatic camera sweep (`lcd_camera_calibrator.py`) was tried first. The laptop camera was out of focus at the distance used and the full backlight washed out the contrast, so the manual check replaced it.
+
+**Open:** locate each of the 14 segment bits of a character on the glass (top bar, middle bar and so on) so every glyph can be drawn exactly, confirm how the round-icon pieces combine, and check the clock digit tables against the list above.
 
 ## CAN illumination integration
 
