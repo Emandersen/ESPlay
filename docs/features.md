@@ -7,7 +7,7 @@
 | Rank | Feature | Hardware / Protocol Path | Notes |
 |---|---|---|---|
 | 1 | **Clock and date on the stock red display** | Phone time via Bluetooth / BLE, rendered on the 4-digit 7-segment clock section of the `PCF8576` display (`0x70` I²C, payload bytes `15..19` with blinking colon bit `0x40` at byte `17`) | Display protocol decoded `2026-11-28 [M]` |
-| 2 | **Track title and artist on the faceplate** | `AVRCP` metadata from `ESP32 #1` sent over UART to `ESP32 #2` and scrolled across the 11× 14-segment alphanumeric starburst character cells (`0x70` I²C) | Character bitmap mapped during Phase 2 bench bring-up |
+| 2 | **Track title and artist on the faceplate** | `AVRCP` metadata from `ESP32 #1` sent over UART to `ESP32 #2` and scrolled across the 12× 14-segment alphanumeric starburst character cells (`0x70` I²C) | Character bitmap mapped during Phase 2 bench bring-up |
 | 3 | **Hands-free caller ID and answer/reject buttons** | `HFP` call control on `ESP32 #1` (`PBAP` for contact names); faceplate `PHONE_ANS (📞)` (`80-40-00-00-01-41`) and `PHONE_END (📵)` (`80-40-00-00-02-42`) decoded on `J1-9/10` | Tested on bench and road |
 | 4 | **Steering-wheel audio controls (`SWC`)** | `Quadlock B6/B8` resistor ladder read by `ESP32 #2` on `ADC1` (`GPIO 39`) | Mondeo Mk4 audio SWC buttons use an analogue ladder rather than CAN `[S, community]` |
 | 5 | **Browser-based Wi-Fi DSP tuning GUI & BLE control** | Hosted on `ESP32 #2` (`http://192.168.4.1` + BLE GATT), configuring Board 1's `4× TI TAS5825M` 8-channel DSP amplifiers and `TI PCM5122` Sub RCA DAC over `UART / I²C` | Completely isolated from `ESP32 #1`'s Bluetooth audio radio |

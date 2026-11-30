@@ -4,6 +4,8 @@
 
 ## When needed (Measured 2026-11-27/28: 4 I²C lines are 4.9 V, rotary dial & IRQ are 3.3 V [M])
 
+**Bench update 2026-11-30 `[M]`:** with the main board unplugged and `J1-3` fed `3.3 V` from the ESP32, an open-circuit check of `J1-9..12` read at most `3.3 V`, and the faceplate ran correctly with the ESP32 GPIOs wired straight to `J1` using internal pull-ups. The `4.9 V` figures below came from pull-ups on the stock main board. So no level shifters are needed while the ESP32 powers `IC1` at `3.3 V`. Whether the final PCB keeps shifters depends on the supply chosen for `J1-3` and is still open `[U]`; the text below is the earlier plan.
+
 ESP32 pins are 3.3 V and **not 5 V tolerant**: max input VDD + 0.3 V ≈ 3.6 V [S] ESP32 datasheet v5.3 Table 5-3 ([ESP32](esp32.md#electrical-limits-esp32-d0wd-v3)).
 
 **Measured on this car's Ford 6000CD faceplate `J1` connector (2026-11-27/28 [M], [Faceplate log](../logs/faceplate-log.md#connector-pin-table)):**

@@ -36,6 +36,21 @@ Per-pin current: design ≤ 10 mA per GPIO [I] (datasheet capability ≈ 40 mA s
 
 I2S MCLK: on the classic ESP32 it can only be output on GPIO0, 1 or 3 [S] [ESP-IDF I2S](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2s.html), and all three are reserved above. So any DAC/codec/DSP must run without MCLK from the ESP32 (PCM5102A: internal PLL from BCK [S]; DSP/codec boards: own crystal or ASRC). See [Audio and DSP](../hardware/audio-dsp.md#clocking-who-is-i2s-master).
 
+## Bench GPIOs used for the faceplate (2026-11-30) `[M]`
+
+The bench firmware `probe/faceplate-emu` works with these pins, all at `3.3 V` with internal pull-ups and no shifters:
+
+| Function | GPIO |
+|---|---|
+| `IC1` SDA / SCL (`J1-9` / `J1-10`, ESP32 is I²C slave) | 18 / 19 |
+| `IC1` IRQ (`J1-13`) | 23 |
+| `J1-4` sense | 27 |
+| Display SDA / SCL (`J1-11` / `J1-12`) | 21 / 22 |
+| Encoder A / B (`J1-6` / `J1-7`) | 32 / 33 |
+| Knob push (`J1-8`), once the wire is re-soldered | 25 (planned) `[I]` |
+
+The Board 2 table below keeps the earlier plan (encoder on `GPIO 34/35` `PCNT`, push on `32`, `GPIO 27` as CAN TX). `GPIO 27` and `GPIO 32/33` clash between the bench layout and that plan, so one of them has to change before the final PCB `[U]`.
+
 ## Proposed assignment (Dual-ESP32 Split across Board 1 and Board 2)
 
 ### Board 1 — `ESP32 #1` (Audio, Classic BT Audio, Mic & DSP/Amp Core)

@@ -92,7 +92,7 @@ Labels: <span class="tag M">M</span> measured on this car/radio · <span class="
   <text x="692" y="199" font-weight="700">Display module (6-pin)</text>
   <text x="692" y="217">VP7S7F-ASY105A-AB</text>
   <text x="692" y="235" class="mut">PCF8576-class I²C @ 0x70 [M]</text>
-  <text x="692" y="253" class="mut">11× 14-seg + 4× 7-seg [M]</text>
+  <text x="692" y="253" class="mut">12× 14-seg + 4× 7-seg [M]</text>
   <text x="240" y="15" class="mut">14-wire ribbon → J1 (red = pin 1, straight-through; all 14 pins decoded 2026-11-28)</text>
   <path class="ic" d="M215 95 H450"/><text x="225" y="89">J1-9 (SDA), J1-10 (SCL) 4.9 V, J1-13 (IRQ) 3.3 V, J1-4 (4.3 V idle)</text>
   <path class="w" d="M215 122 H450"/><text x="225" y="116">J1-3 → IC1 VDD (3.07 V steady) [M]</text>
@@ -124,6 +124,7 @@ Labels: <span class="tag M">M</span> measured on this car/radio · <span class="
 <div class="scroll"><table>
 <tr><th>#</th><th>Phase</th><th>Task</th><th>Status</th></tr>
 <tr><td>1</td><td>Phase 1</td><td>In-car <code>J1</code> DC voltage checks (2026-11-27) + 189 logic analyzer captures across all 27 controls &amp; dimmer sweep (2026-11-28)</td><td><span class="pill ok">done 11-28</span></td></tr>
+<tr><td>2b</td><td>Phase 2</td><td>First ESP32 bench bring-up of the faceplate: LCD text, all 25 buttons, knob rotation and both dimmers work with no level shifters (<code>probe/faceplate-emu</code>). <code>IC1</code> is the only SCL master; dimmer byte 2 = buttons, byte 3 = LCD; LCD has 12 character cells. Open: status icon mapping (camera calibrator), knob push (re-solder <code>J1-8</code>), clock digits and glyph checks</td><td><span class="pill ok">done 11-30</span> (icons open)</td></tr>
 <tr><td>2</td><td>Phase 1</td><td>Decode Display I²C (<code>0x70</code>, 52 bytes), <code>IC1</code> Button/Dimmer I²C (<code>0x80/0x81</code>, 6 bytes + checksum), and Rotary Encoder (<code>J1-6/7/8</code>)</td><td><span class="pill ok">done 11-28</span></td></tr>
 <tr><td>3</td><td>Phase 2</td><td><b>Bench Faceplate Emulation:</b> Unplug 14-wire ribbon from stock main board (keep main board intact for Phase 3 CAN capture!), power faceplate on desk (<code>J1-3</code> = 3.3 V, <code>J1-5</code> = current-limited 12 V LED supply), drive <code>J1-11/12</code> &amp; <code>J1-9/10/13</code> from <code>ESP32 #2</code>, read all 25 buttons + rotary dial, and map the 40-byte 14-segment character font</td><td><span class="pill warn">next</span></td></tr>
 <tr><td>4</td><td>Phase 2</td><td>Measure radio cavity &amp; chassis dimensions (width, height, depth, rear heatsink mounting holes, and Quadlock alignment)</td><td><span class="pill warn">to do</span></td></tr>

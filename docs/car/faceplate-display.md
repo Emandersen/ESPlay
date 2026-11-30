@@ -10,7 +10,7 @@ The replacement architecture retains only the **stock faceplate PCB, red segment
 |---|---|
 | Public teardown, schematic, flex pinout, display driver, or protocol for any Mk4-era Ford faceplate (6000 CD, Sony, FX) | **None published** `[S, absence across MK4-Wiki, MicroHacker, GitHub, TalkFord, FordOwnersClub, Elektrotanya]`. MK4-Wiki's 6000 CD "Komponenten" page was empty, and MicroHacker noted the FX/NX mainboard-to-front-panel link remained undecoded `[S,` [MH t=127](https://microhacker.denkdose.de/viewtopic.php?t=127&start=20)`]` |
 | Manufacturer schematics | Visteon did not release service schematics for the Mk4 6000 CD generation (`BS7T-18C815-xx`) `[S]` |
-| Faceplate construction | Separate front PCB connected to the main board via a flat ribbon cable, with micro-switches and green backlight LEDs behind the buttons `[S,` [fordownersclub 37190](https://www.fordownersclub.com/forums/topic/37190-amfm-button-does-not-work-on-my-mondeo-6000cd-stereo/)`]` |
+| Faceplate construction | Separate front PCB connected to the main board via a flat ribbon cable, with micro-switches and backlight LEDs behind the buttons `[S,` [fordownersclub 37190](https://www.fordownersclub.com/forums/topic/37190-amfm-button-does-not-work-on-my-mondeo-6000cd-stereo/)`]` |
 
 ## Comparison with an older Galaxy Mk3 6000 CD teardown
 
@@ -77,27 +77,85 @@ All three faceplate communication paths were **100% decoded from 189 in-car logi
 1. **Display Module Bus (`J1-11 SDA`, `J1-12 SCL`, `4.9 V`, `~125 kHz` I²C) `[M]`:**
    - Every display update is a **52-byte I²C write transaction (`469` clock pulses = `938` clock edges, `~3.75 ms`)** to **slave address `0x70` (`7-bit 0x38` Write — standard NXP `PCF8576C` / `PCA8576C` / `PCF85176` 40×4 universal LCD segment driver address `[S]`)**.
    - **12-byte fixed command header:** `70 80 C8 80 00 80 E0 80 F8 80 F0 40` (`0xC8` = Mode Set 1:4 mux, 1/3 bias, display enabled; `0x00` = data pointer 0; `0xE0` = device select 0; `0xF8 / 0xF0` = bank/blink control; `0x40` = final command byte with continuation bit `0`, followed by 40 bytes of display RAM).
-   - **40-byte segment bitmap payload:** drives the **11× 14-segment alphanumeric starburst character cells** on the left, the **4-digit 7-segment clock** on the right (payload bytes `15..19`, with byte `17` bit `0x40` toggling once per second for the blinking colon `:`), and the status icons.
+   - **40-byte segment bitmap payload:** drives the **12× 14-segment alphanumeric starburst character cells** (corrected from 11 on 2026-11-30, see [LCD RAM layout](#lcd-ram-layout-bench-decode-2026-11-30)), the **4-digit 7-segment clock** (payload bytes `15..19`, with byte `17` bit `0x40` toggling once per second for the blinking colon `:`), and the status icons.
 2. **Faceplate `IC1` Button & Illumination Bus (`J1-9 SDA`, `J1-10 SCL` at `4.9 V`, `J1-13 IRQ` active-LOW at `3.3 V`, `~2.4 kHz` software I²C) `[M]`:**
    - Every transaction is **6 bytes (`[Addr, Cmd, D0, D1, D2, Chk]`, `55` clock pulses = `110` clock edges, `~22.5 ms`)** with an exact 8-bit sum checksum `Chk = (Cmd + D0 + D1 + D2) & 0xFF`.
    - **24 matrix pushbuttons (`80-40-<B0>-<B1>-<B2>-<Chk>`):** each button sets a single bit in the 24-bit bitmap `B0..B2` (`B0`: `0x80`=`KEY_2`, `0x40`=`KEY_1`, `0x20`=`CLOCK`, `0x10`=`CD/AUX`, `0x08`=`KEY_3`, `0x04`=`KEY_6`, `0x02`=`KEY_5`, `0x01`=`TA`; `B1`: `0x80`=`RADIO`, `0x40`=`KEY_4`, `0x20`=`KEY_9`, `0x10`=`KEY_STAR`, `0x08`=`RIGHT 3`, `0x04`=`SOUND`, `0x02`=`KEY_7`, `0x01`=`SEEK_NEXT`; `B2`: `0x80`=`SEEK_PREV`, `0x40`=`RIGHT 4`, `0x20`=`MENU`, `0x10`=`KEY_8`, `0x08`=`KEY_HASH`, `0x04`=`KEY_0`, `0x02`=`PHONE_END`, `0x01`=`PHONE_ANS`).
    - **Top `EJECT` button:** `80-43-00-00-00-43`; **Button release (all keys up):** `80-40-00-00-00-40`; **Periodic `IC1` heartbeat (~1 s):** `80-22-07-02-08-33`.
    - **Main board → `IC1` transactions (main board pulls `J1-13 IRQ` LOW `~300 µs` before START, releases HIGH after STOP):**
      - **Key ACK:** `81-70-00-00-00-70` (sent `~36 ms` after a button-down frame).
-     - **Illumination & Power State (~1 s & on dimmer changes):** `81-50-<DispPWM>-<BtnPWM>-<State>-<Chk>` (`<DispPWM>` = `0x1E` daytime / `0x1D` lights on max / `0x05..0x0C` dimmer sweep; `<BtnPWM>` = `0x64` daytime / `0x62` lights on max / `0x12..0x2A` dimmer sweep; `<State>` = `0x1F` Radio ON, `0x13` Radio OFF/standby).
+     - **Illumination & Power State (~1 s & on dimmer changes):** `81-50-<DispPWM>-<BtnPWM>-<State>-<Chk>` (byte 2 = `0x1E` daytime / `0x1D` lights on max / `0x05..0x0C` dimmer sweep; byte 3 = `0x64` daytime / `0x62` lights on max / `0x12..0x2A` dimmer sweep; `<State>` = `0x1F` Radio ON, `0x13` Radio OFF/standby). **Role correction `[M, 2026-11-30 bench]`:** byte 2 (`0x00..0x1E`) dims the **button backlight LEDs** and byte 3 (`0x00..0x64`) dims the **red LCD backlight**. The in-car captures moved both bytes together with the dash dimmer, so they were first inferred the other way round `[I]`.
    - **`J1-4 (Brown, IC1 PTB4, 4.3 V)`:** stayed 100% steady HIGH (`0 edges` across all 38 Run C captures).
 3. **Center Rotary Volume Knob (`J1-6 Green`, `J1-7 Red`, `J1-8 Red-up`) `[M/I]`:**
    - Bypasses `IC1` completely: **`J1-6 (Green)` = Quadrature Phase A** and **`J1-7 (Red)` = Quadrature Phase B** (`3.07 V` weak pull-ups on the main board; switch to GND for `12–24 ms` per detent when rotated) `[M]`.
    - **`J1-8 (Red-up)` = Push Switch (`ON/OFF`)** `[I]` (pressing it caused the main board to send standby command `81-50-1E-64-13-E5`). Because `J1-6/7/8` are passive mechanical contacts to GND, the ESP32 reads them directly at `3.3 V` with `10 kΩ` pull-ups and zero 5 V level shifters.
 
+## Bench bring-up with the ESP32 (2026-11-30)
+
+The faceplate was driven from an ESP32 for the first time on the desk, with the stock main board unplugged. The firmware and tools live in `probe/faceplate-emu/` (`main/main.c`, `tools/faceplate_dashboard.py`, `tools/lcd_camera_calibrator.py`).
+
+**Wiring that worked `[M]`.** A 12 V supply goes to `J1-5` only, with its negative lead on `J1-14`. The ESP32 `3V3` pin feeds `J1-3` (`IC1` VDD) and the ESP32 `GND` goes to `J1-2`. Signals run straight to GPIOs with the ESP32's internal pull-ups, with no external resistors and no level shifters:
+
+| J1 pin | Wire | ESP32 GPIO | Role |
+|---|---|---|---|
+| 9 | white | 18 | `IC1` SDA (ESP32 is I²C slave) |
+| 10 | yellow | 19 | `IC1` SCL (driven by `IC1`) |
+| 13 | orange | 23 | IRQ, ESP32 pulls LOW to request a transaction |
+| 4 | brown | 27 | `IC1` `PTB4`, input, reads steady HIGH |
+| 11 | blue | 21 | display SDA (ESP32 is master, address `0x70`) |
+| 12 | blue (up) | 22 | display SCL |
+| 6 | green | 32 | encoder phase A |
+| 7 | red | 33 | encoder phase B |
+
+With the main board unplugged, an open-circuit check of `J1-9..12` read at most `3.3 V`. The `4.9 V` seen in the car therefore came from pull-ups on the main board, not from the faceplate `[M]`. Power order: ground first, then USB, then 12 V.
+
+**What this changes in the earlier decode:**
+
+- **`IC1` is the only SCL master on `J1-9/10`.** After the ESP32 pulls `J1-13` LOW, `IC1` starts a transaction. Address byte `0x81` means `IC1` reads five bytes from the ESP32 (`81-50-<byte2>-<byte3>-<state>-<chk>`), and `0x80` means `IC1` writes five bytes to it (key bitmap or the `80-22-07-02-08-33` heartbeat). Holding IRQ LOW for `15–25 ms` works. The key acknowledgement `81-70-00-00-00-70` sent about `30 ms` after a button-down is accepted `[M]`.
+- **Backlight byte roles are swapped relative to the earlier inference.** Byte 2 (`0x00..0x1E`) dims the button LEDs and byte 3 (`0x00..0x64`) dims the red LCD, confirmed by watching the faceplate while moving each slider. State `0x1F` is on, `0x13` is standby `[M]`.
+- **The button illumination on this facelift unit is red.** The "green LEDs" wording came from a pre-facelift forum post and is dropped. Photo: [radio-info-screen-1-cd-c60801.jpg](../hardware/photos/radio-info-screen-1-cd-c60801.jpg).
+- **All 25 buttons and the knob rotation work.** Clockwise rotation had to be mapped to volume up by flipping the sign in firmware `[M]`. Knob push does not register because the `J1-8` wire is detached `[M]`.
+- **The LCD refresh must be repeated.** Sending a frame once is not enough, so the firmware resends it about once per second. Lamp test (all 40 bytes `0xFF`) lights every segment `[M]`.
+
+## LCD RAM layout (bench decode, 2026-11-30)
+
+The `PCF8576`-class driver has 40 bytes of RAM, which this document treats as 80 nibbles `n[0..79]` written as a hex string (two hex digits per byte, so `n[2k]` is the high nibble of byte `k`).
+
+**Character cells `[M]`.** There are **12** 14-segment cells (earlier notes said 11), each using five nibbles `N0..N4`:
+
+| Cell | Nibbles | Order |
+|---|---|---|
+| C1 | `n[20:25]` | forward |
+| C2 | `n[15:20]` | forward |
+| C3 | `n1, n0, n12, n13, n14` | as `N0..N4` |
+| C4 | `n[2:7]` | reversed |
+| C5 | `n[7:12]` | reversed |
+| C6 | `n[68:73]` | reversed |
+| C7 | `n[73:78]` | reversed |
+| C8 | `n[63:68]` | forward |
+| C9 | `n[58:63]` | forward |
+| C10 | `n[53:58]` | forward |
+| C11 | `n[48:53]` | forward |
+| C12 | `n[43:48]` | forward |
+
+**Clock `[M]` for the position, `[I]` for the digit tables.** The clock is four 7-segment digits in bytes `15..19` (`n[30:40]`), and the colon is byte 17 bit `0x40`, which blinks at 1 Hz in car frames. The digit tables in `faceplate_dashboard.py` are partly guessed and still need a check on the glass.
+
+**Segment bit meaning per nibble `[I]`.** `N0`: `4`=B, `2`=C, `8`=decimal point. `N1`: `8`=M, `4`=J, `2`=G2. `N2`: `8`=I, `4`=A, `2`=dot. `N3`: `8`=K, `4`=H, `2`=G1. `N4`: `8`=D, `4`=F, `2`=E. A full cell of `6EEEE` lights all 14 segments.
+
+**Font `[I]`, partly `[U]`.** The table is `FONT_14SEG` in `faceplate_dashboard.py`. Letters and digits are photographed against the factory strings but several glyphs (`I`, `J`, `K`, `Q`, `W`, `X`, `Z` and most punctuation) are guesses. `Y` was wrong (`04048` drew a floating V over an underscore) and was fixed to `04240` on 2026-11-30, with a visual check still pending. Lowercase glyphs were tried and looked poor, so the display is uppercase only, matching the factory firmware.
+
+**Status icons `[U]`.** The glass also has TP, TA-D/TA-L, NEWS and round badges, but none of their bits are mapped yet. 192 of the 320 bits are accounted for (12 × 14 character segments plus 24 clock segments), leaving 133 candidate bits for the camera calibrator. A car capture hint `[I]`: byte 12 bit `0x02` was ON until the `TA` button press in capture `#42`, so it may be the TA icon. Public search found no published segment map for `VP7S7F-ASY105A-AB` / `MAJ050T001A` and no all-segments self-test in the stock firmware (presets `1+6` only show version and serial) `[S, weak]`.
+
+**Open:** run the camera calibrator, map every icon to `(byte, bit)`, confirm the clock digit table and the guessed glyphs, then record the result here.
+
 ## CAN illumination integration
 
-On facelift Mondeo Mk4 models (from mid-2008 onward), dashboard illumination brightness arrives **over MM-CAN** rather than Quadlock pin `A14`: **`0x287`** carries display brightness and **`0x289`** carries button/key LED brightness as 16-bit values (`0x0000..0x03FF`) every 200 ms `[S, MK4-Wiki` [brightness](https://mk4-wiki.denkdose.de/artikel/can-bus/kommunikationen/radio_satnav_brightness)`]`. `ESP32 #2` translates those incoming CAN brightness frames directly into `81-50-<DispPWM>-<BtnPWM>-1F-<Chk>` commands to `IC1` on `J1-9/10`, preserving smooth factory dimming across both the red LCD and the green button LEDs.
+On facelift Mondeo Mk4 models (from mid-2008 onward), dashboard illumination brightness arrives **over MM-CAN** rather than Quadlock pin `A14`: **`0x287`** carries display brightness and **`0x289`** carries button/key LED brightness as 16-bit values (`0x0000..0x03FF`) every 200 ms `[S, MK4-Wiki` [brightness](https://mk4-wiki.denkdose.de/artikel/can-bus/kommunikationen/radio_satnav_brightness)`]`. `ESP32 #2` translates those incoming CAN brightness frames directly into `81-50-<BtnPWM>-<DispPWM>-1F-<Chk>` commands to `IC1` on `J1-9/10` (byte 2 = button LEDs, byte 3 = red LCD, per the 2026-11-30 bench test), preserving smooth factory dimming across both the red LCD and the red button LEDs. Which CAN brightness value maps to which byte still needs a car check `[U]`.
 
 ## Direct ESP32 drive summary
 
 | Subsystem | Confirmed hardware behavior `[M, 2026-11-28]` | `ESP32 #2` interface on Board 2 |
 |---|---|---|
-| **Red segmented LCD (`J1-11/12`)** | Internal `PCF8576`-class I²C segment driver at `0x70` (`~125 kHz`, 52 bytes/frame); refreshes the LCD glass autonomously | Hardware I²C master (`GPIO 21/22`) via `3.3 V ↔ 5 V` open-drain level shifter (`BSS138` / `TXS0108E`) |
-| **25 pushbuttons & backlight PWM (`J1-9/10/13`)** | `IC1` (`MC68HRC908JL3E`) scans keys and drives LED/display PWM over `~2.4 kHz` 6-byte I²C (`J1-9/10`) with active-LOW `3.3 V` `J1-13 IRQ` | `2.4 kHz` I²C (`GPIO 18/19` via open-drain shifter) + direct `3.3 V` GPIO output (`GPIO 23` via `1 kΩ`) for `J1-13 IRQ` |
-| **Rotary volume knob (`J1-6/7/8`)** | Passive mechanical quadrature contacts to `GND` (`J1-6/7`) + push switch (`J1-8`) | Direct `3.3 V` inputs (`GPIO 34/35` hardware `PCNT` + `GPIO 32` button input) with `10 kΩ` pull-ups to `3.3 V` |
+| **Red segmented LCD (`J1-11/12`)** | Internal `PCF8576`-class I²C segment driver at `0x70` (`~125 kHz` in the car, 52 bytes/frame); refreshes the LCD glass autonomously. On the bench the ESP32 bit-bangs it at `~25 kHz` with 52/52 ACKs and must resend the frame about once per second `[M, 2026-11-30]` | I²C master on `GPIO 21/22`. **No level shifter on the bench**: with the main board unplugged these lines are at most `3.3 V` `[M]`. Final-PCB decision still open (see [Level shifters](../hardware/level-shifters.md)) |
+| **25 pushbuttons & backlight PWM (`J1-9/10/13`)** | `IC1` (`MC68HRC908JL3E`) scans keys and drives LED/display PWM over `~2.4 kHz` 6-byte I²C (`J1-9/10`) with active-LOW `3.3 V` `J1-13 IRQ`. **`IC1` is the only SCL master**; the ESP32 acts as an I²C **slave** on `GPIO 18/19` and pulls `J1-13` LOW to ask for a transaction `[M, 2026-11-30]` | Slave I²C on `GPIO 18` (SDA) / `GPIO 19` (SCL) with internal pull-ups, plus `GPIO 23` driving `J1-13 IRQ`. `J1-4` is read on `GPIO 27` (steady HIGH) |
+| **Rotary volume knob (`J1-6/7/8`)** | Passive mechanical quadrature contacts to `GND` (`J1-6/7`) + push switch (`J1-8`) | Bench: `GPIO 32` (A) and `GPIO 33` (B) polled every `200 µs` with internal pull-ups, no external resistors `[M]`. Planned final PCB: `GPIO 34/35` `PCNT` with external pull-ups. Push switch: the `J1-8` wire is detached, so push does not register yet (re-solder, planned `GPIO 25`) |
