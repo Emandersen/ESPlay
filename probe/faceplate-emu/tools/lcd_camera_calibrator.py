@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """
-Camera-based LCD segment calibrator for the Ford 6000 CD display (PCF8576, 40-byte RAM).
+Camera-assisted segment calibrator for the Ford 6000 CD red LCD (PCF8576-class, 40 bytes of RAM).
 
-Serves http://127.0.0.1:8767 (localhost counts as a secure context, so getUserMedia works).
-It drives the faceplate through the live dashboard (faceplate_dashboard.py on :8766),
-which must already be running and connected to the ESP32.
+Serves http://127.0.0.1:8767 (localhost is a secure context, so getUserMedia works).
+LCD frames go out through the live dashboard (faceplate_dashboard.py on :8766), which owns
+the serial port and must already be running.
 
-Flow (all in the browser):
-  1. Dark frame (all RAM bytes 0x00)
-  2. Lamp-test frame (all RAM bytes 0xFF)  -> shows the real layout of the glass
-  3. Sweep every RAM bit that is NOT already a known character / clock segment,
-     one bit at a time, capture a frame, compare against the dark frame and
-     record the bounding box of the new lit pixels.
-Frames and results are written to probe/faceplate-emu/calib/ so they can be inspected.
+Browser flow:
+  1. Dark frame     all 40 RAM bytes 0x00
+  2. Lamp frame     all 40 RAM bytes 0xFF; the lit area becomes the region of interest and
+                    the photo becomes the layout map that results are drawn on
+  3. Sweep          one RAM bit at a time (unknown bits only, or all 320); each frame is
+                    compared with the dark frame and the lit pixels are located
+  4. Review         click a marker or row, light that bit on the real glass, type a label
+                    (TP, TA-D, NEWS, ...) or place it by hand if the camera missed it
+  5. Save           calib/segmap.json plus contact sheets (calib/contact_*.jpg) to read
+
+Everything lands in probe/faceplate-emu/calib/. Nothing here talks to the car or any CAN bus.
 """
 import argparse
 import json
@@ -25,14 +29,14 @@ from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import faceplate_dashboard as fd  # noqa: E402
 
-CALIB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "calib")
+CALIB_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "calib"))
 DASH_URL = "http://127.0.0.1:8766"
 
 
 def known_bit_mask():
-    """Return a 40-element list of byte masks for bits already used by characters or the clock."""
+    """40 byte masks of the RAM bits already used by character cells or the clock digits."""
     saved = fd.FONT_14SEG.get("#")
-    fd.FONT_14SEG["#"] = "6EEEE"
+    fd.FONT_14SEG["#"] = "6EEEE"  # all 14 segments of a cell (the 15th bit is the dot)
     mask = [0] * 40
     for clk in ("18:88", "28:88"):
         _, b40 = fd.encode_text_to_40bytes("#" * 12, colon_on=True, clock_str=clk)
@@ -45,128 +49,248 @@ def known_bit_mask():
     return mask
 
 
-def candidates():
-    mask = known_bit_mask()
-    out = []
-    for byte in range(40):
-        for bit in range(8):
-            if not (mask[byte] >> bit) & 1:
-                out.append([byte, bit])
-    return out, mask
+def dash_post(path, obj):
+    req = urllib.request.Request(
+        DASH_URL + path,
+        data=json.dumps(obj).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    return urllib.request.urlopen(req, timeout=3).read()
 
 
 def send_lcd(b40):
-    hex80 = "".join(f"{b:02X}" for b in b40)
-    req = urllib.request.Request(
-        DASH_URL + "/api/cmd",
-        data=json.dumps({"cmd": f"!LCD {hex80}"}).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    urllib.request.urlopen(req, timeout=3).read()
+    dash_post("/api/cmd", {"cmd": "!LCD " + "".join(f"{b:02X}" for b in b40)})
 
 
 HTML = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>6000 CD LCD camera calibrator</title>
+<title>6000 CD LCD calibrator</title>
 <style>
- body{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;margin:0;padding:16px}
- .row{display:flex;gap:16px;flex-wrap:wrap}
- video,canvas{background:#000;border:2px solid #30363d;border-radius:8px;max-width:640px;width:100%}
- button{background:#1f2631;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:9px 14px;font-weight:600;cursor:pointer;margin:4px 4px 4px 0}
- button.p{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
- pre{background:#090c10;border:1px solid #30363d;border-radius:8px;padding:10px;height:240px;overflow:auto;font-size:.8rem}
- select{background:#1f2631;color:#e6edf3;border:1px solid #30363d;padding:8px;border-radius:6px}
+ :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#38bdf8;--ok:#3fb950;--warn:#f0b429;--bad:#f85149}
+ *{box-sizing:border-box}
+ body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;padding:14px;font-size:14px}
+ h1{font-size:1.15rem;margin:0 0 10px} h2{font-size:.95rem;margin:0 0 8px;color:var(--acc)}
+ .grid{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:14px;align-items:start}
+ @media(max-width:1000px){.grid{grid-template-columns:1fr}}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+ video,canvas{background:#000;border:1px solid var(--line);border-radius:6px;width:100%;display:block}
+ button{background:#1f2631;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 11px;font-weight:600;cursor:pointer;margin:3px 3px 3px 0}
+ button.p{background:var(--acc);color:#0f172a;border-color:var(--acc)} button:disabled{opacity:.45;cursor:default}
+ input,select{background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 7px}
+ input[type=number]{width:70px} input.lab{width:110px}
+ .chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;border:1px solid var(--line);margin-right:6px}
+ .chip.ok{color:var(--ok);border-color:var(--ok)} .chip.bad{color:var(--bad);border-color:var(--bad)}
+ .mut{color:var(--mut)} .small{font-size:.8rem}
+ #stage{position:relative;cursor:crosshair} #ov{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:transparent}
+ table{border-collapse:collapse;width:100%;font-size:.82rem} th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left}
+ tr.sel{background:#1f2f45} tr:hover{background:#1a2230} .tbl{max-height:320px;overflow:auto}
+ progress{width:100%;height:10px} #log{height:130px;overflow:auto;background:#090c10;border:1px solid var(--line);border-radius:6px;padding:6px;font:12px monospace;white-space:pre-wrap}
 </style></head><body>
-<h2>Ford 6000 CD LCD camera calibrator</h2>
-<p>Aim the camera at the red LCD window so it fills most of the frame, then press the buttons in order.
-The dashboard on :8766 must be running.</p>
-<div class="row">
- <div><video id="vid" autoplay playsinline muted></video><br>
-  <select id="camSel"></select>
-  <button onclick="startCam()">Start camera</button></div>
- <div><canvas id="cv" width="640" height="360"></canvas></div>
+<h1>Ford 6000 CD LCD calibrator <span id="chipDash" class="chip">dashboard ?</span><span id="chipCam" class="chip">camera off</span></h1>
+<div class="grid">
+ <div>
+  <div class="card"><h2>1 · Camera</h2>
+   <video id="vid" autoplay playsinline muted></video>
+   <div style="margin-top:6px"><select id="camSel"></select> <button onclick="startCam()">Start camera</button></div>
+   <p class="small mut">Fill the frame with the LCD window and keep the camera still for the whole run. Dim the room lights; leave the buttons dark.</p>
+  </div>
+  <div class="card"><h2>2 · Capture and sweep</h2>
+   <button class="p" onclick="shotDark()">A. Dark frame</button>
+   <button class="p" onclick="shotLamp()">B. Lamp frame + region</button><br>
+   <label class="small">Sweep <select id="scope"><option value="unknown">unknown bits only</option><option value="all">all 320 bits</option></select></label><br>
+   <label class="small">Colour threshold <input id="thr" type="number" value="40" min="5" max="200"></label>
+   <label class="small">Min pixels <input id="minpx" type="number" value="10" min="1" max="2000"></label><br>
+   <button class="p" onclick="sweep()">C. Sweep bits</button>
+   <button onclick="stopFlag=true">Stop</button>
+   <button onclick="restoreText()">Restore text</button>
+   <progress id="prog" value="0" max="1"></progress>
+   <div id="log"></div>
+  </div>
+ </div>
+ <div>
+  <div class="card"><h2>3 · Layout map (lamp photo, markers from the sweep)</h2>
+   <div id="stage"><canvas id="map" width="960" height="270"></canvas><canvas id="ov" width="960" height="270"></canvas></div>
+   <div class="small mut" style="margin-top:6px">Yellow = unknown bit that lit, green = labelled, grey = already-known character/clock bit, red ring = selected.
+    Select a row, then click the map to place or move its marker by hand.
+    <label><input type="checkbox" id="showKnown" onchange="draw()"> show known bits</label></div>
+  </div>
+  <div class="card"><h2>4 · Bits</h2>
+   <label class="small">Show <select id="filt" onchange="renderTable()"><option value="unk">unknown lit</option><option value="lab">labelled</option><option value="lit">all lit</option><option value="dark">no response</option><option value="all">everything</option></select></label>
+   <button onclick="saveAll()" class="p">Save segmap + contact sheets</button>
+   <span id="saveMsg" class="small mut"></span>
+   <div class="tbl"><table><thead><tr><th>Bit</th><th>Seen</th><th>px</th><th>Where (x,y)</th><th>Label</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+ </div>
 </div>
-<div>
- <button class="p" onclick="shotFixed('dark')">1. Dark frame</button>
- <button class="p" onclick="shotFixed('lamp')">2. Lamp-test frame</button>
- <button class="p" onclick="sweep()">3. Sweep unknown bits</button>
- <button onclick="stopFlag=true">Stop</button>
-</div>
-<pre id="log"></pre>
 <script>
-let stream=null, stopFlag=false, dark=null;
-const vid=document.getElementById('vid'), cv=document.getElementById('cv'), ctx=cv.getContext('2d',{willReadFrequently:true});
-const logEl=document.getElementById('log');
-function log(m){logEl.textContent+=m+'\n';logEl.scrollTop=logEl.scrollHeight;}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const vid=$('vid'), grabCv=document.createElement('canvas'), gctx=grabCv.getContext('2d',{willReadFrequently:true});
+const map=$('map'), mctx=map.getContext('2d'), ov=$('ov'), octx=ov.getContext('2d');
+let stream=null, stopFlag=false, dark=null, roi=null, lampImg=null, known=null, sel=null;
+let results={};            // key "byte.bit" -> {byte,bit,lit,px,bbox,cx,cy,label,manual,known}
+const key=(b,t)=>b+'.'+t;
+function log(m){const l=$('log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight;}
+
+async function ping(){
+  try{const r=await (await fetch('/api/ping')).json();$('chipDash').textContent=r.ok?'dashboard :8766 ok':'dashboard down';$('chipDash').className='chip '+(r.ok?'ok':'bad');}
+  catch(e){$('chipDash').className='chip bad';}
+}
+setInterval(ping,4000); ping();
 
 async function listCams(){
-  try{
-    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
-    const sel=document.getElementById('camSel'); sel.innerHTML='';
-    devs.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('camera '+i);sel.appendChild(o);});
-  }catch(e){}
+  try{const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    const s=$('camSel'); const cur=s.value; s.innerHTML='';
+    devs.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('camera '+i);s.appendChild(o);});
+    if(cur)s.value=cur;}catch(e){}
 }
 async function startCam(){
-  if(stream) stream.getTracks().forEach(t=>t.stop());
-  const id=document.getElementById('camSel').value;
-  const c={video:{width:{ideal:1280},height:{ideal:720}}};
-  if(id) c.video.deviceId={exact:id};
-  stream=await navigator.mediaDevices.getUserMedia(c);
-  vid.srcObject=stream; await vid.play(); await listCams(); log('camera started '+vid.videoWidth+'x'+vid.videoHeight);
+  try{
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    const id=$('camSel').value, c={video:{width:{ideal:1280},height:{ideal:720}}};
+    if(id)c.video.deviceId={exact:id};
+    stream=await navigator.mediaDevices.getUserMedia(c);
+    vid.srcObject=stream; await vid.play(); await listCams();
+    grabCv.width=vid.videoWidth; grabCv.height=vid.videoHeight;
+    $('chipCam').textContent='camera '+vid.videoWidth+'x'+vid.videoHeight; $('chipCam').className='chip ok';
+    log('camera started');
+  }catch(e){log('camera error: '+e.message);$('chipCam').className='chip bad';}
 }
-function grab(){
-  ctx.drawImage(vid,0,0,cv.width,cv.height);
-  return ctx.getImageData(0,0,cv.width,cv.height);
+function grab(){gctx.drawImage(vid,0,0,grabCv.width,grabCv.height);return gctx.getImageData(0,0,grabCv.width,grabCv.height);}
+function redScore(img){const d=img.data,o=new Float32Array(d.length/4);for(let i=0,j=0;i<d.length;i+=4,j++)o[j]=d[i]-(d[i+1]+d[i+2])/2;return o;}
+async function grabAvg(n=3){ // average n frames to cut sensor noise
+  let acc=null;
+  for(let k=0;k<n;k++){const s=redScore(grab());if(!acc)acc=s;else for(let i=0;i<s.length;i++)acc[i]+=s[i];await sleep(70);}
+  for(let i=0;i<acc.length;i++)acc[i]/=n; return acc;
 }
-function redScore(img){ // per-pixel "redness"
-  const d=img.data, out=new Float32Array(d.length/4);
-  for(let i=0,j=0;i<d.length;i+=4,j++) out[j]=d[i]-(d[i+1]+d[i+2])/2;
-  return out;
+async function setLcd(b40,wait=500){
+  const r=await fetch('/api/lcd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bytes:b40})});
+  if(!(await r.json()).ok)throw new Error('dashboard rejected LCD frame (is :8766 running?)');
+  await sleep(wait);
 }
-async function setLcd(b40){
-  await fetch('/api/lcd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bytes:b40})});
-  await sleep(450);
-}
-async function upload(name){
-  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));
+async function upload(name,src){
+  const blob=await new Promise(r=>src.toBlob(r,'image/jpeg',0.92));
   await fetch('/api/save?name='+encodeURIComponent(name),{method:'POST',body:blob});
 }
-async function shotFixed(kind){
-  if(!stream){log('start the camera first');return;}
-  await setLcd(new Array(40).fill(kind==='lamp'?255:0));
-  await sleep(300);
-  const img=grab(); await upload(kind);
-  if(kind==='dark') dark=redScore(img);
-  log('saved '+kind+'.jpg');
+function needCam(){if(!stream){log('start the camera first');return true;}return false;}
+
+async function shotDark(){
+  if(needCam())return;
+  await setLcd(new Array(40).fill(0),700); dark=await grabAvg(4);
+  gctx.drawImage(vid,0,0); await upload('dark',grabCv); log('dark frame stored');
 }
-async function sweep(){
-  if(!stream){log('start the camera first');return;}
-  if(!dark){await shotFixed('dark');}
-  stopFlag=false;
-  const {cands}=await (await fetch('/api/candidates')).json();
-  log('sweeping '+cands.length+' unknown bits');
-  const results=[];
-  for(let k=0;k<cands.length&&!stopFlag;k++){
-    const [byte,bit]=cands[k];
-    const b40=new Array(40).fill(0); b40[byte]=1<<bit;
-    await setLcd(b40);
-    const img=grab(), cur=redScore(img);
-    let n=0,minx=1e9,miny=1e9,maxx=-1,maxy=-1,sum=0;
-    for(let i=0;i<cur.length;i++){
-      const dlt=cur[i]-dark[i];
-      if(dlt>45){n++;sum+=dlt;const x=i%cv.width,y=(i/cv.width)|0;
-        if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;}
-    }
-    const lit=n>25;
-    if(lit){await upload(`bit_b${byte}_${bit}`);}
-    results.push({byte,bit,lit,pixels:n,bbox:lit?[minx,miny,maxx,maxy]:null});
-    log(`B${byte} bit${bit}: ${lit?('LIT px='+n+' bbox='+[minx,miny,maxx,maxy]):'-'}`);
+async function shotLamp(){
+  if(needCam())return; if(!dark)await shotDark();
+  await setLcd(new Array(40).fill(255),700);
+  const cur=await grabAvg(4), W=grabCv.width, H=grabCv.height, T=+$('thr').value;
+  let minx=W,miny=H,maxx=-1,maxy=-1,n=0;
+  for(let i=0;i<cur.length;i++){if(cur[i]-dark[i]>T){n++;const x=i%W,y=(i/W)|0;if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;}}
+  if(n<200){log('lamp frame shows almost no change ('+n+' px). Check aim, focus and threshold.');return;}
+  const mx=(maxx-minx)*0.03,my=(maxy-miny)*0.06;
+  roi={x:Math.max(0,minx-mx),y:Math.max(0,miny-my),w:Math.min(W,maxx+mx)-Math.max(0,minx-mx),h:Math.min(H,maxy+my)-Math.max(0,miny-my)};
+  gctx.drawImage(vid,0,0); lampImg=document.createElement('canvas'); lampImg.width=W; lampImg.height=H; lampImg.getContext('2d').drawImage(grabCv,0,0);
+  await upload('lamp',grabCv); log('lamp frame stored, region '+Math.round(roi.w)+'x'+Math.round(roi.h)+' px, '+n+' px lit');
+  fitMap(); draw();
+}
+function fitMap(){ // size the map canvases to the ROI aspect ratio
+  if(!roi)return; const w=960,h=Math.max(120,Math.round(w*roi.h/roi.w));
+  for(const c of [map,ov]){c.width=w;c.height=h;}
+}
+function toMap(nx,ny){return [nx*map.width,ny*map.height];}
+function draw(){
+  mctx.fillStyle='#000';mctx.fillRect(0,0,map.width,map.height);
+  if(lampImg&&roi)mctx.drawImage(lampImg,roi.x,roi.y,roi.w,roi.h,0,0,map.width,map.height);
+  octx.clearRect(0,0,ov.width,ov.height);
+  const showK=$('showKnown').checked;
+  for(const r of Object.values(results)){
+    if(r.cx==null)continue; if(r.known&&!showK&&!r.label)continue;
+    const [x,y]=toMap(r.cx,r.cy);
+    octx.beginPath();octx.arc(x,y,r.label?6:5,0,7);
+    octx.fillStyle=r.label?'#3fb950':(r.known?'rgba(139,148,158,.7)':'#f0b429');octx.fill();
+    octx.strokeStyle='#000';octx.lineWidth=1;octx.stroke();
+    if(r.label){octx.fillStyle='#fff';octx.font='bold 13px sans-serif';octx.fillText(r.label,x+8,y-6);}
   }
-  await fetch('/api/results',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(results)});
-  log('sweep done, results saved to calib/results.json');
+  if(sel&&results[sel]&&results[sel].cx!=null){const [x,y]=toMap(results[sel].cx,results[sel].cy);octx.beginPath();octx.arc(x,y,12,0,7);octx.strokeStyle='#f85149';octx.lineWidth=3;octx.stroke();}
 }
-listCams();
+ov.addEventListener('click',e=>{
+  if(!sel||!results[sel]){log('select a row first');return;}
+  const b=ov.getBoundingClientRect(); const r=results[sel];
+  r.cx=(e.clientX-b.left)/b.width; r.cy=(e.clientY-b.top)/b.height; r.manual=true; r.lit=r.lit||'manual';
+  draw(); renderTable(); persist();
+});
+
+async function sweep(){
+  if(needCam())return; if(!roi){log('take the dark and lamp frames first (A, B)');return;}
+  stopFlag=false;
+  const all=$('scope').value==='all', T=+$('thr').value, MINPX=+$('minpx').value, W=grabCv.width;
+  const bits=[];
+  for(let b=0;b<40;b++)for(let t=0;t<8;t++){const k=!!((known[b]>>t)&1);if(all||!k)bits.push([b,t,k]);}
+  log('sweeping '+bits.length+' bits'); $('prog').max=bits.length; $('prog').value=0;
+  const thumbs=[];
+  for(let n=0;n<bits.length&&!stopFlag;n++){
+    const [byte,bit,k]=bits[n]; const b40=new Array(40).fill(0); b40[byte]=1<<bit;
+    try{await setLcd(b40,480);}catch(e){log(e.message);break;}
+    const cur=await grabAvg(3); let c=0,sx=0,sy=0,sw=0,x0=1e9,y0=1e9,x1=-1,y1=-1;
+    const rx0=roi.x|0, ry0=roi.y|0, rx1=Math.ceil(roi.x+roi.w), ry1=Math.ceil(roi.y+roi.h);
+    for(let y=ry0;y<ry1;y++)for(let x=rx0;x<rx1;x++){const i=y*W+x,d=cur[i]-dark[i];if(d>T){c++;sx+=x*d;sy+=y*d;sw+=d;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+    const lit=c>=MINPX, old=results[key(byte,bit)]||{};
+    const r={byte,bit,known:k,lit,px:c,label:old.label||'',manual:false};
+    if(lit){r.cx=(sx/sw-roi.x)/roi.w; r.cy=(sy/sw-roi.y)/roi.h; r.bbox=[(x0-roi.x)/roi.w,(y0-roi.y)/roi.h,(x1-roi.x)/roi.w,(y1-roi.y)/roi.h];
+      if(!k){gctx.drawImage(vid,0,0);const t=document.createElement('canvas');t.width=360;t.height=Math.round(360*roi.h/roi.w);const tc=t.getContext('2d');
+        tc.drawImage(grabCv,roi.x,roi.y,roi.w,roi.h,0,0,t.width,t.height);tc.strokeStyle='#39ff14';tc.lineWidth=2;
+        tc.strokeRect(r.bbox[0]*t.width-4,r.bbox[1]*t.height-4,(r.bbox[2]-r.bbox[0])*t.width+8,(r.bbox[3]-r.bbox[1])*t.height+8);
+        tc.fillStyle='#fff';tc.font='bold 16px monospace';tc.fillText('B'+byte+' bit'+bit+' px'+c,6,18);thumbs.push(t);}}
+    else if(old.manual){r.cx=old.cx;r.cy=old.cy;r.manual=true;r.lit='manual';}
+    results[key(byte,bit)]=r; $('prog').value=n+1;
+    if(lit)log('B'+byte+' bit'+bit+(k?' (known)':' NEW')+' px='+c);
+    if(n%12===0){draw();renderTable();}
+  }
+  log(stopFlag?'sweep stopped':'sweep done'); draw(); renderTable(); persist();
+  await contactSheets(thumbs); await restoreText();
+}
+async function contactSheets(thumbs){
+  const per=12,cols=3; let page=0;
+  for(let s=0;s<thumbs.length;s+=per){
+    const part=thumbs.slice(s,s+per),th=part[0].height,rows=Math.ceil(part.length/cols);
+    const c=document.createElement('canvas');c.width=cols*364;c.height=rows*(th+4);const x=c.getContext('2d');x.fillStyle='#222';x.fillRect(0,0,c.width,c.height);
+    part.forEach((t,i)=>x.drawImage(t,(i%cols)*364,((i/cols)|0)*(th+4)));
+    await upload('contact_'+(++page),c);
+  }
+  if(thumbs.length)log('saved '+page+' contact sheet(s) of '+thumbs.length+' unknown lit bits (calib/contact_N.jpg)');
+}
+async function restoreText(){try{await fetch('/api/restore',{method:'POST'});}catch(e){}}
+
+function renderTable(){
+  const f=$('filt').value, rows=[];
+  for(const r of Object.values(results).sort((a,b)=>a.byte-b.byte||a.bit-b.bit)){
+    const lit=!!r.lit;
+    if(f==='unk'&&!(lit&&!r.known))continue; if(f==='lab'&&!r.label)continue; if(f==='lit'&&!lit)continue; if(f==='dark'&&lit)continue;
+    rows.push(r);
+  }
+  $('rows').innerHTML=rows.map(r=>{const k=key(r.byte,r.bit);
+    return `<tr class="${sel===k?'sel':''}" onclick="pick('${k}')"><td>B${r.byte}.${r.bit}${r.known?' <span class=mut>known</span>':''}</td><td>${r.lit?(r.manual?'manual':'yes'):'no'}</td><td>${r.px??''}</td>
+      <td>${r.cx!=null?r.cx.toFixed(3)+', '+r.cy.toFixed(3):''}</td>
+      <td><input class="lab" list="labs" value="${(r.label||'').replace(/"/g,'')}" onclick="event.stopPropagation()" onchange="setLabel('${k}',this.value)"></td>
+      <td><button onclick="event.stopPropagation();show('${k}')">Light it</button></td></tr>`;}).join('')
+    +'<datalist id="labs"><option>TP</option><option>TA-D</option><option>TA-L</option><option>NEWS</option><option>CD</option><option>PHONE</option><option>DP</option><option>COLON</option><option>AF</option><option>PTY</option></datalist>';
+}
+function pick(k){sel=k;renderTable();draw();}
+function setLabel(k,v){results[k].label=v.trim();draw();persist();}
+async function show(k){pick(k);const r=results[k],b40=new Array(40).fill(0);b40[r.byte]=1<<r.bit;try{await setLcd(b40,0);}catch(e){log(e.message);}}
+function payload(){return {roi,known,results:Object.values(results),saved:new Date().toISOString()};}
+function persist(){try{localStorage.setItem('lcd_calib',JSON.stringify(payload()));}catch(e){}
+  fetch('/api/results',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload())});}
+async function saveAll(){persist();$('saveMsg').textContent='saved calib/segmap.json '+new Date().toLocaleTimeString();}
+async function restore(){
+  known=(await (await fetch('/api/known')).json()).mask;
+  let st=null; try{st=await (await fetch('/api/results')).json();}catch(e){}
+  if(!st||!st.results){try{st=JSON.parse(localStorage.getItem('lcd_calib')||'null');}catch(e){}}
+  if(st&&st.results){roi=st.roi;results={};st.results.forEach(r=>results[key(r.byte,r.bit)]=r);
+    const im=new Image();im.onload=()=>{lampImg=document.createElement('canvas');lampImg.width=im.width;lampImg.height=im.height;lampImg.getContext('2d').drawImage(im,0,0);fitMap();draw();};im.src='/calib/lamp.jpg?'+Date.now();
+    log('restored '+Object.keys(results).length+' saved bit results');}
+  if(!Object.keys(results).length){for(let b=0;b<40;b++)for(let t=0;t<8;t++)results[key(b,t)]={byte:b,bit:t,known:!!((known[b]>>t)&1),lit:false,px:0,label:''};}
+  renderTable();draw();listCams();
+}
+restore();
 </script></body></html>
 """
 
@@ -175,48 +299,74 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def _json(self, obj, code=200):
-        body = json.dumps(obj).encode()
+    def _send(self, body, ctype, code=200):
         self.send_response(code)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
+    def _json(self, obj, code=200):
+        self._send(json.dumps(obj).encode(), "application/json", code)
+
     def do_GET(self):
         p = urlparse(self.path)
-        if p.path == "/api/candidates":
-            c, mask = candidates()
-            self._json({"cands": c, "known_mask": mask})
+        if p.path == "/api/known":
+            self._json({"mask": known_bit_mask()})
+        elif p.path == "/api/ping":
+            try:
+                urllib.request.urlopen(DASH_URL + "/api/state", timeout=1).read()
+                self._json({"ok": True})
+            except Exception:
+                self._json({"ok": False})
+        elif p.path == "/api/results":
+            f = os.path.join(CALIB_DIR, "segmap.json")
+            if os.path.exists(f):
+                with open(f, "rb") as fh:
+                    self._send(fh.read(), "application/json")
+            else:
+                self._json({})
+        elif p.path.startswith("/calib/"):
+            name = os.path.basename(p.path)
+            f = os.path.join(CALIB_DIR, name)
+            if name.endswith(".jpg") and os.path.exists(f):
+                with open(f, "rb") as fh:
+                    self._send(fh.read(), "image/jpeg")
+            else:
+                self._json({"ok": False}, 404)
         else:
-            body = HTML.encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(body)
+            self._send(HTML.encode(), "text/html; charset=utf-8")
 
     def do_POST(self):
         p = urlparse(self.path)
         n = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(n) if n else b""
         os.makedirs(CALIB_DIR, exist_ok=True)
-        if p.path == "/api/lcd":
-            try:
-                send_lcd(json.loads(raw)["bytes"])
+        try:
+            if p.path == "/api/lcd":
+                b40 = json.loads(raw)["bytes"]
+                if len(b40) != 40 or any(not 0 <= int(b) <= 255 for b in b40):
+                    raise ValueError("need 40 bytes in 0..255")
+                send_lcd([int(b) for b in b40])
                 self._json({"ok": True})
-            except Exception as e:  # dashboard not running etc.
-                self._json({"ok": False, "error": str(e)}, 500)
-        elif p.path == "/api/save":
-            name = parse_qs(p.query).get("name", ["frame"])[0]
-            name = "".join(c for c in name if c.isalnum() or c in "_-")
-            with open(os.path.join(CALIB_DIR, name + ".jpg"), "wb") as f:
-                f.write(raw)
-            self._json({"ok": True})
-        elif p.path == "/api/results":
-            with open(os.path.join(CALIB_DIR, "results.json"), "wb") as f:
-                f.write(raw)
-            self._json({"ok": True})
-        else:
-            self._json({"ok": False}, 404)
+            elif p.path == "/api/restore":
+                dash_post("/api/text", {"text": "ESPLAY", "clock": "12:00"})
+                self._json({"ok": True})
+            elif p.path == "/api/save":
+                name = parse_qs(p.query).get("name", ["frame"])[0]
+                name = "".join(c for c in name if c.isalnum() or c in "_-")
+                with open(os.path.join(CALIB_DIR, name + ".jpg"), "wb") as f:
+                    f.write(raw)
+                self._json({"ok": True})
+            elif p.path == "/api/results":
+                json.loads(raw)  # reject garbage before it replaces a good file
+                with open(os.path.join(CALIB_DIR, "segmap.json"), "wb") as f:
+                    f.write(raw)
+                self._json({"ok": True})
+            else:
+                self._json({"ok": False}, 404)
+        except Exception as e:  # dashboard not running, bad payload, ...
+            self._json({"ok": False, "error": str(e)}, 500)
 
 
 def main():
@@ -224,8 +374,9 @@ def main():
     ap.add_argument("--http-port", type=int, default=8767)
     args = ap.parse_args()
     srv = ThreadingHTTPServer(("127.0.0.1", args.http_port), Handler)
-    c, _ = candidates()
-    print(f"LCD camera calibrator on http://127.0.0.1:{args.http_port} ({len(c)} unknown bits to sweep)")
+    mask = known_bit_mask()
+    unknown = sum(8 - bin(b).count("1") for b in mask)
+    print(f"LCD calibrator on http://127.0.0.1:{args.http_port} ({unknown} unknown bits, results in {CALIB_DIR})")
     srv.serve_forever()
 
 
