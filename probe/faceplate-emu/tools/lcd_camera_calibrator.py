@@ -95,6 +95,8 @@ HTML = r"""<!DOCTYPE html>
   <div class="card"><h2>1 · Camera</h2>
    <video id="vid" autoplay playsinline muted></video>
    <div style="margin-top:6px"><select id="camSel"></select> <button onclick="run(startCam)">Start camera</button></div>
+   <div class="small">Live brightness of the brightest pixels: <b id="peak">-</b> / 255 <span class="mut">(want 150+ with the lamp frame lit)</span></div>
+   <div id="camctl"></div>
    <p class="small mut">Fill the frame with the LCD window and keep the camera still for the whole run. Dim the room lights; leave the buttons dark.</p>
   </div>
   <div class="card"><h2>2 · Capture and sweep</h2>
@@ -135,7 +137,7 @@ const map=$('map'), mctx=map.getContext('2d'), ov=$('ov'), octx=ov.getContext('2
 let stream=null, stopFlag=false, dark=null, roi=null, lampImg=null, known=null, sel=null, lampP=60;
 let results={};            // key "byte.bit" -> {byte,bit,lit,px,bbox,cx,cy,label,manual,known}
 const key=(b,t)=>b+'.'+t;
-function log(m){const l=$('log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight;}
+function log(m){const l=$('log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight;fetch('/api/log',{method:'POST',body:m}).catch(()=>{});}
 let lastStatus=0;
 function report(phase,msg,done,total,force){ // progress for the page and for the status endpoint
   $('phase').textContent=phase+(msg?': '+msg:'');
@@ -164,26 +166,49 @@ async function startCam(){
     stream=await navigator.mediaDevices.getUserMedia(c);
     vid.srcObject=stream; await vid.play(); await listCams(); await sleep(1200);
     grabCv.width=vid.videoWidth; grabCv.height=vid.videoHeight;
-    $('chipCam').textContent='camera '+vid.videoWidth+'x'+vid.videoHeight; $('chipCam').className='chip ok';
+    $('chipCam').textContent='camera '+vid.videoWidth+'x'+vid.videoHeight; $('chipCam').className='chip ok'; await buildCamControls();
     log('camera started');
   }catch(e){log('camera error: '+e.message);$('chipCam').className='chip bad';}
 }
-async function autoExpose(){ // with the lamp frame lit, tune manual exposure until the brightest segments sit at ~190/255
-  const tr=stream.getVideoTracks()[0], caps=tr.getCapabilities?tr.getCapabilities():{};
-  if(!(caps.exposureTime&&caps.exposureMode&&caps.exposureMode.includes('manual'))){log('camera has no manual exposure time; leaving auto exposure on');return;}
-  let et=tr.getSettings().exposureTime||caps.exposureTime.min*50;
-  await tr.applyConstraints({advanced:[{exposureMode:'manual',exposureTime:et}]});
-  for(let k=0;k<8;k++){
-    await sleep(700);
-    const d=grab().data, hist=new Uint32Array(256); for(let i=0;i<d.length;i+=4)hist[d[i]]++;
-    let acc=0,p=255; const tot=d.length/4; for(let v=255;v>=0;v--){acc+=hist[v];if(acc>tot*0.002){p=v;break;}}
-    log('exposure '+et+' -> peak red '+p);
-    if(p>=150)return; // bright enough (clipping is fine for detection); never lower the exposure
-    et=Math.min(caps.exposureTime.max,Math.max(caps.exposureTime.min,et*(230/Math.max(p,3))));
-    await tr.applyConstraints({advanced:[{exposureMode:'manual',exposureTime:et}]});
-  }
-  log('exposure did not converge; continuing with the last value');
+function peakRed(){ // brightness of the brightest 0.2% of pixels (red channel), 0..255
+  const d=grab().data, hist=new Uint32Array(256); for(let i=0;i<d.length;i+=4)hist[d[i]]++;
+  let acc=0; const tot=d.length/4; for(let v=255;v>=0;v--){acc+=hist[v];if(acc>tot*0.002)return v;}
+  return 0;
 }
+async function applyCam(tr,adv){try{await tr.applyConstraints({advanced:[adv]});return true;}catch(e){log('camera refused '+JSON.stringify(adv)+': '+e.message);return false;}}
+async function autoExpose(){ // raise exposure, then gain/brightness, until the lit segments are bright. Never lowers anything.
+  const tr=stream.getVideoTracks()[0], caps=tr.getCapabilities?tr.getCapabilities():{}, s=tr.getSettings();
+  log('camera settings: '+JSON.stringify(s));
+  let p=peakRed(); log('start peak red '+p);
+  if(p>=150)return;
+  if(caps.exposureTime&&caps.exposureMode&&caps.exposureMode.includes('manual')){
+    let et=s.exposureTime||caps.exposureTime.min*50;
+    for(let k=0;k<8&&p<150;k++){
+      et=Math.min(caps.exposureTime.max,Math.max(et,caps.exposureTime.min)*Math.max(1.3,230/Math.max(p,3)));
+      await applyCam(tr,{exposureMode:'manual',exposureTime:et}); await sleep(700); p=peakRed();
+      log('exposureTime '+Math.round(et)+' -> peak '+p); if(et>=caps.exposureTime.max)break;
+    }
+  } else log('no manual exposureTime on this camera');
+  for(const n of ['exposureCompensation','brightness','gain','iso']){ // then the other brightness controls, to their maximum
+    if(p>=150)break; const c=caps[n]; if(!c||c.max===undefined)continue;
+    if(await applyCam(tr,{[n]:c.max})){await sleep(700);p=peakRed();log(n+' -> '+c.max+' -> peak '+p);}
+  }
+  log(p>=150?'exposure ok (peak '+p+')':'WARNING: still dim (peak '+p+'). Move the laptop closer, shade stray light, or use the camera sliders.');
+}
+async function buildCamControls(){
+  const tr=stream.getVideoTracks()[0], caps=tr.getCapabilities?tr.getCapabilities():{}, s=tr.getSettings(), box=$('camctl'); box.innerHTML='';
+  log('camera controls available: '+(Object.keys(caps).join(', ')||'none'));
+  for(const n of ['exposureTime','exposureCompensation','brightness','gain','iso','contrast']){
+    const c=caps[n]; if(!c||c.max===undefined)continue;
+    const row=document.createElement('div'); row.className='small';
+    row.innerHTML=n+' <input type="range" min="'+c.min+'" max="'+c.max+'" step="'+(c.step||1)+'" value="'+(s[n]??c.min)+'" style="width:170px"> <span>'+(s[n]??'')+'</span>';
+    const inp=row.querySelector('input'), sp=row.querySelector('span');
+    inp.oninput=async()=>{sp.textContent=inp.value;const adv={[n]:+inp.value};if(n==='exposureTime'&&caps.exposureMode&&caps.exposureMode.includes('manual'))adv.exposureMode='manual';await applyCam(tr,adv);};
+    box.appendChild(row);
+  }
+}
+let busyRun=false;
+setInterval(()=>{if(stream&&vid.videoWidth&&!busyRun){try{$('peak').textContent=peakRed();}catch(e){}}},800);
 async function lockExposure(){ // best effort: fixed exposure/white balance/focus so frames compare fairly
   try{
     const tr=stream.getVideoTracks()[0], caps=tr.getCapabilities?tr.getCapabilities():{}, s=tr.getSettings(), adv={};
@@ -291,6 +316,9 @@ async function sweep(){
   report(stopFlag?'stopped':'sweep finished','',bits.length,bits.length,true);
 }
 async function autoRun(){
+  busyRun=true; try{await autoRunInner();}finally{busyRun=false;}
+}
+async function autoRunInner(){
   report('auto','starting camera',0,0,true);
   await startCam(); if(!stream)throw new Error('camera did not start (permission denied or busy)');
   report('auto','settling exposure on the lit LCD',0,0,true);
@@ -419,6 +447,10 @@ class Handler(BaseHTTPRequestHandler):
                 if len(b40) != 40 or any(not 0 <= int(b) <= 255 for b in b40):
                     raise ValueError("need 40 bytes in 0..255")
                 send_lcd([int(b) for b in b40])
+                self._json({"ok": True})
+            elif p.path == "/api/log":
+                with open(os.path.join(CALIB_DIR, "run.log"), "a", encoding="utf-8") as f:
+                    f.write(raw.decode("utf-8", "replace") + "\n")
                 self._json({"ok": True})
             elif p.path == "/api/status":
                 STATUS.clear()
