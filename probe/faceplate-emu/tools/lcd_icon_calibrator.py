@@ -60,6 +60,7 @@ HTML = r"""<!DOCTYPE html>
    <div style="margin-top:6px">
     <button class="p" onclick="armRing()" id="ringBtn">Ring piece: click on the schematic</button>
     <button class="no" onclick="setName('')">Nothing lit</button>
+    <button onclick="resetRing()">Reset ring placements</button>
     <button onclick="step(-1)">&#9664; Back</button><button onclick="step(1)">Next &#9654;</button>
     <button onclick="lightCur()">Light again</button>
    </div>
@@ -121,9 +122,15 @@ function gotoBit(i){ringArmed=false;$('ringBtn').textContent='Ring piece: click 
 function step(d){gotoBit(idx+d);}
 async function save(){await api('/api/iconmap',{recs,saved:new Date().toISOString()});}
 async function setName(n){const b=list[idx];if(!b)return;const r=recs[key(b)]||{};r.name=n.trim();recs[key(b)]=r;await save();$('custom').value='';if(idx<list.length-1)gotoBit(idx+1);else paint();}
+async function resetRing(){ // remove every placed ball; pieces named by a placement go back to their default name
+  if(!confirm('Remove all placed ring-piece balls?'))return;
+  for(const k of Object.keys(recs)){const r=recs[k];delete r.x;delete r.y;delete r.angle;delete r.r;if(r.name==='RING')delete r.name;if(!Object.keys(r).length)delete recs[k];}
+  await save();paint();$('curWhere').textContent='All ring placements removed.';
+}
 function armRing(){ringArmed=true;$('ringBtn').textContent='Now click the schematic where this piece lit...';}
 $('ring').addEventListener('click',async e=>{
-  const b=list[idx];if(!b)return;const bb=$('ring').getBoundingClientRect(),x=(e.clientX-bb.left)/bb.width*300,y=(e.clientY-bb.top)/bb.height*300;
+  const b=list[idx];if(!b)return;
+  if(!ringArmed){$('curWhere').textContent='To place a ring piece, press "Ring piece" first, then click the schematic.';return;}const bb=$('ring').getBoundingClientRect(),x=(e.clientX-bb.left)/bb.width*300,y=(e.clientY-bb.top)/bb.height*300;
   const dx=x-150,dy=y-150,ang=(Math.atan2(dx,-dy)*180/Math.PI+360)%360,rr=Math.hypot(dx,dy)/130;
   const r=recs[key(b)]||{};r.x=x;r.y=y;r.angle=ang;r.r=rr;if(!r.name||r.name==='RING_L'||r.name==='RING_R')r.name='RING';recs[key(b)]=r;await save();
   ringArmed=false;$('ringBtn').textContent='Ring piece: click on the schematic';if(idx<list.length-1)gotoBit(idx+1);else paint();
