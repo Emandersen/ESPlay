@@ -25,7 +25,7 @@ To achieve the **cleanest possible signal path (zero analog audio traces between
 
 ## Output power: what the chips can deliver
 
-**Decision (`2026-11-30`): Board 1 uses the `TI TAS5830`.** Earlier versions of this page and the README quoted `8 × 50–65 W RMS into 4 Ω` for the `TAS5825M`. That was wrong for a stereo amplifier: the `53 W / 65 W` headline in the `TAS5825M` datasheet is the **mono bridged (PBTL)** rating, one channel per chip. Four stereo chips give eight channels, so the amplifier had to be rechosen. The figures below come from the TI datasheets (`TAS5825M` SLASEH7H, `TAS5828M` SLASEX7C, `TAS5830` SLASFD8, all read `2026-11-30`); the `TAS5825M` curve values were read from the evaluation-board plots with one channel driven.
+**Decision (`2026-11-30`): Board 1 uses the `TI TAS5830`.** The `53 W / 65 W` headline in the `TAS5825M` datasheet is its **mono bridged (PBTL)** rating, one channel per chip, so it does not apply to a stereo pair. Four stereo chips give eight channels, and the `TAS5825M` reaches only about `31 W` per channel into `4 Ω`, which is why it was replaced. The figures below come from the TI datasheets (`TAS5825M` SLASEH7H, `TAS5828M` SLASEX7C, `TAS5830` SLASFD8, all read `2026-11-30`); the `TAS5825M` curve values were read from the evaluation-board plots with one channel driven.
 
 | Chip and mode | Condition | Power at `1 %` THD+N | Label |
 |---|---|---|---|
