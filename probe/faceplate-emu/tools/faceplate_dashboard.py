@@ -160,19 +160,55 @@ def encode_clock_5bytes(clock_str, colon_on=True):
 
     return f"{b15:02X}{b16:02X}{b17:02X}{b18:02X}{b19:02X}"
 
-def encode_text_to_40bytes(text, colon_on=True, clock_str="15:19", icons_mask=0):
+# Punctuation mark that follows a character cell (the "8" bit of nibble N0), measured 2026-11-30:
+# C1 dot, C3/C7/C8 comma, C9/C10 colon. Other cells have no mark.
+PUNCT_CELLS = {0: ".", 2: ",", 6: ",", 7: ",", 8: ":", 9: ":"}
+
+# Named status-icon bits (byte, bit) in the 40-byte LCD RAM, measured 2026-11-30 by lighting every bit.
+ICON_BITS = {
+    "TP": [(12, 2)], "TP_BOX": [(21, 6)], "TA": [(12, 1)], "D": [(21, 5)], "NEWS": [(12, 3)],
+    "DISC1": [(20, 2)], "DISC2": [(20, 1)], "DISC3": [(20, 3)],
+    "DISC4": [(20, 6)], "DISC5": [(20, 5)], "DISC6": [(20, 7)],
+    "RING_L": [(13, 7), (13, 6), (13, 5), (13, 3), (13, 2), (13, 1)],
+    "RING_R": [(14, 7), (14, 6), (14, 5), (14, 3), (14, 2), (14, 1)],
+}
+
+
+def parse_cells(text):
+    """Split text into 12 (char, mark) cells. A '.', ',' or ':' directly after a character is drawn
+    as that cell's punctuation mark when the cell has one; otherwise it takes a cell of its own."""
+    chars, marks = [], []
+    for ch in text.upper():
+        if chars and ch in ".,:" and PUNCT_CELLS.get(len(chars) - 1) == ch and not marks[-1]:
+            marks[-1] = True
+            continue
+        if len(chars) < 12:
+            chars.append(ch)
+            marks.append(False)
+    while len(chars) < 12:
+        chars.append(" ")
+        marks.append(False)
+    return chars, marks
+
+
+def encode_text_to_40bytes(text, colon_on=True, clock_str="15:19", icons_mask=0, icon_names=()):
     """
     Encode a 12-character string (rendered in crisp factory all-caps A-Z / 0-9 + symbols)
     plus the 4-digit clock into the 40-byte (80-nibble) Ford 6000 CD PCF8576 RAM layout.
     """
-    s = (text.upper() + "            ")[:12]
+    chars, marks = parse_cells(text)
     n = ["0"] * 80
 
     clk = encode_clock_5bytes(clock_str, colon_on)
     for i, ch in enumerate(clk):
         n[30 + i] = ch
 
-    cells = [FONT_14SEG.get(c, "00000") for c in s]
+    cells = []
+    for c, mk in zip(chars, marks):
+        g = FONT_14SEG.get(c, "00000")
+        if mk:  # punctuation mark = bit 8 of the cell's first nibble
+            g = "%X" % (int(g[0], 16) | 8) + g[1:]
+        cells.append(g)
 
     # Cell 1 (leftmost): n[20:25] forward
     n[20:25] = list(cells[0])
@@ -202,6 +238,10 @@ def encode_text_to_40bytes(text, colon_on=True, clock_str="15:19", icons_mask=0)
 
     hex_str = "".join(n)
     b40 = [int(hex_str[i:i+2], 16) for i in range(0, 80, 2)]
+    for name in icon_names:
+        for byte, bit in ICON_BITS.get(name, []):
+            b40[byte] |= 1 << bit
+    hex_str = "".join(f"{b:02X}" for b in b40)
     return hex_str, b40
 
 STATE = {
@@ -661,7 +701,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <span style="font-size:0.82rem;color:var(--mut)">Updates physical red LCD live as you type!</span>
     </div>
     <div class="text-input-row">
-      <input type="text" id="liveTextInput" class="big-lcd-input" maxlength="12" value="HALLO WORLD" placeholder="12 CHARS..." oninput="sendLiveText()">
+      <input type="text" id="liveTextInput" class="big-lcd-input" maxlength="24" value="HALLO WORLD" placeholder="12 CHARS..." oninput="sendLiveText()">
       <input type="text" id="liveClockInput" class="big-lcd-input" style="max-width:155px;flex:0 0 155px;text-align:center" maxlength="5" value="15:19" placeholder="HH:MM" oninput="sendLiveText()">
       <button class="ctrl primary" style="padding:13px 16px;font-size:0.92rem" onclick="syncLocalClock()">Sync Local Time</button>
       <button class="ctrl" style="padding:13px 16px;font-size:0.92rem" onclick="toggleIconsTest()">All Icons ON/OFF</button>
@@ -671,6 +711,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <button class="ctrl" onclick="stepIconCandidate(-1)">◀ Prev Icon Bit</button>
       <button class="ctrl primary" onclick="stepIconCandidate(1)">Next Icon Bit ▶</button>
       <span id="iconProbeLabel" style="font-family:monospace;font-size:0.85rem;padding:6px 10px;background:var(--card);border-radius:6px;align-self:center">Icon Probe: Off</span>
+    </div>
+    <div class="btn-bar" style="margin-top:6px;margin-bottom:4px" id="iconBar">
+      <span style="font-size:0.82rem;color:var(--acc);font-weight:700;align-self:center;margin-right:4px">Named icons (toggle):</span>
+    </div>
+    <div class="btn-bar" style="margin-bottom:4px">
+      <span style="font-size:0.82rem;color:var(--mut);align-self:center;margin-right:4px">Punctuation sits after cells 1 (.) 3 7 8 (,) 9 10 (:) &mdash; type it right after the character:</span>
+      <button class="ctrl" onclick="setQuickText('A.BC,DEFG,H,I:J:KL')">Punctuation test</button>
+      <button class="ctrl" id="clkTestBtn" onclick="clockTest()">Clock digit test</button>
+      <span id="clkTestLabel" style="font-family:monospace;font-size:0.85rem;align-self:center"></span>
     </div>
     <div class="btn-bar" style="margin-bottom:0">
       <span style="font-size:0.82rem;color:var(--mut);align-self:center;margin-right:4px">Quick Text &amp; Symbols:</span>
@@ -875,6 +924,41 @@ HTML_PAGE = r"""<!DOCTYPE html>
     sendLiveText();
   }
 
+  const ICON_NAMES = ['TP','TP_BOX','TA','D','NEWS','DISC1','DISC2','DISC3','DISC4','DISC5','DISC6','RING_L','RING_R'];
+  const activeIcons = new Set();
+  (function buildIconBar() {
+    const bar = document.getElementById('iconBar');
+    ICON_NAMES.forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'ctrl'; b.textContent = n; b.dataset.icon = n;
+      b.onclick = () => { activeIcons.has(n) ? activeIcons.delete(n) : activeIcons.add(n); b.classList.toggle('primary', activeIcons.has(n)); sendLiveText(); };
+      bar.appendChild(b);
+    });
+    const all = document.createElement('button'); all.className = 'ctrl'; all.textContent = 'ALL';
+    all.onclick = () => { ICON_NAMES.forEach(n => activeIcons.add(n)); bar.querySelectorAll('[data-icon]').forEach(x => x.classList.add('primary')); sendLiveText(); };
+    const none = document.createElement('button'); none.className = 'ctrl'; none.textContent = 'NONE';
+    none.onclick = () => { activeIcons.clear(); bar.querySelectorAll('[data-icon]').forEach(x => x.classList.remove('primary')); sendLiveText(); };
+    bar.appendChild(all); bar.appendChild(none);
+  })();
+
+  let clockTesting = false;
+  async function clockTest() {
+    if (clockTesting) { clockTesting = false; return; }
+    clockTesting = true;
+    document.getElementById('clkTestBtn').textContent = 'Stop clock test';
+    const steps = ['10:00','11:11','12:22','13:33','14:44','15:55','16:06','17:17','18:28','19:39','20:40',' 0:50'];
+    for (const c of steps) {
+      if (!clockTesting) break;
+      document.getElementById('liveClockInput').value = c;
+      document.getElementById('clkTestLabel').textContent = 'showing ' + c;
+      sendLiveText();
+      await new Promise(r => setTimeout(r, 1700));
+    }
+    clockTesting = false;
+    document.getElementById('clkTestBtn').textContent = 'Clock digit test';
+    document.getElementById('clkTestLabel').textContent = '';
+  }
+
   function sendLiveText(extraByte = -1, extraBit = -1) {
     const txt = document.getElementById('liveTextInput').value || '';
     const clk = document.getElementById('liveClockInput').value || '15:19';
@@ -883,7 +967,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       fetch('/api/text', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ text: txt, clock: clk, icons: iconsOn })
+        body: JSON.stringify({ text: txt, clock: clk, icons: iconsOn, icon_names: Array.from(activeIcons) })
       }).then(r => r.json()).then(d => {
         if (d.bytes) {
           customBytes = d.bytes;
@@ -1085,10 +1169,11 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b'{"ok":true}' if ok else b'{"ok":false,"error":"serial link down"}')
         elif parsed.path == "/api/text":
-            txt = str(data.get("text", ""))[:12]
+            txt = str(data.get("text", ""))[:24]
             clk = str(data.get("clock", STATE.get("clock_text", "15:19")))[:5]
             icons = bool(data.get("icons", False))
-            hex80, b40 = encode_text_to_40bytes(txt, colon_on=True, clock_str=clk)
+            names = [n for n in data.get("icon_names", []) if n in ICON_BITS]
+            hex80, b40 = encode_text_to_40bytes(txt, colon_on=True, clock_str=clk, icon_names=names)
             if icons:
                 # Set Backplane 3 (0x11) icon bits and dedicated icon bytes (13, 14, 20, 27, 28, 39)
                 for idx in range(40):
