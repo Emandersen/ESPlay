@@ -80,7 +80,7 @@ What the car does [S, community]:
 - **BCM sleep:** **6 mA in deep sleep** (no CAN/LIN traffic), 240 mA awake with ignition on; it **wakes on any message on HS- or MS-CAN** [S, W [BCM Stromverbrauch](https://mk4-wiki.denkdose.de/artikel/bcm/stromverbrauch)]. The ESP32 is on MM-CAN, behind the IPC gateway; a frame from it could still wake the IPC and, through it, the car [I]. **Rule: the ESP32 must never transmit to a sleeping bus.** With A15 permanent, the ESP32 must cut its own rails or sleep below about 1 mA [I].
 - "Abschaltplus": the wiki describes a feed that turns on with ignition and off 15 min after, without naming the pin. BCM C3 pin 63 BN/BU "BATT SAVER" feeds the ACC radar via F5, not the radio [S, W [stromversorgung](https://mk4-wiki.denkdose.de/artikel/stromversorgung/start)].
 
-Options (D1 is answered by the source as "CAN plug", [Radio variants and amp](../car/radio-variants-and-amp.md#resistive-vs-can-plug-d1)):
+Options (D1 is answered by the source as "CAN plug", [Radio variants and amp](../car/radio-variants-and-amp.md#resistive-vs-can-type-quadlock-harness)):
 
 | Option | When | How |
 |---|---|---|

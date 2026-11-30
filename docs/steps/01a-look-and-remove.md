@@ -26,4 +26,4 @@ Phone camera, `ELM327` OBD-II scanner, and 4 Ford radio release keys.
 
 ## Logged results
 
-All observations and label transcripts are recorded in the [Measurement log](../logs/measurement-log.md#vehicle-inspection-observations).
+All observations and label transcripts are recorded in the [Measurement log](../logs/measurement-log.md#vehicle-inspection-observations-2026-11-25-m).

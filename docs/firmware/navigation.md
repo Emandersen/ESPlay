@@ -9,4 +9,4 @@ Sources: [Navigation, legal](../reference/sources.md#navigation-legal).
 - Google's terms bar its Directions API in vehicle-embedded devices [S], so the prompt logic must stay on the phone.
 - iOS has no equivalent route [U].
 - Display: arrow icon plus distance on the segmented display (what the segments allow is unknown until [step 2](../steps/02-bench-faceplate.md)), possibly a short text on Convers+.
-- On the ESP32: BLE GATT receive in the Nav task; shown as the NAV overlay mode ([Firmware architecture](architecture.md#modes)). BLE coexistence with A2DP is unverified [U].
+- On the ESP32: BLE GATT receive in the Nav task; shown as the NAV overlay mode ([Firmware architecture](architecture.md#operating-modes)). BLE coexistence with A2DP is unverified [U].

@@ -71,7 +71,7 @@ Queried on 2026-11-24 via `esptool.py flash_id` and USB descriptors. Both boards
 | `c8:f0:9e:30:5b:00` | `0x5E` | `81.33` | **Older CH340 board** (micro-USB) | Interchangeable |
 | `40:22:d8:ff:43:50` | `0xC4` | `2.64` | **New ZAVE board** (USB-C) | Interchangeable |
 
-Because `GPIO4` is not broken out on the 30-pin dev-board headers, **probing and desk-bus wiring** routes TWAI CAN RX to **`GPIO33`**, whereas the final Board 2 PCBA (`ESP32-WROOM-32E`) uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md#proposed-assignment).
+Because `GPIO4` is not broken out on the 30-pin dev-board headers, **probing and desk-bus wiring** routes TWAI CAN RX to **`GPIO33`**, whereas the final Board 2 PCBA (`ESP32-WROOM-32E`) uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md#proposed-assignment-dual-esp32-split-across-board-1-and-board-2).
 
 Board notes: avoid "32U" variants (need an external antenna); "FT232" labels on some listings are likely wrong; 30-pin vs 38-pin is just which GPIOs are broken out.
 
@@ -97,7 +97,7 @@ Not needed to start, especially with the dual-ESP32 split across Board 1 and Boa
 |---|---|
 | ESP8266 | No Bluetooth. No |
 | Raspberry Pi Pico W / 2 W (CYW43439) | A2DP works via BTstack, **SCO/HFP unsupported** (BTstack author, May 2025). CAN only via can2040 (PIO software CAN) or external MCP2515. Not the main chip |
-| Pico 2 / RP2350 as faceplate co-processor | Not needed; `ESP32 #2` drives both `J1` I²C buses and the rotary encoder directly ([Decisions](../decisions.md#made)) |
+| Pico 2 / RP2350 as faceplate co-processor | Not needed; `ESP32 #2` drives both `J1` I²C buses and the rotary encoder directly ([Decisions](../decisions.md#settled-decisions)) |
 | Waveshare RP2350-CAN | Exists; same Bluetooth limits |
 | XIAO ESP32-S3 | BLE only; listing price was for headers. Not bought |
-| Dedicated BT module (BM83, QCC30xx) | Fallback only if ESP32 `HFP` call quality proves insufficient on `ESP32 #1` ([Decisions](../decisions.md#deferred)) |
+| Dedicated BT module (BM83, QCC30xx) | Fallback only if ESP32 `HFP` call quality proves insufficient on `ESP32 #1` ([Decisions](../decisions.md#open-decisions-to-be-settled-by-bench-or-vehicle-testing)) |

@@ -12,7 +12,7 @@
 ## Hardware assembly
 
 - [ ] Assemble the automotive power and interface prototype: 2 A mini blade input fuse, reverse-polarity protection (`LM74700-Q1` + N-MOSFET or series Schottky `[S]`), load-dump TVS diode (`SMBJ33A` or `SM8S33A` `[S]`), 60 V buck converter (`TPS54360` `[S]`, output voltage verified with a multimeter before connecting the ESP32 boards), **`A13` tied to ground** (BCM anti-theft sense line), **`B2` switched +12 V antenna amplifier output** (current-limited well under `400 mA`), steering-wheel control resistor-ladder input (`B6/B8` into `ADC1`), and the `SN65HVD230` CAN transceiver with a **hardware `TXD` kill-switch jumper** ([Power](../hardware/power.md)).
-- [ ] Connect to the vehicle via a plug-in 40-pin Quadlock adapter harness ([Quadlock pinout](../car/quadlock-pinout.md#connector-and-parts)) so the stock radio can be refitted in minutes.
+- [ ] Connect to the vehicle via a plug-in 40-pin Quadlock adapter harness ([Quadlock pinout](../car/quadlock-pinout.md#connector-and-terminal-part-numbers)) so the stock radio can be refitted in minutes.
 
 ## Staged verification tests
 

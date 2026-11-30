@@ -2,7 +2,7 @@
 
 [Index](../INDEX.md) · Used in steps [1D](../steps/01d-can-listen.md) and [1E](../steps/01e-y-harness-capture.md) · See also: [Sniffer spec](../firmware/can-sniffer-spec.md) · [CAN bus](../car/can-bus.md) · [Convers+ emulation](../emulation/convers-plus-emulation.md)
 
-`probe/tools/capture.py` writes each recording to `captures/YYYYMMDD_HHMM_<label>/` (`frames.log` in candump format, `marks.log`, `status.log`, `meta.md`) and pre-fills the block below into `meta.md`; fill in the rest by hand ([Sniffer spec](../firmware/can-sniffer-spec.md#laptop-side)). Captures are immutable: never edit `frames.log`, `marks.log` or `status.log`.
+`probe/tools/capture.py` writes each recording to `captures/YYYYMMDD_HHMM_<label>/` (`frames.log` in candump format, `marks.log`, `status.log`, `meta.md`) and pre-fills the block below into `meta.md`; fill in the rest by hand ([Sniffer spec](../firmware/can-sniffer-spec.md#desktop-recording-tool-probetoolscapturepy)). Captures are immutable: never edit `frames.log`, `marks.log` or `status.log`.
 
 ## meta.md template
 

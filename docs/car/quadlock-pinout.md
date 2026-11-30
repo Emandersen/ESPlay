@@ -8,7 +8,7 @@ The older leads (`H` = 2010 Galaxy with colours, `F` = 2011 Focus; [Sources](../
 
 ## Connector and terminal part numbers
 
-The 40-pin Quadlock connector consists of Block A (16 pins), Block B (12 pins + X/Y), and Block C (12 pins + X/Y) `[S]`, plus separate black and white FAKRA aerial coax leads ([Radio variants and amp](radio-variants-and-amp.md#antenna)).
+The 40-pin Quadlock connector consists of Block A (16 pins), Block B (12 pins + X/Y), and Block C (12 pins + X/Y) `[S]`, plus separate black and white FAKRA aerial coax leads ([Radio variants and amp](radio-variants-and-amp.md#antenna-diversity-system)).
 
 | Part | Number | Label / source |
 |---|---|---|

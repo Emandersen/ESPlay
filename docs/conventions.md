@@ -59,7 +59,7 @@ report-YYYY-MM-DD-*.html    temporary bench/car interactive checklist reports (g
 
 ## Hard safety boundaries
 
-1. **Never** run or connect code that transmits on CAN, LIN, UART, I2C, or SPI toward the car, or switches the TWAI controller out of listen-only mode, until the project reaches in-car emulation Stage C ([Convers+ emulation](emulation/convers-plus-emulation.md#staged-gates)).
+1. **Never** run or connect code that transmits on CAN, LIN, UART, I2C, or SPI toward the car, or switches the TWAI controller out of listen-only mode, until the project reaches in-car emulation Stage C ([Convers+ emulation](emulation/convers-plus-emulation.md#staged-verification-gates)).
 2. Never transmit on HS-CAN (500 kbps) under any circumstances.
 3. Never transmit a CAN ID or payload that was not captured directly from this car's stock radio. CAN IDs from other Ford vehicles are reference leads only.
 4. No FORScan writes, no UDS write/security-access/flash services, and no module reprogramming.

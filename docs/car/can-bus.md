@@ -62,7 +62,7 @@ A public **Mondeo Mk4 CAN table does exist** (the old docs said none did: correc
 | Steering-wheel audio keys | **not CAN** | Resistor ladder on Quadlock B6/B8 straight to the radio | — | [S] W ([Quadlock pinout](quadlock-pinout.md#block-b-12-pins--xy-black)) |
 | Vehicle speed | CAN only | "vehicle speed also comes over CAN in the Mondeo"; no wire | — | [S] W [zubehoer funktion](https://mk4-wiki.denkdose.de/artikel/zubehoer_radio_einbauen/funktion) |
 
-Convers+ acceptance filter (from the firmware RE): 4B1, 4B3, 4C0, 4C1, 4C6, 4C7, 4D0, 4D2, 4D4, 4D5; ISO-TP on 0x4C7 needs flow control [S, CB]. More on menus and text: [Convers+ emulation](../emulation/convers-plus-emulation.md#convers-menu-and-text-leads).
+Convers+ acceptance filter (from the firmware RE): 4B1, 4B3, 4C0, 4C1, 4C6, 4C7, 4D0, 4D2, 4D4, 4D5; ISO-TP on 0x4C7 needs flow control [S, CB]. More on menus and text: [Convers+ emulation](../emulation/convers-plus-emulation.md#convers-menu-and-text-leads-from-related-units).
 
 ## Fiesta and other-Ford leads (do not match the Mondeo)
 
@@ -110,4 +110,4 @@ Presence / network management (periodic, plus the NM ring), audio state (on/off,
 - The Galaxy 6000CD on the bench is silent until it sees bus traffic and sleeps about 1 s after the bus goes silent [S, GR].
 - The **BCM** draws **6 mA in deep sleep** (no CAN or LIN traffic), 240 mA awake with ignition on, and **wakes on any message on HS- or MS-CAN** [S, W [BCM Stromverbrauch](https://mk4-wiki.denkdose.de/artikel/bcm/stromverbrauch)].
 - **ESP32 consequences [I]:** treat "MM-CAN messages stop" (and 0x285 going off) as the power-off cue; go silent within about 1 s of bus silence; **never transmit to a sleeping bus** (a frame from the ESP32 could wake the IPC, and through it the rest of the car). Details in [Power](../hardware/power.md#wake-and-sleep).
-- Bench wake (isolated desk bus only, [Decisions](../decisions.md#made), never on the car): on MS-CAN, sending `0x048` with `D4 = 0x26/0x27` every 200 ms–1 s wakes an IPC (MH t=134).
+- Bench wake (isolated desk bus only, [Decisions](../decisions.md#settled-decisions), never on the car): on MS-CAN, sending `0x048` with `D4 = 0x26/0x27` every 200 ms–1 s wakes an IPC (MH t=134).

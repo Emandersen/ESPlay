@@ -34,7 +34,7 @@ ADC: use ADC1 only (GPIO32-39). ADC2 is shared with Wi-Fi; with Wi-Fi started, A
 
 Per-pin current: design ≤ 10 mA per GPIO [I] (datasheet capability ≈ 40 mA source / 28 mA sink typical, cumulative abs max 1200 mA [S]; [ESP32](../hardware/esp32.md#electrical-limits-esp32-d0wd-v3)).
 
-I2S MCLK: on the classic ESP32 it can only be output on GPIO0, 1 or 3 [S] [ESP-IDF I2S](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2s.html), and all three are reserved above. So any DAC/codec/DSP must run without MCLK from the ESP32 (PCM5102A: internal PLL from BCK [S]; DSP/codec boards: own crystal or ASRC). See [Audio and DSP](../hardware/audio-dsp.md#clocking-who-is-i2s-master).
+I2S MCLK: on the classic ESP32 it can only be output on GPIO0, 1 or 3 [S] [ESP-IDF I2S](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2s.html), and all three are reserved above. So any DAC/codec/DSP must run without MCLK from the ESP32 (PCM5102A: internal PLL from BCK [S]; DSP/codec boards: own crystal or ASRC). See [Audio and DSP](../hardware/audio-dsp.md#target-architecture-2026-11-28-all-digital-i²s--i²c-audio-backplane-on-board-1).
 
 ## Bench GPIOs used for the faceplate (2026-11-30) `[M]`
 

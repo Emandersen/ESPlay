@@ -8,7 +8,7 @@
 
 ESP32 pins are 3.3 V and **not 5 V tolerant**: max input VDD + 0.3 V ≈ 3.6 V [S] ESP32 datasheet v5.3 Table 5-3 ([ESP32](esp32.md#electrical-limits-esp32-d0wd-v3)).
 
-**Measured on this car's Ford 6000CD faceplate `J1` connector (2026-11-27/28 [M], [Faceplate log](../logs/faceplate-log.md#connector-pin-table)):**
+**Measured on this car's Ford 6000CD faceplate `J1` connector (2026-11-27/28 [M], [Faceplate log](../logs/faceplate-log.md#connector-j1-pin-table)):**
 - **4 bidirectional I²C lines idle at `4.9 V` when driven by the stock main board:**
   - Display I²C (`~125 kHz`, addr `0x70`): **`J1-11 (SDA)`** and **`J1-12 (SCL)`** (`150 Ω` series to display pads 5/4).
   - Faceplate `IC1` I²C (`~2.4 kHz`, addr `0x40`): **`J1-9 (SDA)`** and **`J1-10 (SCL)`** (`150 Ω` series to `IC1` pins 2/12).

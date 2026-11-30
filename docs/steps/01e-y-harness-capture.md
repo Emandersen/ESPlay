@@ -3,7 +3,7 @@
 [Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [MM-CAN passive baseline](01d-can-listen.md) · Next: [Faceplate teardown and J1 protocol decode](02-bench-faceplate.md)
 
 **Prerequisites:** [MM-CAN passive baseline](01d-can-listen.md) (same listen-only sniffer rig, `~60 Ω` tap contact and `125 kbps` MM-CAN identity confirmed).
-**References:** [Convers+ emulation](../emulation/convers-plus-emulation.md) · [CAN bus](../car/can-bus.md) · [CAN sniffer spec](../firmware/can-sniffer-spec.md) · [CAN capture log](../logs/can-capture-log.md) · [Measurement log](../logs/measurement-log.md#radio-on-quadlock-readings) · [Safety](../safety.md#can-bus)
+**References:** [Convers+ emulation](../emulation/convers-plus-emulation.md) · [CAN bus](../car/can-bus.md) · [CAN sniffer spec](../firmware/can-sniffer-spec.md) · [CAN capture log](../logs/can-capture-log.md) · [Measurement log](../logs/measurement-log.md#radio-on-quadlock-readings-phase-3) · [Safety](../safety.md#can-bus)
 
 **Goal:** Record every MM-CAN message transmitted by the stock Ford 6000 CD head unit across all operating modes so `ESP32 #2` can reproduce them for the Convers+ instrument cluster (**Emulation Stage A**). This capture must be completed before the stock radio main board is retired ([complete-before-gutting checklist](roadmap.md#complete-before-gutting-checklist)).
 
@@ -37,7 +37,7 @@ With the stock radio fitted and operating, record one capture folder per scenari
 
 ## Radio-on Quadlock readings
 
-While the stock radio is connected and powered on, measure the following pins with a multimeter (one probe at a time, black lead on a chassis bolt) and record them in the [Measurement log](../logs/measurement-log.md#radio-on-quadlock-readings):
+While the stock radio is connected and powered on, measure the following pins with a multimeter (one probe at a time, black lead on a chassis bolt) and record them in the [Measurement log](../logs/measurement-log.md#radio-on-quadlock-readings-phase-3):
 
 - [ ] **`B2` (`SW A+`):** DC voltage with the stock radio switched ON vs OFF (confirms the switched +12 V antenna amplifier feed, rated `≤ 400 mA` `[S]`).
 - [ ] **`A15` (+12 V supply):** DC voltage under load with the radio playing.
