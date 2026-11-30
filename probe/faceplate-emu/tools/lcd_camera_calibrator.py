@@ -132,7 +132,7 @@ HTML = r"""<!DOCTYPE html>
 const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const vid=$('vid'), grabCv=document.createElement('canvas'), gctx=grabCv.getContext('2d',{willReadFrequently:true});
 const map=$('map'), mctx=map.getContext('2d'), ov=$('ov'), octx=ov.getContext('2d');
-let stream=null, stopFlag=false, dark=null, roi=null, lampImg=null, known=null, sel=null;
+let stream=null, stopFlag=false, dark=null, roi=null, lampImg=null, known=null, sel=null, lampP=60;
 let results={};            // key "byte.bit" -> {byte,bit,lit,px,bbox,cx,cy,label,manual,known}
 const key=(b,t)=>b+'.'+t;
 function log(m){const l=$('log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight;}
@@ -167,6 +167,22 @@ async function startCam(){
     $('chipCam').textContent='camera '+vid.videoWidth+'x'+vid.videoHeight; $('chipCam').className='chip ok';
     log('camera started');
   }catch(e){log('camera error: '+e.message);$('chipCam').className='chip bad';}
+}
+async function autoExpose(){ // with the lamp frame lit, tune manual exposure until the brightest segments sit at ~190/255
+  const tr=stream.getVideoTracks()[0], caps=tr.getCapabilities?tr.getCapabilities():{};
+  if(!(caps.exposureTime&&caps.exposureMode&&caps.exposureMode.includes('manual'))){log('camera has no manual exposure time; leaving auto exposure on');return;}
+  let et=tr.getSettings().exposureTime||caps.exposureTime.min*50;
+  await tr.applyConstraints({advanced:[{exposureMode:'manual',exposureTime:et}]});
+  for(let k=0;k<8;k++){
+    await sleep(700);
+    const d=grab().data, hist=new Uint32Array(256); for(let i=0;i<d.length;i+=4)hist[d[i]]++;
+    let acc=0,p=255; const tot=d.length/4; for(let v=255;v>=0;v--){acc+=hist[v];if(acc>tot*0.002){p=v;break;}}
+    log('exposure '+et+' -> peak red '+p);
+    if(p>=150&&p<=235)return;
+    et=Math.min(caps.exposureTime.max,Math.max(caps.exposureTime.min,et*(190/Math.max(p,3))));
+    await tr.applyConstraints({advanced:[{exposureMode:'manual',exposureTime:et}]});
+  }
+  log('exposure did not converge; continuing with the last value');
 }
 async function lockExposure(){ // best effort: fixed exposure/white balance/focus so frames compare fairly
   try{
@@ -207,7 +223,7 @@ async function shotLamp(){
   const cur=await grabAvg(4), W=grabCv.width, H=grabCv.height;
   const pos=[]; for(let i=0;i<cur.length;i++){const d=cur[i]-dark[i];if(d>6)pos.push(d);}
   if(pos.length<200)throw new Error('lamp frame shows almost no change ('+pos.length+' px). Is the LCD in view and the dashboard connected?');
-  pos.sort((a,b)=>a-b); const P=pos[Math.floor(pos.length*0.98)];
+  pos.sort((a,b)=>a-b); const P=pos[Math.floor(pos.length*0.98)]; lampP=P;
   const T=Math.max(10,Math.min(60,Math.round(0.3*P))); $('thr').value=T;
   log('lamp brightness p98='+Math.round(P)+' -> colour threshold '+T+(P<25?' (dim: darken the room or move closer)':''));
   let minx=W,miny=H,maxx=-1,maxy=-1,n=0;
@@ -263,10 +279,7 @@ async function sweep(){
     const lit=c>=MINPX, old=results[key(byte,bit)]||{};
     const r={byte,bit,known:k,lit,px:c,label:old.label||'',manual:false};
     if(lit){r.cx=(sx/sw-roi.x)/roi.w; r.cy=(sy/sw-roi.y)/roi.h; r.bbox=[(x0-roi.x)/roi.w,(y0-roi.y)/roi.h,(x1-roi.x)/roi.w,(y1-roi.y)/roi.h];
-      if(!k){gctx.drawImage(vid,0,0);const t=document.createElement('canvas');t.width=360;t.height=Math.round(360*roi.h/roi.w);const tc=t.getContext('2d');
-        tc.drawImage(grabCv,roi.x,roi.y,roi.w,roi.h,0,0,t.width,t.height);tc.strokeStyle='#39ff14';tc.lineWidth=2;
-        tc.strokeRect(r.bbox[0]*t.width-4,r.bbox[1]*t.height-4,(r.bbox[2]-r.bbox[0])*t.width+8,(r.bbox[3]-r.bbox[1])*t.height+8);
-        tc.fillStyle='#fff';tc.font='bold 16px monospace';tc.fillText('B'+byte+' bit'+bit+' px'+c,6,18);thumbs.push(t);}}
+      if(!k)thumbs.push(makeTile(cur,r,c));}
     else if(old.manual){r.cx=old.cx;r.cy=old.cy;r.manual=true;r.lit='manual';}
     results[key(byte,bit)]=r; $('prog').value=n+1;
     report('sweep','B'+byte+' bit'+bit+' ('+(n+1)+'/'+bits.length+')',n+1,bits.length);
@@ -281,12 +294,26 @@ async function autoRun(){
   report('auto','starting camera',0,0,true);
   await startCam(); if(!stream)throw new Error('camera did not start (permission denied or busy)');
   report('auto','settling exposure on the lit LCD',0,0,true);
-  await setLcd(new Array(40).fill(255),1500); await lockExposure();
+  await setLcd(new Array(40).fill(255),1500); await autoExpose(); await lockExposure();
   report('auto','dark frame',0,0,true); await shotDark();
   report('auto','lamp frame',0,0,true); await shotLamp();
   await sweep();
   persist(); report('done','results in calib/segmap.json and contact sheets',0,0,true);
   document.title='DONE - 6000 CD LCD calibrator';
+}
+function makeTile(cur,r,c){ // dim lamp photo for context + this bit's difference image, amplified to full scale
+  const rw=Math.round(roi.w), rh=Math.round(roi.h), W=grabCv.width, rx=Math.round(roi.x), ry=Math.round(roi.y);
+  const src=document.createElement('canvas'); src.width=rw; src.height=rh; const sc=src.getContext('2d'), im=sc.createImageData(rw,rh);
+  for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const i=(ry+y)*W+rx+x, v=Math.max(0,Math.min(1,(cur[i]-dark[i])/(lampP||60)))*255, o=(y*rw+x)*4;
+    im.data[o]=v;im.data[o+1]=v*0.85;im.data[o+2]=v*0.3;im.data[o+3]=255;}
+  sc.putImageData(im,0,0);
+  const t=document.createElement('canvas'); t.width=360; t.height=Math.round(360*rh/rw); const tc=t.getContext('2d');
+  tc.filter='brightness(0.6)'; tc.drawImage(lampImg,roi.x,roi.y,roi.w,roi.h,0,0,t.width,t.height); tc.filter='none';
+  tc.globalCompositeOperation='lighter'; tc.drawImage(src,0,0,t.width,t.height); tc.globalCompositeOperation='source-over';
+  tc.strokeStyle='#39ff14'; tc.lineWidth=2;
+  tc.strokeRect(r.bbox[0]*t.width-5,r.bbox[1]*t.height-5,(r.bbox[2]-r.bbox[0])*t.width+10,(r.bbox[3]-r.bbox[1])*t.height+10);
+  tc.fillStyle='#fff'; tc.font='bold 16px monospace'; tc.fillText('B'+r.byte+' bit'+r.bit+' px'+c,6,18);
+  return t;
 }
 async function contactSheets(thumbs){
   const per=12,cols=3; let page=0;
