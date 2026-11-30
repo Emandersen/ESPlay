@@ -50,22 +50,27 @@ HTML = r"""<!DOCTYPE html>
  svg{width:100%;max-width:330px;background:#07090d;border:1px solid var(--line);border-radius:10px;display:block;margin:0 auto}
  .seg{stroke:#2a313c;stroke-width:15;stroke-linecap:round;cursor:pointer;fill:none} .seg:hover{stroke:#4a5666}
  .seg.used{stroke:#1f6f3a} .seg.dup{stroke:#9b2c2c} .seg.lit{stroke:#ff3b2f}
+ .cc{padding:3px 8px;border-radius:6px;border:1px solid var(--line);cursor:pointer;font-size:.78rem;background:#1f2631}
+ .cc.done{background:#1f6f3a;border-color:#3fb950} .cc.part{background:#5a4a12;border-color:#f0b429} .cc.cur{outline:2px solid #fff}
  .lbl{fill:#e6edf3;font:bold 13px monospace;pointer-events:none;text-anchor:middle}
  table{border-collapse:collapse;width:100%;font-size:.82rem} th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left}
  tr.cur{background:#1f2f45} textarea{width:100%;height:210px;background:#090c10;color:var(--fg);border:1px solid var(--line);border-radius:6px;font:12px monospace}
 </style></head><body>
-<h1>Ford 6000 CD segment calibrator <span id="chip" class="chip">dashboard ?</span><span id="prog" class="chip">0 / 14</span></h1>
+<h1>Ford 6000 CD segment calibrator <span id="chip" class="chip">dashboard ?</span><span id="prog" class="chip">0 / 168</span></h1>
 <div class="layout">
  <div>
-  <div class="card"><h2>1 · Calibrate one character cell</h2>
-   <label class="small">Cell to use <select id="cellSel" onchange="pickCell()"></select></label>
+  <div class="card"><h2>1 · Calibrate the 12 character cells in order</h2>
+   <div id="strip" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px"></div>
+   <label class="small">Jump to cell <select id="cellSel" onchange="pickCell()"></select></label>
    <div class="big" id="curName">-</div>
    <div class="mut small" id="curWhere"></div>
    <p class="small">Only this one bit is lit on the glass. <b>Click the matching slot in the diagram</b> where it lit (the slots are the standard 14-segment layout). If nothing lit, press Skip.</p>
    <button class="no" onclick="skip()">Nothing lit (skip)</button>
    <button onclick="back()">&#9664; Back</button>
    <button onclick="lightCur()">Light again</button>
-   <button onclick="restart()">Start over</button>
+   <button onclick="restart()">Clear this cell</button><br>
+   <button onclick="copyPrev()">Copy previous cell&rsquo;s answers here</button>
+   <button onclick="fillRest()">Fill empty cells from this one</button>
   </div>
   <div class="card"><h2>2 · Verify and test</h2>
    <button class="p" id="verBtn" onclick="toggleVerify()">Verify mode: off</button>
@@ -111,8 +116,9 @@ const GL={A:'A B C E F G1 G2',B:'A B C D G2 I L',C:'A D E F',D:'A B C D I L',E:'
  '0':'A B C D E F','1':'B C','2':'A B D E G1 G2','3':'A B C D G1 G2','4':'B C F G1 G2','5':'A C D F G1 G2','6':'A C D E F G1 G2','7':'A B C',
  '8':'A B C D E F G1 G2','9':'A B C D F G1 G2','-':'G1 G2','_':'D','/':'J K','\\':'H M','*':'H I J K L M G1 G2','+':'G1 G2 I L','=':'D G1 G2',
  '<':'J M','>':'H K','!':'I','?':'A B G2 L',' ':''};
-let cell=1, idx=0, map={}, verify=false;        // map: bitId -> slot | null
+let cell=0, idx=0, maps=Array.from({length:12},()=>({})), verify=false;   // maps[c]: bitId -> slot | null
 let lastLit=null;
+const M=()=>maps[cell];
 async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:undefined);return r.json();}
 async function lcd(b40){const r=await api('/api/lcd',{bytes:b40});if(!r.ok)$('curWhere').textContent='LCD error: '+(r.error||'dashboard down');return r.ok;}
 function cellBit(c,bitId){const x=BITIDS.find(b=>b.id===bitId),n=CELLS[c][x.j];return nibBit(n,Math.log2(x.v));}
@@ -125,34 +131,41 @@ function buildDiagram(){
     const t=document.createElementNS(NS,'text');t.setAttribute('class','lbl');t.setAttribute('x',(x1+x2)/2+(x1===x2?(x1>100?-17:17):0));t.setAttribute('y',(y1+y2)/2+(y1===y2?(y1<150?-14:22):4));t.textContent=k;s.appendChild(t);}
   paint();
 }
-function slotUsers(slot){return Object.keys(map).filter(k=>map[k]===slot);}
+function slotUsers(slot,c=cell){return Object.keys(maps[c]).filter(k=>maps[c][k]===slot);}
+function cellDone(c){return BITIDS.filter(b=>b.id in maps[c]).length;}
 function paint(){
   document.querySelectorAll('.seg').forEach(l=>{const u=slotUsers(l.dataset.slot);l.classList.toggle('used',u.length===1);l.classList.toggle('dup',u.length>1);l.classList.toggle('lit',lastLit===l.dataset.slot);});
-  const done=BITIDS.filter(b=>b.id in map).length; $('prog').textContent=done+' / 14'; $('prog').className='chip '+(done===14?'ok':'');
+  let total=0; for(let c=0;c<12;c++)total+=cellDone(c);
+  $('prog').textContent=total+' / 168'; $('prog').className='chip '+(total===168?'ok':'');
+  $('strip').innerHTML=maps.map((_,c)=>{const n=cellDone(c);return `<span class="cc ${n===14?'done':n?'part':''} ${c===cell?'cur':''}" onclick="gotoCell(${c})">C${c+1} ${n}/14</span>`;}).join('');
+  $('cellSel').value=cell;
   const cur=idx<14?BITIDS[idx]:null;
-  $('rows').innerHTML=BITIDS.map((b,i)=>{const pr=cellBit(cell,b.id);const sl=b.id in map?(map[b.id]||'(nothing)'):'';
-    return `<tr class="${cur&&cur.id===b.id?'cur':''}" onclick="gotoBit(${i})"><td>${b.id}</td><td>${pr[0]}.${pr[1]}</td><td><b>${sl}</b> <span class="mut">${sl&&NAMES[sl]?NAMES[sl]:''}</span></td><td>${b.id in map?'<button onclick="event.stopPropagation();unset('+i+')">clear</button>':''}</td></tr>`;}).join('');
-  if(cur){const pr=cellBit(cell,cur.id);$('curName').textContent='Bit '+cur.id+'  ('+(idx+1)+' of 14)';$('curWhere').textContent='cell '+(cell+1)+', RAM byte '+pr[0]+' bit '+pr[1];}
-  else{$('curName').textContent='All 14 bits answered';$('curWhere').textContent='Use verify mode and the test text to check the result.';}
+  $('rows').innerHTML=BITIDS.map((b,i)=>{const pr=cellBit(cell,b.id);const sl=b.id in M()?(M()[b.id]||'(nothing)'):'';
+    return `<tr class="${cur&&cur.id===b.id?'cur':''}" onclick="gotoBit(${i})"><td>${b.id}</td><td>${pr[0]}.${pr[1]}</td><td><b>${sl}</b> <span class="mut">${sl&&NAMES[sl]?NAMES[sl]:''}</span></td><td>${b.id in M()?'<button onclick="event.stopPropagation();unset('+i+')">clear</button>':''}</td></tr>`;}).join('');
+  if(cur){const pr=cellBit(cell,cur.id);$('curName').textContent='Cell '+(cell+1)+' of 12 - bit '+cur.id+'  ('+(idx+1)+' of 14)';$('curWhere').textContent='RAM byte '+pr[0]+' bit '+pr[1]+'. Click the slot where it lit.';}
+  else{$('curName').textContent='Cell '+(cell+1)+': all 14 bits answered';$('curWhere').textContent='Use verify mode and the test text, or jump to another cell.';}
 }
-async function lightCur(){if(idx>=14)return;const pr=cellBit(cell,BITIDS[idx].id);lastLit=null;await lcd(maskOf([pr]));paint();}
+// next unanswered position after (c,i), scanning forward through the cells and wrapping; null when everything is answered
+function nextOpen(c,i){for(let k=1;k<=168;k++){const p=((c*14+i)+k+168)%168,cc=(p/14)|0,ii=p%14;if(!(BITIDS[ii].id in maps[cc]))return [cc,ii];}return null;}
+function firstOpenFrom(c){for(let k=0;k<168;k++){const p=(c*14+k)%168,cc=(p/14)|0,ii=p%14;if(!(BITIDS[ii].id in maps[cc]))return [cc,ii];}return null;}
+function advance(){const n=nextOpen(cell,idx);if(n){cell=n[0];idx=n[1];}else idx=14;paint();lightCur();}
+async function lightCur(){if(idx>=14)return;const pr=cellBit(cell,BITIDS[idx].id);lastLit=null;await lcd(maskOf([pr]));}
 async function slotClick(slot){
-  if(verify){const ids=slotUsers(slot);lastLit=slot;await lcd(maskOf(ids.map(i=>cellBit(cell,i))));paint();$('curWhere').textContent=ids.length?('slot '+slot+' = bit(s) '+ids.join(', ')):('slot '+slot+' has no bit assigned');return;}
-  if(idx>=14)return; map[BITIDS[idx].id]=slot; await save(); idx=nextOpen(idx); paint(); lightCur();
+  if(verify){const ids=slotUsers(slot);lastLit=slot;await lcd(maskOf(ids.map(i=>cellBit(cell,i))));paint();$('curWhere').textContent=ids.length?('cell '+(cell+1)+' slot '+slot+' = bit(s) '+ids.join(', ')):('cell '+(cell+1)+' slot '+slot+' has no bit assigned');return;}
+  if(idx>=14)return; M()[BITIDS[idx].id]=slot; await save(); advance();
 }
-function nextOpen(from){for(let i=from+1;i<14;i++)if(!(BITIDS[i].id in map))return i;for(let i=0;i<14;i++)if(!(BITIDS[i].id in map))return i;return 14;}
-async function skip(){if(idx>=14)return;map[BITIDS[idx].id]=null;await save();idx=nextOpen(idx);paint();lightCur();}
+async function skip(){if(idx>=14)return;M()[BITIDS[idx].id]=null;await save();advance();}
 function back(){idx=Math.max(0,(idx>=14?14:idx)-1);paint();lightCur();}
 function gotoBit(i){idx=i;paint();lightCur();}
-async function unset(i){delete map[BITIDS[i].id];await save();idx=i;paint();lightCur();}
-async function restart(){if(!confirm('Clear all 14 assignments?'))return;map={};idx=0;await save();paint();lightCur();}
-function pickCell(){cell=+$('cellSel').value;idx=nextOpen(-1);paint();lightCur();}
+function gotoCell(c){cell=c;const o=BITIDS.findIndex(b=>!(b.id in maps[c]));idx=o<0?14:o;paint();lightCur();}
+async function unset(i){delete M()[BITIDS[i].id];await save();idx=i;paint();lightCur();}
+async function restart(){if(!confirm('Clear all answers for cell '+(cell+1)+'?'))return;maps[cell]={};idx=0;await save();paint();lightCur();}
+function pickCell(){gotoCell(+$('cellSel').value);}
+async function copyPrev(){if(cell===0)return;maps[cell]=JSON.parse(JSON.stringify(maps[cell-1]));await save();idx=14;paint();$('curWhere').textContent='Copied cell '+cell+' into cell '+(cell+1)+'. Check it with verify mode or the test text.';}
+async function fillRest(){if(!confirm('Copy this cell\'s answers into every cell that has no answers yet?'))return;for(let c=0;c<12;c++)if(cellDone(c)===0)maps[c]=JSON.parse(JSON.stringify(M()));await save();paint();}
 function toggleVerify(){verify=!verify;$('verBtn').textContent='Verify mode: '+(verify?'ON (click a slot)':'off');}
-async function save(){await api('/api/segmap',{map,cell,saved:new Date().toISOString()});}
-function glyphBits(c,ch){ // all RAM bits for character ch in cell c using the map
-  const slots=(GL[ch]||'').split(' ').filter(Boolean),pairs=[];
-  slots.forEach(s=>slotUsers(s).forEach(id=>pairs.push(cellBit(c,id)))); return pairs;
-}
+async function save(){await api('/api/segmap',{maps,cell,saved:new Date().toISOString()});}
+function glyphBits(c,ch){const pairs=[];(GL[ch]||'').split(' ').filter(Boolean).forEach(s=>slotUsers(s,c).forEach(id=>pairs.push(cellBit(c,id))));return pairs;}
 async function showText(){
   const t=$('txt').value.toUpperCase().padEnd(12,' ').slice(0,12), pairs=[];
   for(let c=0;c<12;c++)pairs.push(...glyphBits(c,t[c]));
@@ -160,20 +173,29 @@ async function showText(){
 }
 function setTxt(t){$('txt').value=t;showText();}
 function clearLcd(){lcd(new Array(40).fill(0));}
+function fontFor(c){const out={};Object.keys(GL).forEach(ch=>{const nib=[0,0,0,0,0];
+  GL[ch].split(' ').filter(Boolean).forEach(s=>slotUsers(s,c).forEach(id=>{const x=BITIDS.find(b=>b.id===id);nib[x.j]|=x.v;}));
+  out[ch]=nib.map(v=>v.toString(16).toUpperCase()).join('');});return out;}
 function buildFont(){
-  const lines=[];
-  Object.keys(GL).forEach(ch=>{const slots=GL[ch].split(' ').filter(Boolean);const nib=[0,0,0,0,0];
-    slots.forEach(s=>slotUsers(s).forEach(id=>{const x=BITIDS.find(b=>b.id===id);nib[x.j]|=x.v;}));
-    lines.push('    '+JSON.stringify(ch)+': "'+nib.map(v=>v.toString(16).toUpperCase()).join('')+'",');});
-  const miss=Object.keys(SLOTS).filter(s=>slotUsers(s).length===0);
-  $('font').value='FONT_14SEG = {\n'+lines.join('\n')+'\n}';
-  $('msg').textContent=miss.length?('WARNING: no bit assigned to slot(s): '+miss.join(', ')):'built from the current map';
+  const fonts=maps.map((_,c)=>fontFor(c)), ref=JSON.stringify(fonts[0]), differ=[];
+  fonts.forEach((f,c)=>{if(JSON.stringify(f)!==ref)differ.push(c+1);});
+  const fmt=f=>'{\n'+Object.keys(f).map(ch=>'    '+JSON.stringify(ch)+': "'+f[ch]+'",').join('\n')+'\n}';
+  const empty=maps.map((m,c)=>cellDone(c)<14?c+1:null).filter(Boolean);
+  let txt='';
+  if(!differ.length)txt='FONT_14SEG = '+fmt(fonts[0]);
+  else{txt='# Cells differ in their segment layout: one font per cell\nFONT_14SEG_BY_CELL = [\n'+fonts.map((f,c)=>'    # cell '+(c+1)+'\n    '+fmt(f).replace(/\n/g,'\n    ')+',').join('\n')+'\n]';}
+  $('font').value=txt;
+  $('msg').textContent=(differ.length?('Cells with a different layout than cell 1: '+differ.join(', ')+'. '):'All 12 cells share one layout. ')+(empty.length?('Cells not fully answered: '+empty.join(', ')+'.'):'');
 }
 async function ping(){try{const r=await api('/api/ping');$('chip').textContent=r.ok?'dashboard :8766 ok':'dashboard: '+(r.why||'down');$('chip').className='chip '+(r.ok?'ok':'bad');}catch(e){$('chip').className='chip bad';}}
 (async()=>{
   for(let c=0;c<12;c++){const o=document.createElement('option');o.value=c;o.textContent='Cell '+(c+1);$('cellSel').appendChild(o);}
-  try{const s=await api('/api/segmap');if(s&&s.map){map=s.map;if(s.cell!==undefined)cell=s.cell;}}catch(e){}
-  $('cellSel').value=cell; buildDiagram(); idx=nextOpen(-1); paint(); ping(); setInterval(ping,4000); if(idx<14)lightCur();
+  try{const st=await api('/api/segmap');
+    if(st&&st.maps)maps=st.maps; else if(st&&st.map&&st.cell!==undefined)maps[st.cell]=st.map;   // older single-cell save
+  }catch(e){}
+  buildDiagram(); ping(); setInterval(ping,4000);
+  const o=firstOpenFrom(0); if(o){cell=o[0];idx=o[1];}else{cell=0;idx=14;}
+  paint(); if(idx<14)lightCur();
 })();
 </script></body></html>
 """
