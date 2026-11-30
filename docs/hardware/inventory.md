@@ -43,7 +43,7 @@ Components currently on the bench, ordered, or planned for upcoming build stages
 
 ## Components evaluated and excluded
 
-- **Standalone 24 MHz 8-ch USB logic analyzer:** Unnecessary; our ESP32 16-channel DMA logic sampler (`probe/sampler` + `live_dashboard.py`) captured all 189 in-car `J1` waveforms at up to `1 MHz` and decoded every faceplate protocol (`2026-11-28 [M]`).
+- **Standalone 24 MHz 8-ch USB logic analyzer:** Unnecessary; our ESP32 16-channel DMA logic sampler (`probe/sampler` + `live_dashboard.py`) captured all 187 in-car `J1` waveforms at up to `1 MHz` and decoded every faceplate protocol (`2026-11-28 [M]`).
 - **Aftermarket colour TFT display replacement:** Rejected in favor of driving the original Ford 6000 CD red segmented LCD (`VP7S7F-ASY105A-AB`, `0x70` I²C) to preserve a 100% factory dashboard appearance.
 - **External `ADAU1452` / `ADAU1701` DSP daughterboards:** Superseded by Board 1's integrated `TI TAS5830` digital-input Class-D DSP amplifiers + `TI PCM5122` Subwoofer DAC.
 - **`MCP2515` SPI CAN controller / HS-CAN tap:** Only a single 125 kbps MM-CAN transceiver (`A9/A10`) is needed.

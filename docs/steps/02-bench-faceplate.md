@@ -40,7 +40,7 @@ ESP32 GPIOs accept at most `VDD + 0.3 V ≈ 3.6 V` and are not 5 V tolerant `[S,
 - **Power the ESP32 from the battery-powered laptop before connecting the tap harness** so the radio never back-powers an unpowered ESP32 through its GPIO protection diodes.
 - **Never use the `TXS0108E` level shifter to tap a live link:** its internal `4 kΩ / 40 kΩ` pull-ups, one-shot edge accelerators, and auto-direction sensing actively drive the tapped lines ([Level shifters](../hardware/level-shifters.md#not-for-tapping-a-live-link)).
 
-## 4. In-car powered `J1` measurements and 189 signal captures (completed 2026-11-27/28 `[M]`)
+## 4. In-car powered `J1` measurements and 187 signal captures (completed 2026-11-27/28 `[M]`)
 
 With the radio resting at the mouth of the dash cavity and plugged into the car-side Quadlock harness (woken naturally by the real instrument cluster with zero CAN transmission), the `J1` interface was characterized in two stages:
 
@@ -52,7 +52,7 @@ With the radio resting at the mouth of the dash cavity and plugged into the car-
    - `J1-11 (Blue)` & `J1-12 (Blue-up)` = `4.9 V` idle, fluctuating on the multimeter during button or dial activity (5 V display I²C bus).
    - `J1-9 (White)` & `J1-10 (Yellow)` = `4.9 V` idle (5 V `IC1` I²C bus); `J1-4 (Brown)` = `4.3 V` steady HIGH.
    - `J1-13 (Orange)` = `3.3 V` idle (active-LOW interrupt line from main board to `IC1` pin 1).
-2. **In-car 16-channel DMA logic analyzer session (`2026-11-28 [M]`, 189 captures archived in `captures/faceplate_j1_2026-11-28/`):**
+2. **In-car 16-channel DMA logic analyzer session (`2026-11-28 [M]`, 187 captures archived in `captures/faceplate_j1_2026-11-28/`):**
    - **Display Module Bus (`J1-11 SDA`, `J1-12 SCL`):** `~125 kHz` I²C (`4.9 V`), 52 bytes/frame (`469` clock pulses = `938` edges, `~3.75 ms`) to slave address `0x70` (NXP `PCF8576`-class universal 40×4 LCD segment driver inside the 6-pin display module): fixed 12-byte command header `70-80-C8-80-00-80-E0-80-F8-80-F0-40` + 40-byte segment RAM payload (12× 14-segment alphanumeric characters (corrected from 11 on 2026-11-30) + 4-digit 7-segment clock + status icons).
    - **Faceplate `IC1` Bus (`J1-9 SDA`, `J1-10 SCL` at `4.9 V`, `J1-13 IRQ` active-LOW at `3.3 V`):** `~2.4 kHz` software I²C, 6-byte frames (`55` clock pulses = `110` edges, `~22.5 ms`) with 8-bit sum checksum `Chk = (Byte1+Byte2+Byte3+Byte4)&0xFF`. All 24 matrix buttons mapped to unique one-hot bits in `80-40-<B0>-<B1>-<B2>-<Chk>`, `EJECT` = `80-43-00-00-00-43`, button release = `80-40-00-00-00-40`, periodic `IC1` heartbeat = `80-22-07-02-08-33`; main board pulls `J1-13 (IRQ)` LOW `~300 µs` before START and sends key ACK `81-70-00-00-00-70` and illumination/power state `81-50-<BtnPWM>-<DispPWM>-<State>-<Chk>` (byte 2 = button LEDs, byte 3 = red LCD `[M, 2026-11-30]`; `0x1F` = ON, `0x13` = OFF/standby). `J1-4 (Brown)` stayed steady HIGH (`0 edges`).
    - **Rotary Volume Knob (`J1-6 Green`, `J1-7 Red`, `J1-8 Red-up`):** Direct mechanical quadrature encoder Phase A (`J1-6`) and Phase B (`J1-7`) switching to GND (`3.07 V` weak pull-ups, bypassing `IC1`) `[M]`, with the push switch (`ON/OFF`) on `J1-8` `[I]`.

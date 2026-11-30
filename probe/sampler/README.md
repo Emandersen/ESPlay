@@ -5,7 +5,7 @@ Built on the [ok-home/logic_analyzer](https://github.com/ok-home/logic_analyzer)
 
 ## 4-Wire `♀ ↔ ♀` Probing Harness & Channel Map
 
-During the 2026-11-28 in-car capture session (189 captures across all 27 controls and the dashboard dimmer sweep), three channels were recorded simultaneously via a passive resistor-divider harness:
+During the 2026-11-28 in-car capture session (187 captures across all 27 controls and the dashboard dimmer sweep), three channels were recorded simultaneously via a passive resistor-divider harness:
 
 | Sampler Channel | ESP32 GPIO | Harness Lead & Protection | Target `J1` Pins Across Runs A / B / C |
 |---|---|---|---|

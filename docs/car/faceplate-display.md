@@ -72,7 +72,7 @@ In-car multimeter measurements across three illumination states (headlights off,
   - **`J1-9 (White, IC1 SDA)`** and **`J1-10 (Yellow, IC1 SCL)`:** idle at **`4.9 V`** `[M]`; **`J1-4 (Brown, IC1 PTB4)`** sits at **`4.3 V`** steady HIGH `[M]`.
   - **`J1-13 (Orange, IC1 IRQ)`:** idles at **`3.3 V`** `[M]` (driven directly by the 3.3 V main-board V850 MCU).
 
-All three faceplate communication paths were **100% decoded from 189 in-car logic analyzer captures on 2026-11-28 `[M]`** (full capture breakdown in the [Faceplate log](../logs/faceplate-log.md#signal-captures-2026-11-28-in-car-j1-session--189-captures-m)):
+All three faceplate communication paths were **100% decoded from 187 in-car logic analyzer captures on 2026-11-28 `[M]`** (full capture breakdown in the [Faceplate log](../logs/faceplate-log.md#signal-captures-2026-11-28-in-car-j1-session--187-captures-m)):
 
 1. **Display Module Bus (`J1-11 SDA`, `J1-12 SCL`, `4.9 V`, `~125 kHz` I²C) `[M]`:**
    - Every display update is a **52-byte I²C write transaction (`469` clock pulses = `938` clock edges, `~3.75 ms`)** to **slave address `0x70` (`7-bit 0x38` Write — standard NXP `PCF8576C` / `PCA8576C` / `PCF85176` 40×4 universal LCD segment driver address `[S]`)**.

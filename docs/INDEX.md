@@ -78,7 +78,7 @@ The permanent source of truth for the Ford Mondeo Mk4 (2011/2012 Titanium, Denma
 |---|---|
 | [Measurement log](logs/measurement-log.md) | Multimeter readings and vehicle inspection observations, plus radio-on Quadlock checks |
 | [CAN capture log](logs/can-capture-log.md) | `meta.md` template per capture, capture index, and decoded CAN IDs for this car |
-| [Faceplate log](logs/faceplate-log.md) | Faceplate teardown summary, 14-pin J1 connector table, 189 in-car logic analyzer captures, decoded protocols, and reference photos |
+| [Faceplate log](logs/faceplate-log.md) | Faceplate teardown summary, 14-pin J1 connector table, 187 in-car logic analyzer captures, decoded protocols, and reference photos |
 
 ## Reference
 

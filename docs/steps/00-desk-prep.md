@@ -23,7 +23,7 @@
 - [x] **Re-verify the `"CAR"` CAN module after removing `R2`:** Ran `probe/tools/desk-check.sh 60 noR2` on 2026-11-25, capturing **33,361 frames with 0 lost frames and 0 bus errors**.
 - [x] **Establish passive faceplate tapping rules (`2026-11-25`):** Active `TXS0108E` level shifters are never used to tap a live link; live faceplate lines are tapped through a passive `10 kΩ` series resistor (for `≤ 3.3 V` signals) or a `10 kΩ / 20 kΩ` voltage divider (for `5 V` signals) with the ESP32 powered first ([Level shifters](../hardware/level-shifters.md#not-for-tapping-a-live-link)).
 - [x] **Complete four-layer zero-transmit verification (`2026-11-25`)** prior to [MM-CAN passive baseline](01d-can-listen.md#zero-transmit-checks-completed-on-bench-2026-11-25): verified compile-time transmit guards and `CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM=y` in `probe/sniffer`, tied the `"CAR"` transceiver's `D/CTX` pin to `3.3 V`, and confirmed via the desk-bus ACK-error test that a normal-mode sender sees no ACK from the listen-only sniffer.
-- [x] **Build the 16-channel DMA faceplate logic sampler (`probe/sampler`, `2026-11-26`)** and interactive capture dashboard (`probe/sampler/tools/live_dashboard.py`, `2026-11-28`), used in-car on 2026-11-28 to capture all 189 `J1` waveforms.
+- [x] **Build the 16-channel DMA faceplate logic sampler (`probe/sampler`, `2026-11-26`)** and interactive capture dashboard (`probe/sampler/tools/live_dashboard.py`, `2026-11-28`), used in-car on 2026-11-28 to capture all 187 `J1` waveforms.
 - [ ] Record the multimeter model, CAT rating, and internal fuse ratings (`~200 mA` on the mA jack `[U]`) in the [Measurement log](../logs/measurement-log.md#session-log).
 
 ## Exit criteria

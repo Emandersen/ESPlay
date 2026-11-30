@@ -46,10 +46,11 @@ probe/sniffer/              listen-only CAN sniffer firmware (ESP-IDF, SLCAN @ 4
 probe/desk-sender/          isolated desk-bus test sender (ESP-IDF; never used near the car)
 probe/sampler/              16-channel DMA logic analyzer firmware (ok-home/logic_analyzer)
 probe/sampler/tools/        live_dashboard.py (port 8765 interactive capture UI) and CLI tools
+probe/faceplate-emu/        bench firmware that drives the stock faceplate from an ESP32 (calib/ holds LCD calibration outputs)
 probe/tools/                capture.py (CAN recording), soakcheck.py, desk-check.sh, serlog.py
 probe/test-runs/            raw desk-test logs (gitignored; results summarized in docs/)
 captures/                   immutable raw CAN and logic-analyzer capture archives
-analysis/                   Python protocol decoders and capture analysis scripts
+analysis/                   Python protocol decoders and capture analysis scripts, plus the LCD segment map (`lcd_manual_map_2026-11-30.json`)
 tools/probe-report/         HTML checklist generator for unpowered continuity and diode probing
 report-YYYY-MM-DD-*.html    temporary bench/car interactive checklist reports (gitignored)
 ```
