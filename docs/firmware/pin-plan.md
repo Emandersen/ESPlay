@@ -75,7 +75,7 @@ The prototype PCB assignment below (2026-12-01) resolves the earlier clash betwe
 | `PGOOD` ← power board (`LM5069` power good) | 39 | Input only, `10 kΩ` pull-up |
 | `VAMP_SENSE` (amplifier rail through a `120 kΩ / 10 kΩ` divider, `ADC1`) | 36 | |
 | Fan PWM / fan tachometer | 15 / 14 | PWM through an open-drain MOSFET (it toggles at boot, a harmless fan blip); tach with `10 kΩ` pull-up |
-| Spare link line ↔ `ESP32 #2` | 5 | Handshake or wake line |
+| Fan power enable (switches the fan's `12 V` fully off) | 5 | Drives a `2N7002` and an `SI2309CDS` `−60 V` P-MOSFET; a `100 kΩ` pull-down keeps the fan off without the ESP32 (decided 2026-12-01; the earlier spare link line had nothing connected on the Faceplate side) |
 | Not used | 0, 1, 3, 6–11, 16, 17 | Boot strap, `UART0`, flash; `16/17` belong to the `WROVER-E` PSRAM |
 
 ### Faceplate board — `ESP32 #2` (Faceplate `J1`, Car Extremities, Wi-Fi/BLE Config Host; `WROOM-32E`, 30-pin DOIT socket on the prototype)
@@ -93,7 +93,7 @@ The prototype PCB assignment below (2026-12-01) resolves the earlier clash betwe
 | **SWC ladder sense (`Quadlock B6`, ref `B8`, `ADC1`)** | 39 | RC filter and clamp; `ADC1` works with Wi-Fi on `[S]` |
 | Ignition sense (`ADC1`, optional) | 34 | Footprint only until the wake source is chosen |
 | **`B2` antenna-amp switch** | 12 | `10 kΩ` pull-down at reset (MTDI strap) |
-| Faceplate backlight enable (`J1-5`) | 2 | Strap low at boot through a pull-down |
+| Faceplate backlight enable (`J1-5`) | 2 | Drives a `TPS1H100-Q1` high-side switch directly (`1.5 A` current limit, sized generously on both the prototype and the product board); strap low at boot through a `10 kΩ` pull-down |
 | `PWR_HOLD` (the "stay on" line that holds the `5 V` `ENABLE` low) | 15 | A boot toggle is harmless because the system is already on |
 | Inter-board `UART2` TX / RX ↔ `ESP32 #1` | 14 / 13 | |
 | Spare | 4 | Broken out on the dev board; free for later use |
