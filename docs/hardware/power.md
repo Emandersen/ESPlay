@@ -28,7 +28,7 @@ No 12 V DC-DC conversion is used during passive probing: the ESP32 is powered ov
    --> reverse-polarity protection (LM74700-Q1 + N-MOSFET, or series Schottky)
    --> TVS across the rail (SMBJ33A; SM8S33A if the alternator may be unclamped)
    --> bulk cap + ferrite / LC --> 12V_PROT
-         |-- buck A (TPS54360, 60 V) --> 5V_DIG --Schottky--> ESP32 5V/VIN pin --> 3V3 (board LDO)
+         |-- buck A (LM2576HV-5.0 TO-220 on the prototype, TPS54360 option for the product; both 60 V) --> 5V_DIG --Schottky--> ESP32 5V/VIN pin --> 3V3 (board LDO)
          |-- buck B --> LC filter --> 5V_AUDIO (DSP board; needs unknown)
          |-- spare output for the faceplate (rails unknown until step 2)
          |-- high-side switch, current-limited well under 400 mA --> B2 SW A+ (antenna amp)
@@ -47,6 +47,47 @@ The `LM5122` boost on Main board 2 feeds the `TAS5830` amplifiers (plain Class D
 - **Amplifier self-protection:** the `TAS5830` mutes (Hi-Z outputs, fault pin low) above `30.5 V` typical and recovers by itself; its absolute maximum is `35 V` `[S]` ([Audio and DSP](audio-dsp.md)). The rail limits therefore stack up as `28 V` maximum setting, about `29.5 V` Zener cutoff, `30.5 V` amplifier mute and `35 V` damage limit.
 - **Known trade-off at `28 V` `[I]`:** about `75 W` into `4 Ω` instead of `65 W`, only about `+0.6 dB`, but ripple and the load-release spike after a hard bass note could reach the `TAS5830` mute threshold and cause short dropouts. A bench test with the fault pin monitored decides whether `28 V` is usable.
 - **Bulk capacitors:** start with `2200 µF 35 V` low-ESR parts (about `$0.71–0.74` each on LCSC, `16 × 25 mm`) `[S]`, which run at `74 %` of their rating at `26 V`. The footprints and height keep-outs are sized for `50 V` parts (about `18 mm` diameter and `30–35 mm` tall `[U]`; check the lead pitch of both chosen parts), so `50 V` capacitors can be swapped in if `28 V` is kept. The capacitors sit on Main board 1 at the amplifier supply pins and get a dab of silicone at the base against vibration.
+
+### Feedback circuit for the adjustable rail
+
+The `LM5122` regulates its `FB` pin to `1.2 V` (`1.188–1.212 V`), with only `5 nA` of input current `[S]`. **Trap:** if `FB` is above `2.7 V` at power-on, the chip latches into slave mode, which is meant for paralleled converters `[S]`, so the adjustment circuit must never push `FB` that high.
+
+Starting values `[I]`, my own calculation from TI's divider:
+
+- The divider alone sets **`24 V`**: `RFB2` (top) `50.7 kΩ` (TI uses `49.9 kΩ + 825 Ω`), `RFB1` (bottom) `2.67 kΩ`.
+- The ESP32 PWM output is RC-filtered and joins the `FB` node through **`15 kΩ` total**, including the filter resistor. The rail then follows `V_rail ≈ 24 V + 3.38 × (1.2 V − V_pwm)`:
+  - `0 V` filtered gives **`28 V`**, the highest possible setting, fixed by the `15 kΩ`.
+  - About `0.61 V` (about `18 %` PWM) gives **`26 V`**.
+  - `3.3 V` gives about `17 V`, so a firmware mistake can only make the rail lower.
+  - A floating pin or an ESP32 reset injects no current and leaves **`24 V`**.
+- `FB` stays far from `2.7 V` in all cases. With the reference `1 %` high, the maximum is about `28.3 V`, still below the Zener cutoff at about `29.5 V`. Use `1 %` or better resistors in the divider and injection path.
+
+### Boost stage starting design
+
+TI's worked example in the `LM5122` datasheet (section 8.2) is a **`24 V`, `4.5 A`, `108 W`** boost from `9–20 V`, which matches this rail closely, so it is the starting design `[S]`:
+
+| Item | TI example value |
+|---|---|
+| Switching frequency | `250 kHz` (`RT` = `36.5 kΩ`) |
+| Input inductor | `10 µH`, saturation rating above the `13.5 A` peak |
+| Current-sense resistor | `4 mΩ` (about `1.4 W` loss) |
+| Slope resistor | `100 kΩ` |
+| UVLO divider | `49.9 kΩ / 8.06 kΩ`, start at `8.7 V`, `0.5 V` hysteresis |
+| Output capacitors | `3 × 330 µF` aluminium plus `4 × 10 µF` ceramic close to the switches |
+| Small parts | `0.1 µF` bootstrap, `4.7 µF` VCC, `0.1 µF` soft-start |
+
+At `26 V` the output current is slightly lower for the same power, so the values carry over with small changes `[I]`. Two points from the datasheet:
+
+- **Inrush:** a boost has a direct path from input to output, so "unlimited inrush current can flow" when the input rises quickly, which can damage the inductor, sense resistor or high-side MOSFET `[S]`. Plugging in the `XT60` is exactly that case, so the input needs inrush limiting (a hot-swap or soft-start stage).
+- **Two-phase option:** two `LM5122` in master and slave mode (slave `FB` tied to `VCC`) run `180°` apart, halving the current in each phase (about `7 A` peak per inductor instead of `13.5 A`) and cutting capacitor ripple `[S]`. It costs a second controller and power stage.
+
+The MOSFETs and inductor are still to be chosen from LCSC stock (low reverse-recovery charge for the high-side switch, `40–60 V` rating).
+
+### 5 V logic supply
+
+On the prototype the `5 V` rail comes from an **`LM2576HV-5.0`**: input up to `60 V` (HV version), `3 A` output, `52 kHz`, in a **`TO-220` through-hole** package (also `TO-263`) `[S]`. It has the same voltage rating as the `TPS54360` and is trivial to hand-solder. Trade-offs `[I]`: the low switching frequency needs a larger inductor, and efficiency is about `75–80 %`, so about `1 W` of heat at the roughly `1 A` logic load against about `0.5 W` for the `TPS54360`. TI's newer suggested replacements (such as the `LMR51430`) stop at `36 V`, too low for load dump. The `TPS54360` with a via footprint remains the option for the product board.
+
+Sources: [LM5122 datasheet](https://www.ti.com/lit/ds/symlink/lm5122.pdf) (sections 6.5, 7.3, 8.1.3, 8.1.5, 8.2), [LM2576 datasheet](https://www.ti.com/lit/ds/symlink/lm2576.pdf), [TAS5830 datasheet](https://www.ti.com/lit/ds/symlink/tas5830.pdf).
 
 ## Automotive 12 V stress levels (design targets)
 

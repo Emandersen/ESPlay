@@ -34,6 +34,7 @@ Design rules that follow `[I]`:
 | `TAS5830` | HTSSOP-32, `0.65 mm` pitch | No, the pad is on top and faces the heatsink | Legs only; drag-solder with flux |
 | `LM5122` | HTSSOP-20 with exposed pad | Yes | Pad has no electrical connection but "must be soldered to the large ground plane" for cooling |
 | `TPS54360` | HSOIC-8 PowerPAD | Yes (pin 9) | GND "must be electrically connected to the exposed pad"; a leaded-only buck with similar `60 V` tolerance is a possible swap |
+| `LM2576HV-5.0` | `TO-220` through-hole (or `TO-263`) | No | Replaces the `TPS54360` for the `5 V` rail on the prototype ([Power](power.md#5-v-logic-supply)) |
 | `PCM5122`, CAN transceiver, `LM74700-Q1` | TSSOP, SOIC, SOT-23 | No | Typical packages `[I]` |
 
 - **Build and test order:** practise first on a cheap SMD practice kit or a spare bare PCB (JLCPCB ships five). Then build **Main board 2 (power)** and test it alone on a current-limited supply with a dummy load before the amplifier board is connected. The Faceplate board is not first in line; the breadboard setup covers the faceplate for now.
