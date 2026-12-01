@@ -13,7 +13,7 @@ No 12 V DC-DC conversion is used during passive probing: the ESP32 is powered ov
 | Item | Value | Label / source |
 |---|---|---|
 | Permanent feed | **`A15`, `1.5 mm²`** (`plain grey` wire on this car `[M, 2026-11-25]`, listed as `BN/RD` in community tables), from **BCM fuse `F21` 15 A** (`"AUDIO 30 FEED"`, BCM `C1BP02-C` pin 65) via splice `SP558`. **Shared with the BT/S&C module** (`C2MM01` pin 18) | `[S, W` [BCM fuses FL](https://mk4-wiki.denkdose.de/artikel/bcm/sicherungen_fl)`, ` [BCM C3 FL](https://mk4-wiki.denkdose.de/artikel/bcm/pinbelegung_c3_fl)`, ` [S&C pinout](https://mk4-wiki.denkdose.de/artikel/sound_connect/pinout_srm)`]` |
-| Current budget on `A15` | Community guideline `≤ 5 A/mm²` continuous → `1.5 mm² ≈ 7.5 A` continuous; the 15 A fuse is shared with the BT module. External high-power trunk subwoofer amplifiers must run from a dedicated fused battery feed rather than `A15`. The Main board amplifier stage is expected to exceed this budget when loud (about `10 A` at `12 V` for `100 W` of audio output `[I]`), so it is proposed to share the sub amp's dedicated feed; see [Cooling and power budget](baseboard-pcb.md#cooling-and-power-budget-2026-11-30) | `[S, W` [Leitungsquerschnitte](https://mk4-wiki.denkdose.de/artikel/leitungsquerschnitte/start)`]`; `[I]` |
+| Current budget on `A15` | Community guideline `≤ 5 A/mm²` continuous → `1.5 mm² ≈ 7.5 A` continuous; the 15 A fuse is shared with the BT module. External high-power trunk subwoofer amplifiers must run from a dedicated fused battery feed rather than `A15`. The Main board amplifier stage exceeds this budget when loud (about `10 A` at `12 V` for `100 W` of audio output `[I]`), so the whole system runs from its own fused battery feed on an `XT60` and `A15` is not used for power (decided `2026-12-01`, see [Battery feed](#battery-feed-connector-wire-and-fuse)) | `[S, W` [Leitungsquerschnitte](https://mk4-wiki.denkdose.de/artikel/leitungsquerschnitte/start)`]`; `[I]` |
 | Grounds | `A12` load ground and `A11` signal ground (both `BK/BU`, confirmed `2026-11-25 [M]`), bridged with `A13` inside the radio; harness ground returns to **`G2D114 "IP bracket radio ground"`** via `SP197`. `C6` = audio/AUX shield ground | `[S, W` [S&C pinout](https://mk4-wiki.denkdose.de/artikel/sound_connect/pinout_srm)`, ` [quadlock](https://mk4-wiki.denkdose.de/artikel/audio_navigation/quadlock)`]` |
 | Ignition wire at the plug | **None** (`A16` unpopulated on the Mondeo Mk4) | `[S, W]` |
 | Illumination wire at the plug | **None** (`A14` unpopulated) | `[S, W]` |
@@ -22,27 +22,29 @@ No 12 V DC-DC conversion is used during passive probing: the ESP32 is powered ov
 
 ## Prototype and final power tree
 
+**Power comes straight from the battery (decided `2026-12-01`).** The whole system is fed through an `XT60` from the battery, not through Quadlock `A15`. The boards use common, standard connectors (an `XT60` for power, ordinary amplifier-style speaker connectors, a separate connector for the car signals), and a plug-in adapter harness turns the car's Quadlock into those: CAN, `SWC`, `A13`, `B2` and any ignition tap go to the Faceplate board, the speaker pairs `A1–A8` go to the amplifier outputs, and power arrives separately on the `XT60`. `A15` is not used for power.
+
 ```
- A15 perm 12 V (BCM F21 15 A, 1.5 mm², shared with the BT module)
-   --> inline fuse (2 A mini blade; size after load is measured)
-   --> reverse-polarity protection (LM74700-Q1 + N-MOSFET, or series Schottky)
+ Battery + --> 20 A fuse near the battery --> 2.5 mm² wire --> XT60 on Main board 2
+   --> reverse-polarity protection (LM74700-Q1 + N-MOSFET)
+   --> LM5069-1 hot-swap inrush limiter (UVLO/OVP)
    --> TVS across the rail (SMBJ33A; SM8S33A if the alternator may be unclamped)
    --> bulk cap + ferrite / LC --> 12V_PROT
-         |-- buck A (LM2576HV-5.0, TO-220, 60 V; ON/OFF pin = wake signal OR ESP32 hold) --> 5V_DIG --Schottky--> ESP32 5V/VIN pin --> 3V3 (board LDO)
-         |-- buck B --> LC filter --> 5V_AUDIO (DSP board; needs unknown)
-         |-- spare output for the faceplate (rails unknown until step 2)
+         |-- two-phase LM5122 boost --> 24–28 V amplifier rail --> TAS5830s on Main board 1
+         |-- LM2576HV-ADJ set to 5.3 V (ON/OFF: pull-up = off, ENABLE pulled low = on) --> 5V_DIG --Schottky--> ESP32 dev-board 5V pins
+         |       '-- small 3.3 V regulator on Main board 1 --> PCM5122 and TAS5830 DVDD
+         |-- µA-class always-on supply --> wake circuit on the Faceplate board
          |-- high-side switch, current-limited well under 400 mA --> B2 SW A+ (antenna amp)
-         |-- high-side load switch --> AMP REMOTE (switched 12 V)
-         '-- optional ignition sense (C21 pin 17 tap): --68k--+--10k-- GND ; node --> Schottky clamp to 3V3 + 100 nF --> ADC1 (GPIO34)
- A11/A12/A13 --> ground (A13 tied to ground like stock)
- AMP(S): battery + own fuse near the battery, heavy wire, own ground (not via the baseboard)
+         '-- high-side load switch --> AMP REMOTE (switched 12 V for the sub amp)
+ Battery − --> XT60 ground; A11/A12/A13 --> ground through the adapter harness (A13 tied to ground like stock)
+ Sub amp: own battery feed and fuse, own ground (not via the boards)
 ```
 
 ## Amplifier boost rail (`2026-12-01`)
 
 The `LM5122` boost on Main board 2 feeds the `TAS5830` amplifiers (plain Class D, no Class-H tracking). The rail voltage is **adjustable from software between `24 V` and `28 V`**, starting at **`26 V`**, which is TI's rated point for `65 W` into `4 Ω`. That way the best rail can be found on the bench without a new board.
 
-- **How it is adjusted `[I]`:** an ESP32 PWM output, RC-filtered to a DC level, feeds a resistor into the `LM5122` feedback (`FB`) node and shifts the voltage it regulates to. The resistor values set the range, so even `0 %` or `100 %` PWM cannot leave `24–28 V`, whatever the firmware does. If the ESP32 resets or the pin floats, the circuit falls back to the lowest voltage. Use fixed resistors, not a trimmer, because a lifted wiper acts like an open feedback resistor and makes the boost run away.
+- **How it is adjusted `[I]`:** an ESP32 PWM output, RC-filtered to a DC level, feeds a resistor into the `LM5122` feedback (`FB`) node and shifts the voltage it regulates to. The resistor values set the range, so no PWM setting can push the rail above `28 V`, whatever the firmware does; the top of the range is fixed in hardware, and high duty cycles only lower the rail (down to about `17 V`). If the ESP32 resets, the pin floats or the cable is unplugged, the circuit falls back to the `24 V` set by the divider alone. Use fixed resistors, not a trimmer, because a lifted wiper acts like an open feedback resistor and makes the boost run away.
 - **Independent hardware cutoff:** the `LM5122` has no dedicated overvoltage pin. TI shows a Zener from the output pulling the `UVLO` pin to shut the controller down above the Zener voltage (datasheet section 8.1.5, Figure 36; `UVLO` threshold `1.2 V`, standby threshold `0.4 V`) `[S]`. Set it to trip at about `29.5 V`. It does not depend on the feedback divider, so it still works if a feedback resistor cracks. When a boost stops switching, its output falls back to about the battery voltage, so this cutoff fails safe `[I]`.
 - **Amplifier self-protection:** the `TAS5830` mutes (Hi-Z outputs, fault pin low) above `30.5 V` typical and recovers by itself; its absolute maximum is `35 V` `[S]` ([Audio and DSP](audio-dsp.md)). The rail limits therefore stack up as `28 V` maximum setting, about `29.5 V` Zener cutoff, `30.5 V` amplifier mute and `35 V` damage limit.
 - **Known trade-off at `28 V` `[I]`:** about `75 W` into `4 Ω` instead of `65 W`, only about `+0.6 dB`, but ripple and the load-release spike after a hard bass note could reach the `TAS5830` mute threshold and cause short dropouts. A bench test with the fault pin monitored decides whether `28 V` is usable.
@@ -52,15 +54,14 @@ The `LM5122` boost on Main board 2 feeds the `TAS5830` amplifiers (plain Class D
 
 The `LM5122` regulates its `FB` pin to `1.2 V` (`1.188–1.212 V`), with only `5 nA` of input current `[S]`. **Trap:** if `FB` is above `2.7 V` at power-on, the chip latches into slave mode, which is meant for paralleled converters `[S]`, so the adjustment circuit must never push `FB` that high.
 
-Starting values `[I]`, my own calculation from TI's divider:
+Starting values `[I]`, calculated from TI's divider:
 
 - The divider alone sets **`24 V`**: `RFB2` (top) `50.7 kΩ` (TI uses `49.9 kΩ + 825 Ω`), `RFB1` (bottom) `2.67 kΩ`.
 - The ESP32 PWM output is RC-filtered and joins the `FB` node through **`15 kΩ` total**, including the filter resistor. The rail then follows `V_rail ≈ 24 V + 3.38 × (1.2 V − V_pwm)`:
   - `0 V` filtered gives **`28 V`**, the highest possible setting, fixed by the `15 kΩ`.
   - About `0.61 V` (about `18 %` PWM) gives **`26 V`**.
   - `3.3 V` gives about `17 V`.
-  - A pin driven low, `0 %` duty or a control wire shorted to ground gives the `28 V` maximum, which still stays below the Zener cutoff and the `TAS5830` mute. Only a floating pin, an ESP32 reset or an unplugged cable falls back to `24 V`.
-  - A floating pin or an ESP32 reset injects no current and leaves **`24 V`**.
+  - A pin driven low, `0 %` duty or a control wire shorted to ground gives the `28 V` maximum, which still stays below the Zener cutoff and the `TAS5830` mute. Only a floating pin, an ESP32 reset or an unplugged cable injects no current and leaves **`24 V`**.
 - `FB` stays far from `2.7 V` in all cases. With the reference `1 %` high, the maximum is about `28.3 V`, still below the Zener cutoff at about `29.5 V`. Use `1 %` or better resistors in the divider and injection path.
 
 ### Boost stage starting design
@@ -100,7 +101,7 @@ Decided: an on-board **TI `LM5069` hot-swap controller** after the `LM74700-Q1` 
 
 ### 5 V logic supply
 
-The `5 V` rail comes from an **`LM2576HV-5.0`**: input up to `60 V` (HV version), `3 A` output, `52 kHz`, in a **`TO-220` through-hole** package (also `TO-263`) `[S]`. It has the same voltage rating as the `TPS54360` and is trivial to hand-solder. Trade-offs `[I]`: the low switching frequency needs a larger inductor, and efficiency is about `75–80 %`, so about `1 W` of heat at the roughly `1 A` logic load against about `0.5 W` for the `TPS54360`. TI's newer suggested replacements (such as the `LMR51430`) stop at `36 V`, too low for load dump. This part is used on both the prototype and the product board; the `TPS54360` is no longer planned.
+The `5 V` rail comes from an **`LM2576HV-ADJ`** (the adjustable version, decided `2026-12-01`), set to about `5.3 V` with its feedback divider so the dev boards still see about `4.9 V` after the Schottky that blocks USB back-feed. The fixed `LM2576HV-5.0` would leave only about `4.6 V`, the bare minimum for the dev boards' `AMS1117` regulator ([ESP32](esp32.md#flashing)) `[I]`. It takes input up to `60 V` (HV version), `3 A` output, `52 kHz`, in a **`TO-220` through-hole** package (also `TO-263`) `[S]`. It has the same voltage rating as the `TPS54360` and is trivial to hand-solder. Trade-offs `[I]`: the low switching frequency needs a larger inductor, and efficiency is about `75–80 %`, so about `1 W` of heat at the roughly `1 A` logic load against about `0.5 W` for the `TPS54360`. TI's newer suggested replacements (such as the `LMR51430`) stop at `36 V`, too low for load dump. This part is used on both the prototype and the product board; the `TPS54360` is no longer planned.
 
 **Parked shutdown (`2026-12-01`):** while the car is parked the `5 V` rail is switched off through the `LM2576HV` `ON/OFF` pin, which drops the converter to its `50 µA` shutdown current `[S]`. Because the ESP32s run from this rail, they cannot switch it back on themselves, so the pin is driven by a **hardware wake signal** (ignition sense from the `C21` tap, or a CAN-activity detector) **OR'd with a hold signal from the ESP32**. The hold signal lets the system stay on after the ignition goes off, to finish a call or fade out cleanly, and then release the rail. The amplifier stage (`LM5122` boost and `TAS5830`s) is switched fully off by the ESP32 before that.
 
@@ -136,15 +137,15 @@ Sources: [LM5122 datasheet](https://www.ti.com/lit/ds/symlink/lm5122.pdf) (secti
 | TVS | **SMBJ33A** (Vishay): VRWM 33 V, VBR 36.7-40.6 V, **VC 53.3 V at IPP 11.3 A**, 600 W (10/1000 µs). Does not conduct at 24 V jump start; VBR ≥ 35 V clamp level | [S] [Vishay SMBJ](https://www.vishay.com/docs/88392/smbj.pdf) |
 | TVS if the alternator may be unclamped | **SM8S33A** (Vishay): same VBR/VC class (VC 53.3 V at 124 A), 6600 W 10/1000 µs, rated for ISO 7637-2 / load dump. Vishay marks SM8S…A "not for new designs" → SM8S33AHM3 | [S] [Vishay SM8S](https://www.vishay.com/docs/88387/sm8s.pdf) |
 | Do **not** use | SMBJ24A/26A/28A as the main input TVS: VBR min 26.7/28.9/31.1 V < 35 V → would take the clamped load-dump energy. **Never pick a TVS "so its clamp sits below a 40 V buck's max"** | [S] values + [I] conclusion |
-| Buck (permanent) | **LM2576HV-5.0** (chosen `2026-12-01`, replacing the TPS54360): `60 V` recommended input, **`63 V` absolute maximum**, `3 A`, quiescent current `5–10 mA` while running and `50 µA` in standby, active-high `ON/OFF` pin. The `SMBJ33A` clamp of `53.3 V` stays below both limits ✔. The TPS54360 (`65 V` absolute maximum, `146 µA` quiescent) had about `2 V` more margin but a bottom thermal pad | [S] [TI LM2576](https://www.ti.com/lit/ds/symlink/lm2576.pdf), [TI TPS54360](https://www.ti.com/lit/ds/symlink/tps54360.pdf) |
+| Buck (permanent) | **LM2576HV-ADJ** (chosen `2026-12-01`, replacing the TPS54360): `60 V` recommended input, **`63 V` absolute maximum**, `3 A`, quiescent current `5–10 mA` while running and `50 µA` in standby, active-high `ON/OFF` pin. The `SMBJ33A` clamp of `53.3 V` stays below both limits ✔. The TPS54360 (`65 V` absolute maximum, `146 µA` quiescent) had about `2 V` more margin but a bottom thermal pad | [S] [TI LM2576](https://www.ti.com/lit/ds/symlink/lm2576.pdf), [TI TPS54360](https://www.ti.com/lit/ds/symlink/tps54360.pdf) |
 | Bucks that are **not** OK on the car input | LM2596 (TI): 40 V operating, 45 V abs max, no HV variant in the TI datasheet [S] [TI LM2596](https://www.ti.com/lit/ds/symlink/lm2596.pdf) (third-party "LM2596HV" modules exist, rating not verified [U]); **LM2678: 8-40 V operating, 45 V abs max: not a 60 V part** [S] [TI LM2678](https://www.ti.com/lit/ds/symlink/lm2678.pdf); XL4015: 8-36 V [S]; DPS3005: 6-40 V [S, secondary: listing] | [S] |
 | Reverse polarity | LM74700-Q1 ideal-diode controller + N-MOSFET: 3.2-65 V input, ~20 mV forward drop, AEC-Q100. Alternative: series Schottky (simpler, ~0.4-0.5 V loss) [I] | [S] [TI LM74700-Q1](https://www.ti.com/lit/ds/symlink/lm74700-q1.pdf) |
-| Fuse (prototype feed from A15) | 2 A mini blade at the tap [I]: estimate 5 V × (ESP32 ≤ 0.5 A [S] + CAN 17 mA [S] + faceplate ?) ≈ 3 W → ≈ 0.3 A at 12 V; DSP board current unknown [U]. Re-size after measuring in step 4; wire gauge must be rated above the fuse [I] | [I]/[U] |
-| ESP32 feed | Buck → Schottky → dev-board 5V pin, so USB can't back-feed the buck; never two 3.3 V sources. Set the buck to ~5.2-5.3 V so the board LDO (AMS1117 class, ≤ 1.3 V dropout at 0.8 A [S]) still regulates after the Schottky drop [I]. ESP32 needs ≥ 0.5 A capability [S] | [S]/[I] |
+| Fuse | `20 A` fuse close to the battery on the `2.5 mm²` `XT60` feed ([Battery feed](#battery-feed-connector-wire-and-fuse)); the fuse protects the wire, so the wire must be rated above it [I]. Each output of Main board 2 gets its own fuse or eFuse ([Baseboard](baseboard-pcb.md#prototype-three-boards-2026-12-01)) | [I] |
+| ESP32 feed | Buck → Schottky → dev-board 5V pin, so USB can't back-feed the buck; never two 3.3 V sources. The `LM2576HV-ADJ` is set to about `5.3 V` so the board LDO (AMS1117 class, ≤ 1.3 V dropout at 0.8 A [S]) still regulates after the Schottky drop [I]. ESP32 needs ≥ 0.5 A capability [S] | [S]/[I] |
 | Ignition divider (only if a wire tap is used) | **68k/10k** (or 100k/15k), not 47k/10k. 47k/10k gives 2.53 V at 14.4 V, already above the ESP32 ADC accurate range (150-2450 mV at 12 dB) [S]. 68k/10k (×0.128): 1.85 V at 14.4 V, 2.05 V at 16 V, 2.31 V at 18 V, 3.08 V at 24 V (jump start: needs the clamp). Add a **Schottky clamp to 3V3** at the ADC side plus **100 nF to GND**; use ADC1 only (ADC2 fails while Wi-Fi is running) [S]. Clamp part (e.g. BAT54S) not datasheet-checked [U] | [I] arithmetic, [S] ADC limits |
 | Pin injection | The ESP32 datasheet gives no allowed injection current into a GPIO protection diode [U]. Rely on the external clamp, not the pin | [U] |
 | B2 output | High-side switch from 12V_PROT, current-limited well under 400 mA (the stock rating) [S/I]; part not chosen [U] | [I] |
-| Audio rail | Separate buck + LC for the DSP, star ground, no ESP32/amp return current through audio ground | [I] |
+| Audio rail | The `PCM5122` and the `TAS5830` logic (`DVDD`) run from a small `3.3 V` regulator on Main board 1 with LC filtering; star ground, no ESP32 or amplifier return current through audio ground | [I] |
 | Buck setup | Set output with a multimeter before connecting loads | |
 | Cranking dip | The LM2576HV needs VIN > ~VOUT + dropout; the ESP32 will brown out when VIN falls well below ~6 V [I]. Accept a clean reboot, or add hold-up capacitance. ISO 16750-2 starting profile numbers [U] | [I]/[U] |
 
@@ -154,22 +155,22 @@ What the car does [S, community]:
 - **Ignition is a CAN frame:** MM-CAN **0x285** from the IPC, every 125 ms, DLC 3, `60 00 00` = ignition on (mask bit 5 of D0 = "radio on") [S, W [zuendplus_erzeugen](https://mk4-wiki.denkdose.de/artikel/zubehoer_radio_einbauen/zuendplus_erzeugen); lead, ACC value unpublished].
 - **Illumination is CAN:** MM-CAN **`0x287`** (display) and **`0x289`** (keys), every 200 ms, 16-bit (`0x0000` / `0x0002–0x03FF`) `[S, W` [brightness](https://mk4-wiki.denkdose.de/artikel/can-bus/kommunikationen/radio_satnav_brightness)`]`. A hard-wired alternative also exists at the BCM: `C1BP02-C` pin 54 `BN` `"SW ILLUMINATION"` `[S, W` [BCM C3 FL](https://mk4-wiki.denkdose.de/artikel/bcm/pinbelegung_c3_fl)`, ` [stromversorgung](https://mk4-wiki.denkdose.de/artikel/stromversorgung/start)`]`.
 - **15-minute cluster timeout:** if the radio is on without ignition (door opened) or left on after ignition-off, it turns off after **15 min**, because the IPC (source of the MM-CAN control messages) times out and the messages stop. Switched on again, it stays on for 1 h [S, W [FAQ](https://mk4-wiki.denkdose.de/artikel/audio_navigation/faq)]. **Use "MM-CAN messages stop" as the power-off cue** [I].
-- **BCM sleep:** **6 mA in deep sleep** (no CAN/LIN traffic), 240 mA awake with ignition on; it **wakes on any message on HS- or MS-CAN** [S, W [BCM Stromverbrauch](https://mk4-wiki.denkdose.de/artikel/bcm/stromverbrauch)]. The ESP32 is on MM-CAN, behind the IPC gateway; a frame from it could still wake the IPC and, through it, the car [I]. **Rule: the ESP32 must never transmit to a sleeping bus.** With A15 permanent, the ESP32 must cut its own rails or sleep below about 1 mA [I].
+- **BCM sleep:** **6 mA in deep sleep** (no CAN/LIN traffic), 240 mA awake with ignition on; it **wakes on any message on HS- or MS-CAN** [S, W [BCM Stromverbrauch](https://mk4-wiki.denkdose.de/artikel/bcm/stromverbrauch)]. The ESP32 is on MM-CAN, behind the IPC gateway; a frame from it could still wake the IPC and, through it, the car [I]. **Rule: the ESP32 must never transmit to a sleeping bus.** Because the system sits on a permanent battery feed, the `5 V` rail is switched off while parked and the whole system targets under 1 mA ([Parked shutdown](#5-v-logic-supply)) [I].
 - "Abschaltplus": the wiki describes a feed that turns on with ignition and off 15 min after, without naming the pin. BCM C3 pin 63 BN/BU "BATT SAVER" feeds the ACC radar via F5, not the radio [S, W [stromversorgung](https://mk4-wiki.denkdose.de/artikel/stromversorgung/start)].
 
-Options (D1 is answered by the source as "CAN plug", [Radio variants and amp](../car/radio-variants-and-amp.md#resistive-vs-can-type-quadlock-harness)):
+Options (the harness is the CAN type per the community sources, [Radio variants and amp](../car/radio-variants-and-amp.md#resistive-vs-can-type-quadlock-harness)):
 
 | Option | When | How |
 |---|---|---|
-| (a) | A16 is live | **Not available on the Mk4** (A16 not populated [S]); kept only in case step 1C measures otherwise |
-| (b) | Ignition on CAN (expected) | Transceiver with wake (TCAN1043-Q1/TJA1043) or ESP32 deep sleep with the transceiver powered; wake on MM-CAN activity, follow 0x285, go silent within ~1 s of bus silence, power down when MM-CAN stops. A few mA standby [U]. With a TCAN1043-Q1/TJA1043, **INH can drive the buck EN pin** (TPS54360 EN threshold 1.2 V) so the whole node is unpowered until a CAN wake-up [S] (TCAN1043 INH max 1 mA recommended, VSUP-referenced) — needs a divider/series R into EN [I] |
+| (a) | A16 is live | **Not available on the Mk4** (A16 not populated [S]); kept only in case the harness voltage checks measure otherwise |
+| (b) | Ignition on CAN (expected) | A transceiver with a wake function (TCAN1043-Q1/TJA1043) powered from the always-on supply detects MM-CAN activity while the `5 V` rail is off; once awake the ESP32 follows 0x285, goes silent within ~1 s of bus silence and powers down when MM-CAN stops. The transceiver's **INH output goes high on wake-up** [S] (TCAN1043 INH max 1 mA recommended, VSUP-referenced), while the `LM2576HV` `ON/OFF` pin turns the converter **off** when high, so INH drives a small transistor that pulls the `ENABLE` line low [I] |
 | (c) | Backup / either | **Hard-wired ignition tap: connector C21 in the passenger footwell, pin 17, GY-BU, 0.5 mm², "IGN" from the BCM (C2-98) via F41 and relay R7**; "0.35 mm² is enough since it is only a signal" [S, W [zuendplus_erzeugen](https://mk4-wiki.denkdose.de/artikel/zubehoer_radio_einbauen/zuendplus_erzeugen), [C21 FL](https://mk4-wiki.denkdose.de/artikel/kabelbaeume_steckverbinder/c21_fl)]. Ignition (Kl.15) only; no Kl.75/ACC tap found. Fuse it at the tap (installer practice [S]); into ADC1 via the 68k/10k divider + clamp |
 
 Prefer (b) with (c) as a backup [I]. Additional rules:
 
 - Dev boards draw current even in deep sleep (LDO, LED, CH340). **Switch off the whole 5 V rail** when the car sleeps rather than rely on deep sleep.
 - **Stop transmitting on CAN before cutting power**, and never start transmitting after the bus has gone quiet; a node that keeps sending can keep the network awake [I].
-- Whole-car parasitic-drain limit for the facelift Mondeo: measure the vehicle's baseline sleep current before installation (multimeter in series with the battery negative terminal after the 15-minute IPC timeout, starting on the 10 A jack) and compare after installation ([In-car perfboard integration](../steps/04-in-car-integration.md)).
+- Whole-car parasitic-drain limit for the facelift Mondeo: measure the vehicle's baseline sleep current before installation (multimeter in series with the battery negative terminal after the 15-minute IPC timeout, starting on the 10 A jack) and compare after installation ([In-car prototype integration](../steps/04-in-car-integration.md)).
 
 ## Amp remote sequencing (no pops)
 

@@ -1,6 +1,6 @@
 # Navigation prompts (turn-by-turn)
 
-[Index](../INDEX.md) · See also: [Features](../features.md) (rank 5) · [Bluetooth](bluetooth.md) · [Legal notes (Denmark)](../reference/legal-denmark.md) · [Faceplate](../car/faceplate-display.md)
+[Index](../INDEX.md) · See also: [Features](../features.md) (rank 6) · [Bluetooth](bluetooth.md) · [Legal notes (Denmark)](../reference/legal-denmark.md) · [Faceplate](../car/faceplate-display.md)
 
 Sources: [Navigation, legal](../reference/sources.md#navigation-legal).
 
@@ -8,5 +8,5 @@ Sources: [Navigation, legal](../reference/sources.md#navigation-legal).
 - More robust: OsmAnd, which has an official external API [U to re-verify].
 - Google's terms bar its Directions API in vehicle-embedded devices [S], so the prompt logic must stay on the phone.
 - iOS has no equivalent route [U].
-- Display: arrow icon plus distance on the segmented display (what the segments allow is unknown until [step 2](../steps/02-bench-faceplate.md)), possibly a short text on Convers+.
-- On the ESP32: BLE GATT receive in the Nav task; shown as the NAV overlay mode ([Firmware architecture](architecture.md#operating-modes)). BLE coexistence with A2DP is unverified [U].
+- Display: the segmented LCD has no arrow icons, only 12 fourteen-segment character cells, punctuation and a clock ([LCD RAM layout](../car/faceplate-display.md#lcd-ram-layout-bench-decode-2026-11-30)), so a prompt is shown as short text such as `L 200M`, possibly with a short text on Convers+.
+- On the ESP32: BLE GATT receive in the Nav task; shown as the NAV overlay mode ([Firmware architecture](architecture.md#operating-modes)). BLE runs on `ESP32 #2` while `A2DP` runs on `ESP32 #1`, so the two radios do not share a chip.

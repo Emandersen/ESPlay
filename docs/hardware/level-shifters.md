@@ -4,7 +4,7 @@
 
 ## When needed (Measured 2026-11-27/28: 4 I²C lines are 4.9 V, rotary dial & IRQ are 3.3 V [M])
 
-**Bench update 2026-11-30 `[M]`:** with the main board unplugged and `J1-3` fed `3.3 V` from the ESP32, an open-circuit check of `J1-9..12` read at most `3.3 V`, and the faceplate ran correctly with the ESP32 GPIOs wired straight to `J1` using internal pull-ups. The `4.9 V` figures below came from pull-ups on the stock main board. So no level shifters are needed while the ESP32 powers `IC1` at `3.3 V`. Whether the final PCB keeps shifters depends on the supply chosen for `J1-3` and is still open `[U]`; the text below is the earlier plan.
+**Bench update 2026-11-30 `[M]`:** with the main board unplugged and `J1-3` fed `3.3 V` from the ESP32, an open-circuit check of `J1-9..12` read at most `3.3 V`, and the faceplate ran correctly with the ESP32 GPIOs wired straight to `J1` using internal pull-ups. The `4.9 V` figures below came from pull-ups on the stock main board. So no level shifters are needed while the ESP32 powers `IC1` at `3.3 V`. **Decided `2026-12-01`: no level shifters on the Faceplate board.** The Faceplate board feeds `J1-3` with `3.3 V`, so `IC1` and the display lines run at `3.3 V` and connect straight to the ESP32. The text below is kept for the passive-tapping rules and as background on the earlier plan.
 
 ESP32 pins are 3.3 V and **not 5 V tolerant**: max input VDD + 0.3 V ≈ 3.6 V [S] ESP32 datasheet v5.3 Table 5-3 ([ESP32](esp32.md#electrical-limits-esp32-d0wd-v3)).
 
@@ -17,7 +17,7 @@ ESP32 pins are 3.3 V and **not 5 V tolerant**: max input VDD + 0.3 V ≈ 3.6 V [
   - **`J1-13 (Orange, IC1 IRQ)`** = **`3.3 V`** active-LOW input to `IC1 pin 1` via `1 kΩ` [M].
   - **`J1-6 (Green, Rotary Encoder A)`**, **`J1-7 (Red, Rotary Encoder B)`**, and **`J1-8 (Red-up, Rotary Push [I])`** = passive mechanical switch contacts to GND (`3.07 V` weak pull-ups on the stock main board) [M].
 
-For the four `4.9 V` I²C lines (`J1-9, 10, 11, 12`), use **BSS138 MOSFET I²C level shifters** on the final Faceplate board PCBA (or the owned **TXS0108E** with short wires on the Step 3 bench breadboard when the ESP32 replaces the main board, or `3.3 V` pull-ups if Step 3 bench testing confirms `IC1` when powered from `J1-3 = 3.1 V` and the display module pull-ups are on the main board rather than the faceplate!).
+The four `4.9 V` I²C lines (`J1-9, 10, 11, 12`) were only at `4.9 V` because of pull-ups on the stock main board. The earlier plan put BSS138 shifters on them; the bench showed `3.3 V` pull-ups are enough once the ESP32 powers `IC1` from `J1-3`, so the Faceplate board uses no shifters.
 
 ## Wiring
 
@@ -55,13 +55,13 @@ For the four `4.9 V` I²C lines (`J1-9, 10, 11, 12`), use **BSS138 MOSFET I²C l
 
 **For passive signal tapping, use passive resistors instead:** a **`1–10 kΩ` series resistor** for `≤ 3.3 V` signals (`J1-13 IRQ` and `J1-6/7` rotary encoder) and a **`10 kΩ / 20 kΩ` voltage divider** (`10 kΩ` series, `20 kΩ` to `GND`, scaling `5 V` down to `3.33 V` with a high-impedance `30 kΩ` load) for `5 V` signals (`J1-9/10/11/12` and `J1-4`), always powering the ESP32 before connecting the tap harness ([Faceplate teardown and J1 protocol decode](../steps/02-bench-faceplate.md#3-passive-tapping-rules)).
 
-**Where level shifters are used:** When the stock main board is unplugged and `ESP32 #2` becomes the master driving the faceplate `J1` connector ([Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md) and the final Faceplate board PCBA).
+**Where level shifters are used:** nowhere on the faceplate. With the stock main board unplugged, `ESP32 #2` drives `J1` directly at `3.3 V` on the bench and on the Faceplate board ([Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md)).
 
 ## Faceplate `J1` level-shifting summary
 
 | Faceplate `J1` signals | Voltage & electrical type `[M, 2026-11-27/28]` | Level-shifting interface to `ESP32 #2` (`3.3 V`) |
 |---|---|---|
-| **Display I²C (`J1-11 SDA`, `J1-12 SCL`, `~125 kHz` to `0x70` `PCF8576`)** | `4.9 V` open-drain I²C (`150 Ω` series `R181/R182` on faceplate) | **`BSS138` MOSFET open-drain I²C shifter** (or short-lead `TXS0108E` on the bench breadboard; or direct `3.3 V` pull-ups if bench testing confirms the display module's `VIH ≤ 2.5 V` once unplugged from the stock main board) `[S]` |
-| **Faceplate `IC1` I²C (`J1-9 SDA`, `J1-10 SCL`, `~2.4 kHz` 6-byte frames)** | `4.9 V` open-drain I²C (`150 Ω` series to `IC1` pins `2/12`, while `IC1 VDD` on `J1-3` runs at `3.07 V`!) | **`BSS138` MOSFET open-drain I²C shifter** (or `3.3 V` pull-ups on the bench, since `IC1` itself is powered from `3.07 V` on `J1-3`) `[M/I]` |
+| **Display I²C (`J1-11 SDA`, `J1-12 SCL`, `~125 kHz` to `0x70` `PCF8576`)** | `4.9 V` open-drain I²C (`150 Ω` series `R181/R182` on faceplate) | **No level shifter:** direct to the ESP32 with `3.3 V` pull-ups, proven on the bench (52/52 ACKs) `[M, 2026-11-30]` |
+| **Faceplate `IC1` I²C (`J1-9 SDA`, `J1-10 SCL`, `~2.4 kHz` 6-byte frames)** | `4.9 V` open-drain I²C (`150 Ω` series to `IC1` pins `2/12`, while `IC1 VDD` on `J1-3` runs at `3.07 V`!) | **No level shifter:** direct to the ESP32 with `3.3 V` pull-ups, since `IC1` itself runs from `3.3 V` on `J1-3` `[M, 2026-11-30]` |
 | **Main board → `IC1` Interrupt (`J1-13 IRQ`)** | **`3.3 V` active-LOW** (`1 kΩ` series on faceplate to `IC1` pin 1) | **No level shifter needed** — drive directly from a `3.3 V` `ESP32 #2` GPIO (`GPIO 23`) via `1 kΩ` `[M]` |
 | **Rotary Volume Knob (`J1-6 Phase A`, `J1-7 Phase B`, `J1-8 Push`)** | **Passive mechanical switch contacts to `GND`** (`3.07 V` weak pull-ups on the stock main board) | **No level shifter needed** — connect directly to `ESP32 #2` (`GPIO 34/35` `PCNT` + `GPIO 32`) with `10 kΩ` pull-ups to `3.3 V` `[M]` |

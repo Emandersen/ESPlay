@@ -71,7 +71,7 @@ Queried on 2026-11-24 via `esptool.py flash_id` and USB descriptors. Both boards
 | `c8:f0:9e:30:5b:00` | `0x5E` | `81.33` | **Older CH340 board** (micro-USB) | Interchangeable |
 | `40:22:d8:ff:43:50` | `0xC4` | `2.64` | **New ZAVE board** (USB-C) | Interchangeable |
 
-Because `GPIO4` is not broken out on the 30-pin dev-board headers, **probing and desk-bus wiring** routes TWAI CAN RX to **`GPIO33`**, whereas the final Faceplate board PCBA (`ESP32-WROOM-32E`) uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md#proposed-assignment-dual-esp32-split-across-board-1-and-board-2).
+Because `GPIO4` is not broken out on the 30-pin dev-board headers, **probing and desk-bus wiring** routes TWAI CAN RX to **`GPIO33`**, whereas the final Faceplate board PCBA (`ESP32-WROOM-32E`) uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md#proposed-assignment-dual-esp32-split-across-main-board-and-faceplate-board).
 
 Board notes: avoid "32U" variants (need an external antenna); "FT232" labels on some listings are likely wrong; 30-pin vs 38-pin is just which GPIOs are broken out.
 
@@ -89,7 +89,7 @@ Not needed to start, especially with the dual-ESP32 split across Main board and 
 - The USB-UART adapter must drive **3.3 V logic** (ESP32 RX pin max VDD + 0.3 V [S]).
 - When flashing on the baseboard, power from the board's 5 V and leave the adapter's 3V3 disconnected (no two 3.3 V sources). Espressif's DevKitC guide: power the board from exactly one of USB, the 5V pin or the 3V3 pin, "otherwise the board and/or the power supply source can be damaged" [S] [DevKitC guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html). Whether the ZAVE/CH340 clones have a diode between USB 5 V and the 5V pin is [U]: inspect the board (look for an SS14/1N5819-class diode) before feeding 5V while USB is connected.
 - The dev-board LDO is likely an AMS1117-3.3 (common on CH340 boards, not confirmed for the ZAVE board [U]): input abs max 15 V, dropout ≤ 1.3 V at 0.8 A [S] [AMS1117](http://www.advanced-monolithic.com/pdf/ds1117.pdf), so its 5 V pin needs ≥ about 4.6 V under load [I].
-- Later: OTA over Wi-Fi, at standstill only (Wi-Fi disturbs Bluetooth).
+- Later: OTA over Wi-Fi on `ESP32 #2` only, at standstill. `ESP32 #1` keeps Wi-Fi off and is flashed over its dev board's USB port.
 
 ## Alternatives looked at
 

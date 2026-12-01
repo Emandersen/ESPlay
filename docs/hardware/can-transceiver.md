@@ -65,14 +65,14 @@ Why the hardware layer matters: the classic ESP32 has an erratum where listen-on
 
 ## Final PCB notes
 
-Same TWAI TX/RX GPIOs as the prototype ([Pin plan](../firmware/pin-plan.md)), so firmware doesn't change. Kill-switch jumper on TXD, **no** 120 Ω (DNP footprint for bench use), CAN ESD diode, optional common-mode choke.
+TWAI RX moves from `GPIO33` on the 30-pin dev-board probe to `GPIO4` on the Faceplate board (TX stays `GPIO27`, [Pin plan](../firmware/pin-plan.md)), so only the pin constant changes in firmware. Kill-switch jumper on TXD, **no** 120 Ω (DNP footprint for bench use), CAN ESD diode, optional common-mode choke.
 
 Transceiver candidates (all ISO 11898-2) [S]:
 
 | Part | Supplies | Logic | Bus fault | Listen-only pin state | Notes |
 |---|---|---|---|---|---|
 | SN65HVD230 | VCC 3.0-3.6 V | 3.3 V direct | −4/+16 V | Rs ≥ 0.75 VCC = standby (driver off, RX on) | Current module; weakest bus protection |
-| TCAN1043-Q1 (TI) | VSUP 4.5-45 V (H: 60 V), VCC 4.5-5.5 V, VIO 2.8-5.5 V | VIO = 3.3 V | ±58 V (H: ±70 V) | **Silent mode: EN = L, nSTB = H** (driver off, receiver fully on) | INH output + WAKE pin: can switch the 5 V buck on at bus wake-up (power option (b)); TXD dominant time-out; AEC-Q100 [datasheet](https://www.ti.com/lit/ds/symlink/tcan1043-q1.pdf) |
+| TCAN1043-Q1 (TI) | VSUP 4.5-45 V (H: 60 V), VCC 4.5-5.5 V, VIO 2.8-5.5 V | VIO = 3.3 V | ±58 V (H: ±70 V) | **Silent mode: EN = L, nSTB = H** (driver off, receiver fully on) | INH output + WAKE pin: can switch the 5 V buck on at bus wake-up (power option (b)) through an inverting transistor, because INH goes high on wake while the `LM2576HV` `ON/OFF` pin turns the converter off when high [I]; TXD dominant time-out; AEC-Q100 [datasheet](https://www.ti.com/lit/ds/symlink/tcan1043-q1.pdf) |
 | TJA1043 (NXP) | VBAT 4.5-40 V (abs 58 V), VCC 4.5-5.5 V, VIO 2.8-5.5 V | VIO = 3.3 V | ±58 V | **Listen-only: STB_N = H, EN = L** | INH + WAKE like TCAN1043 [datasheet](https://www.nxp.com/docs/en/data-sheet/TJA1043.pdf) |
 | ISO1050 (TI, isolated) | VCC1 3-5.5 V, VCC2 4.75-5.25 V (isolated 5 V needed) | 3.3/5 V | −27/+40 V | none (TXD high/jumper) | 2.5/5 kVrms [datasheet](https://www.ti.com/lit/ds/symlink/iso1050.pdf) |
 | ADM3053 (ADI, isolated) | VCC 5 V, VIO 3.3/5 V; isoPower integrated | 3.3/5 V | [U: not read] | none | 2.5 kVrms [product page](https://www.analog.com/en/products/adm3053.html) |

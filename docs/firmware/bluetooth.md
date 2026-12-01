@@ -18,7 +18,7 @@ Classic Bluetooth audio streaming, track metadata, and hands-free call handling 
 
 - **Strict SCO timing & zero RF contention:** Bluetooth `HFP` SCO voice packets have no retransmission and require callback responses within `~7.5 ms` `[S]`. Dedicating `ESP32 #1` on Main board exclusively to Classic Bluetooth (with Wi-Fi and BLE permanently off on `ESP32 #1`, and all faceplate/CAN/Wi-Fi/BLE tasks offloaded to `ESP32 #2` on Faceplate board) eliminates 2.4 GHz radio coexistence dropouts and CPU starvation.
 - **Audio bandwidth & echo cancellation:** Narrowband `CVSD` (`8 kHz`) is the standard baseline (`mSBC` `16 kHz` wideband requires external HCI codec routing `[S]`). Acoustic echo is mitigated by mounting the microphone near the headliner away from the door speakers, using shielded microphone cabling, and muting/ducking rear and subwoofer channels during active calls.
-- **Highway road test:** Call clarity at highway speed is verified during [In-car perfboard integration](../steps/04-in-car-integration.md); if hardware echo cancellation is ever desired, a dedicated Bluetooth voice module with hardware cVc DSP (`BM83` / `QCC30xx`) can be paired with Main board.
+- **Highway road test:** Call clarity at highway speed is verified during [In-car prototype integration](../steps/04-in-car-integration.md); if hardware echo cancellation is ever desired, a dedicated Bluetooth voice module with hardware cVc DSP (`BM83` / `QCC30xx`) can be paired with Main board.
 
 ## Bench test plan
 

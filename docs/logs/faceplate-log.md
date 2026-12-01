@@ -22,7 +22,7 @@
 | Bench wake requirement | The faceplate itself has no CAN connection; once the 14-wire `J1` ribbon is unplugged from the stock main board, the faceplate is powered and driven directly via `J1` |
 | Radio info screen (presets `1+6`) | Documented in the [Measurement log](measurement-log.md#vehicle-inspection-observations-2026-11-25-m) (`BS7T-18C815-AF`, serial `V014474`, 10 photos in `docs/hardware/photos/`) `[M, 2026-11-25]` |
 | Interface summary | **Two I²C buses + direct quadrature encoder `[M, 2026-11-28]`:** (1) **Display bus (`J1-11 SDA`, `J1-12 SCL`)**: `~125 kHz` I²C to slave `0x70` (`PCF8576`-class), 52 bytes (`469` clocks = `938` edges) per frame; (2) **`IC1` key/dimmer bus (`J1-9 SDA`, `J1-10 SCL`, `J1-13 IRQ`)**: `~2.4 kHz` I²C (`55` clocks = `110` edges, 6 bytes with checksum) + active-LOW 3.3 V `IRQ`; (3) **Rotary dial (`J1-6 A`, `J1-7 B`, `J1-8 Push`)**: direct 3.07 V mechanical switch contacts to GND |
-| Radio cavity dimensions | Pending measurement with ruler/calipers during bench prototyping |
+| Radio cavity dimensions | Measured roughly on `2026-12-01` `[M]`, see the [Measurement log](measurement-log.md#radio-case-and-stock-main-board-dimensions-2026-12-01-m) |
 
 ## Connector `J1` pin table
 

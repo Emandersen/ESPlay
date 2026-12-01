@@ -36,7 +36,7 @@ ADC: use ADC1 only (GPIO32-39). ADC2 is shared with Wi-Fi; with Wi-Fi started, A
 
 Per-pin current: design ≤ 10 mA per GPIO [I] (datasheet capability ≈ 40 mA source / 28 mA sink typical, cumulative abs max 1200 mA [S]; [ESP32](../hardware/esp32.md#electrical-limits-esp32-d0wd-v3)).
 
-I2S MCLK: on the classic ESP32 it can only be output on GPIO0, 1 or 3 [S] [ESP-IDF I2S](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2s.html), and all three are reserved above. So any DAC/codec/DSP must run without MCLK from the ESP32 (PCM5102A: internal PLL from BCK [S]; DSP/codec boards: own crystal or ASRC). See [Audio and DSP](../hardware/audio-dsp.md#target-architecture-2026-11-28-all-digital-i²s--i²c-audio-backplane-on-board-1).
+I2S MCLK: on the classic ESP32 it can only be output on GPIO0, 1 or 3 [S] [ESP-IDF I2S](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2s.html), and all three are reserved above. So any DAC/codec/DSP must run without MCLK from the ESP32 (PCM5102A: internal PLL from BCK [S]; DSP/codec boards: own crystal or ASRC). See [Audio and DSP](../hardware/audio-dsp.md#target-architecture-2026-11-28-all-digital-i²s--i²c-audio-backplane-on-main-board).
 
 ## Bench GPIOs used for the faceplate (2026-11-30) `[M]`
 
@@ -76,10 +76,10 @@ The Faceplate board table below keeps the earlier plan (encoder on `GPIO 34/35` 
 
 | Function | GPIO | Notes |
 |---|---|---|
-| **Display `I²C` SDA (`J1-11 Blue`, `~125 kHz` to `0x70` `PCF8576`)** | 21 | Via 3.3 V ↔ 5 V open-drain shifter (`BSS138` / `TXS0108E`) `[M, 2026-11-28]` |
-| **Display `I²C` SCL (`J1-12 Blue-up`, `~125 kHz`, 469 clocks/frame)** | 22 | Via 3.3 V ↔ 5 V open-drain shifter `[M]` |
-| **Faceplate `IC1` `I²C` SDA (`J1-9 White`, `~2.4 kHz` 6-byte frames)** | 18 | Via 3.3 V ↔ 5 V open-drain shifter (`80-40` keys, `81-50` dimmer PWM) `[M]` |
-| **Faceplate `IC1` `I²C` SCL (`J1-10 Yellow`, `~2.4 kHz`, 55 clocks/frame)** | 19 | Via 3.3 V ↔ 5 V open-drain shifter `[M]` |
+| **Display `I²C` SDA (`J1-11 Blue`, `~125 kHz` to `0x70` `PCF8576`)** | 21 | Direct at `3.3 V`, no level shifter (decided `2026-12-01`; worked on the bench `[M, 2026-11-30]`) |
+| **Display `I²C` SCL (`J1-12 Blue-up`, `~125 kHz`, 469 clocks/frame)** | 22 | Direct at `3.3 V`, no level shifter |
+| **Faceplate `IC1` `I²C` SDA (`J1-9 White`, `~2.4 kHz` 6-byte frames)** | 18 | Direct at `3.3 V`, no level shifter (`80-40` keys, `81-50` dimmer PWM) |
+| **Faceplate `IC1` `I²C` SCL (`J1-10 Yellow`, `~2.4 kHz`, 55 clocks/frame)** | 19 | Direct at `3.3 V`, no level shifter |
 | **Faceplate `IC1` `IRQ` (`J1-13 Orange`, active-LOW `3.3 V`)** | 23 | Direct `3.3 V` output via `1 kΩ` (pulled LOW ~300 µs before `0x81` dimmer/ACK frames) `[M]` |
 | **Rotary Volume Knob Phase A (`J1-6 Green`, `3.07 V` switch to GND)** | 34 | Input-only (`PCNT` quadrature channel A, `10 kΩ` pull-up to `3.3 V`, no 5 V shifter needed) `[M]` |
 | **Rotary Volume Knob Phase B (`J1-7 Red`, `3.07 V` switch to GND)** | 35 | Input-only (`PCNT` quadrature channel B, `10 kΩ` pull-up to `3.3 V`) `[M]` |
@@ -89,6 +89,8 @@ The Faceplate board table below keeps the earlier plan (encoder on `GPIO 34/35` 
 | **TWAI CAN TX → CAN transceiver (via hardware kill-switch jumper)** | 27 | Disconnected during listen-only probing |
 | **Inter-board `UART` TX/RX ↔ `ESP32 #1` (Main board) & Extension Bus (`SPI / GPIO / ADC1`)** | 13, 14, 25, 26, 33, 36 | Exposed on the Main board link and **Faceplate board Extension Module Bus** (for a 3rd ESP32 / TFT screen / sensors) |
 | **`B2 SW A+` antenna amp switch & backlight rail control** | 12 | 10 kΩ pull-down at reset (MTDI strap) |
+
+**Not assigned yet `[U]`:** the power-board control signals added on `2026-12-01` still need pins and an owner ESP32: the filtered PWM that sets the `24–28 V` amplifier rail, the ESP32 "stay on" line that holds the `5 V` `ENABLE` low, the fan PWM, and optionally the `LM5069` fault or power-good signal ([Power](../hardware/power.md#amplifier-boost-rail-2026-12-01)). The amplifier `/PDN` and sub remote sit on `ESP32 #1` `GPIO 12` above, while the `B2` antenna switch sits on `ESP32 #2` `GPIO 12`.
 
 ## Probing wiring (CAN sniffer)
 

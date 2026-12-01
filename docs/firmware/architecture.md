@@ -1,6 +1,6 @@
 # Firmware architecture
 
-[Index](../INDEX.md) · Implemented across [Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md) and [In-car perfboard integration](../steps/04-in-car-integration.md) · See also: [Pin plan](pin-plan.md) · [Bluetooth](bluetooth.md) · [CAN sniffer spec](can-sniffer-spec.md) · [Navigation prompts](navigation.md) · [Convers+ emulation](../emulation/convers-plus-emulation.md) · [Faceplate and display](../car/faceplate-display.md) · [Power](../hardware/power.md)
+[Index](../INDEX.md) · Implemented across [Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md) and [In-car prototype integration](../steps/04-in-car-integration.md) · See also: [Pin plan](pin-plan.md) · [Bluetooth](bluetooth.md) · [CAN sniffer spec](can-sniffer-spec.md) · [Navigation prompts](navigation.md) · [Convers+ emulation](../emulation/convers-plus-emulation.md) · [Faceplate and display](../car/faceplate-display.md) · [Power](../hardware/power.md)
 
 ## Framework
 
@@ -17,7 +17,7 @@ Under the **2-Board Universal Radio-Modernisation Architecture** ([Baseboard and
    - Carries **zero Classic Bluetooth audio traffic**, leaving its 2.4 GHz radio and dual cores free to host wireless tuning and navigation interfaces alongside all physical car and faceplate I/O:
    - **Wi-Fi Web Server & BLE Configuration / Navigation task (Core 0):** Hosts a **Wi-Fi Access Point + HTTP Web Server** (`http://192.168.4.1` browser-based DSP tuning GUI for 8-channel crossovers, 15-band parametric EQ, time alignment, Sub RCA bass modulation, and button mapping—usable live while a phone streams Bluetooth music to `ESP32 #1`) **plus `BLE` GATT** (for Android turn-by-turn navigation prompts and quick BLE app adjustments), forwarding DSP parameter updates to Main board over the inter-board `UART / I²C` link.
    - **Faceplate `J1` driver task (Core 1):** Drives the stock red segmented display and reads all faceplate controls (`125 kHz` I²C master to `0x70` `PCF8576` display on `J1-11/12`, 52 bytes/frame; `2.4 kHz` 6-byte I²C + `3.3 V` active-LOW `IRQ` to faceplate MCU `IC1` on `J1-9/10/13` for all 25 buttons and PWM backlight dimming; and hardware `PCNT` quadrature decoding + GPIO button input for the center rotary volume knob on `J1-6/7/8`).
-   - **Car extremities task:** Samples the **steering-wheel control (`SWC`) resistor ladder (`Quadlock B6/B8`)** on `ADC1` (`GPIO 39`), controls the **`B2` (`SW A+`) switched +12 V antenna amplifier output** and amplifier remote turn-on sequencing, and monitors optional analog ignition/illumination sense inputs.
+   - **Car extremities task:** Samples the **steering-wheel control (`SWC`) resistor ladder (`Quadlock B6/B8`)** on `ADC1` (`GPIO 39`), controls the **`B2` (`SW A+`) switched +12 V antenna amplifier output** (the amplifier `/PDN` and sub remote sit on `ESP32 #1`), and monitors optional analog ignition/illumination sense inputs.
    - **MM-CAN task (feature-flagged ON/OFF in firmware):** When CAN mode is enabled, decodes `0x285` ignition and `0x287/0x289` illumination on `A9/A10` and runs Convers+ radio emulation (from Stage C onward); **when programmed OFF**, the system operates standalone in non-CAN vehicles.
    - **Extension Module Bus task (`SPI + UART + I²C + ADC/GPIO`):** Communicates with optional expansion modules plugged into Faceplate board's extension header, such as auxiliary cabin sensors or a third ESP32 co-processor.
 
@@ -30,7 +30,7 @@ Under the **2-Board Universal Radio-Modernisation Architecture** ([Baseboard and
 | Wi-Fi Web UI & BLE Nav | `ESP32 #2` · Core 0 | HTTP DSP tuning web server (`192.168.4.1`) and BLE GATT receiver for turn-by-turn navigation prompts ([Navigation prompts](navigation.md)) |
 | Faceplate `J1` & SWC UI | `ESP32 #2` · Core 1 | `125 kHz` LCD I²C (`0x70`), `2.4 kHz` `IC1` key/dimmer I²C (`0x80/0x81` + `J1-13 IRQ`), `PCNT` rotary volume encoder (`J1-6/7/8`), and `ADC1` SWC ladder (`B6/B8`) |
 | MM-CAN & Convers+ emulation | `ESP32 #2` · Core 1 | TWAI 125 kbps receive (`0x285` ignition, `0x287/0x289` dimming, `0x433` reverse) and staged Convers+ emulation transmit (from Stage C onward; [Safety](../safety.md#can-bus)) |
-| Power & sleep manager | `ESP32 #2` & `#1` | Wake on MM-CAN `0x285` (or `C21 pin 17` ignition tap), pop-free amplifier remote sequencing, `B2` antenna supply control, and complete CAN silence + rail shutdown after the 15-minute IPC timeout ([Power](../hardware/power.md#wake-and-sleep)) |
+| Power & sleep manager | `ESP32 #2` & `#1` | A hardware wake circuit (CAN activity or the `C21 pin 17` ignition tap) switches the `5 V` rail on, since the ESP32s are unpowered while parked; once awake, follow `0x285`, pop-free amplifier remote sequencing, `B2` antenna supply control, and complete CAN silence + rail shutdown after the 15-minute IPC timeout ([Power](../hardware/power.md#wake-and-sleep)) |
 
 ## Shared system state
 
@@ -53,4 +53,4 @@ Every visual and audio output (the 14-segment red faceplate LCD, the Convers+ cl
 ## Timing and resource constraints
 
 - **Zero RF contention:** Keeping Wi-Fi and BLE off on `ESP32 #1` while `ESP32 #2` hosts the Wi-Fi Web Server and BLE GATT service completely avoids the classic ESP32 shared-antenna time-slicing glitches that would otherwise disrupt `A2DP` and `HFP` SCO audio (`~7.5 ms` callback deadline `[S]`).
-- **Standstill OTA:** Firmware OTA updates run only while the vehicle is parked.
+- **Firmware updates:** `ESP32 #2` takes Wi-Fi OTA updates only while the vehicle is parked; `ESP32 #1` keeps Wi-Fi off and is flashed over the USB port of its plug-in dev board.

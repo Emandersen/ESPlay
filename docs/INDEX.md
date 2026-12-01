@@ -30,7 +30,7 @@ The permanent source of truth for the Ford Mondeo Mk4 (2011/2012 Titanium, Denma
 | [MM-CAN traffic capture](steps/01e-y-harness-capture.md) | Capture the stock radio's CAN traffic across ordered scenarios and record radio-on Quadlock measurements |
 | [Faceplate teardown and J1 protocol decode](steps/02-bench-faceplate.md) | Faceplate teardown, powered probing session, ESP32 logic sampler, tapping rules, J1 pinout and protocol decode, and radio cavity measurements |
 | [Bench faceplate and Bluetooth prototype](steps/03-bench-emulation.md) | Breadboard prototype: drive the stock faceplate from an ESP32, test Bluetooth audio and metadata, and rehearse CAN emulation |
-| [In-car perfboard integration](steps/04-in-car-integration.md) | Perfboard prototype in the car, staged Convers+ CAN emulation, hands-free call testing, and parasitic drain verification |
+| [In-car prototype integration](steps/04-in-car-integration.md) | Three-board prototype in the car, staged Convers+ CAN emulation, hands-free call testing, and parasitic drain verification |
 | [Audio, DSP and amplifiers](steps/05-audio-dsp.md) | Digital Class-D DSP amplifiers, active door speakers, and trunk subwoofer integration |
 | [Final 2-board PCBA and enclosure polish](steps/06-final-pcb-polish.md) | Custom 2-board PCBA stack inside the radio cavity, software features, and vehicle inspection notes |
 

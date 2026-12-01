@@ -14,7 +14,7 @@ Multimeter (resistance, diode mode, and DC voltage), calipers/ruler, macro camer
 ## 1. Unpowered teardown and continuity mapping (completed 2026-11-26 `[M]`)
 
 - [x] Photographed the closed radio, then opened the chassis and photographed both sides of the main board (`Visteon VPAELF-14A608-AD / PWB17133`), the faceplate PCB (`IS3911AB02989` "Island Bezel Satin"), and the removable 6-pin display module (`VP7S7F-ASY105A-AB` / `MAJ050T001A`).
-- [ ] Measure the **radio cavity** and radio chassis dimensions: width, height, depth, cage tabs, flatness of the rear chassis wall, free height for a heatsink and fan, and usable depth behind the faceplate (scheduled during Phase 2 bench work).
+- [x] Measure the **radio cavity** and radio chassis dimensions (done roughly on `2026-12-01` `[M]`: stock main board about `179.1 × 144 mm` with three M3-size holes, case `100 mm` high inside, inner width about the board width; inner depth and rear-wall flatness still open, see the [Measurement log](../logs/measurement-log.md#radio-case-and-stock-main-board-dimensions-2026-12-01-m)).
 - [x] Mapped the **14-pin single-row SMD header (`J1`)** on the faceplate and the mating **14-wire grey ribbon cable** (red stripe = pin 1, straight-through from main board to `J1`).
 - [x] Identified the faceplate microcontroller **`IC1` = Freescale `MC68HRC908JL3E`** (28-pin SOIC, 8-bit HC08 MCU with no hardware LCD driver) and mapped every `J1` pin and 6-pin display module pad using unpowered resistance (`200 Ω / 2 kΩ / 20 kΩ`) and diode-mode tests ([Faceplate log](../logs/faceplate-log.md#connector-j1-pin-table)).
 - [x] Soldered male-ended Dupont tap leads onto the top side of faceplate header `J1` (pins 2–14) and verified all **39/39 continuity and neighbor-isolation checks** before reassembling the faceplate onto the radio.
@@ -61,4 +61,4 @@ Full protocol tables and capture breakdowns are documented in the [Faceplate log
 
 ## Exit criteria
 
-Faceplate `J1` pinout, DC voltage levels, display module driver architecture, and complete I²C/quadrature protocols verified from live captures (`2026-11-28 [M]`). Radio cavity dimensions will be recorded during Phase 2 bench work, and the stock main board remains intact until the Phase 3 MM-CAN traffic capture is finished.
+Faceplate `J1` pinout, DC voltage levels, display module driver architecture, and complete I²C/quadrature protocols verified from live captures (`2026-11-28 [M]`). Radio cavity dimensions were measured roughly on `2026-12-01`, and the stock main board remains intact until the Phase 3 MM-CAN traffic capture is finished.

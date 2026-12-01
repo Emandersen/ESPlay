@@ -1,18 +1,18 @@
-# In-car perfboard integration (Emulation Stages C–F)
+# In-car prototype integration (Emulation Stages C–F)
 
 [Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [Bench faceplate and Bluetooth prototype](03-bench-emulation.md) · Next: [Audio, DSP and amplifiers](05-audio-dsp.md)
 
 **Prerequisites:** [Bench faceplate and Bluetooth prototype](03-bench-emulation.md) (bench prototype and Stage B CAN rehearsal passed).
 **References:** [Power](../hardware/power.md) · [Convers+ emulation](../emulation/convers-plus-emulation.md) · [Bluetooth](../firmware/bluetooth.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md) · [Radio variants and amp](../car/radio-variants-and-amp.md) · [Safety](../safety.md)
 
-**Goal:** Run the replacement system in the vehicle from automotive power via a plug-in Quadlock adapter harness, verify staged Convers+ CAN emulation (Stages C through F), test hands-free call clarity at speed, and confirm zero parasitic battery drain.
+**Goal:** Run the three prototype boards in the vehicle, powered from the battery on an `XT60` and connected to the car through a plug-in Quadlock adapter harness, verify staged Convers+ CAN emulation (Stages C through F), test hands-free call clarity at speed, and confirm zero parasitic battery drain.
 
 > **Safety:** Hardware kill-switch jumper accessible on the CAN transceiver's `TXD` line. Transmit only frames recorded from this car's stock radio, on the 125 kbps MM-CAN bus only—never HS-CAN, and never to a sleeping bus. Fuse every power feed at its source. Stop immediately and revert to the stock radio if any warning lamp, cluster message, or DTC appears.
 
 ## Hardware assembly
 
-- [ ] Assemble the automotive power and interface prototype: 2 A mini blade input fuse, reverse-polarity protection (`LM74700-Q1` + N-MOSFET or series Schottky `[S]`), load-dump TVS diode (`SMBJ33A` or `SM8S33A` `[S]`), 60 V buck converter (`LM2576HV-5.0` `[S]`, output voltage verified with a multimeter before connecting the ESP32 boards), **`A13` tied to ground** (BCM anti-theft sense line), **`B2` switched +12 V antenna amplifier output** (current-limited well under `400 mA`), steering-wheel control resistor-ladder input (`B6/B8` into `ADC1`), and the `SN65HVD230` CAN transceiver with a **hardware `TXD` kill-switch jumper** ([Power](../hardware/power.md)).
-- [ ] Connect to the vehicle via a plug-in 40-pin Quadlock adapter harness ([Quadlock pinout](../car/quadlock-pinout.md#connector-and-terminal-part-numbers)) so the stock radio can be refitted in minutes.
+- [ ] Bring up the three prototype boards ([Prototype](../hardware/baseboard-pcb.md#prototype-three-boards-2026-12-01)): Main board 2 first on a current-limited supply with a dummy load (`XT60` feed with a `20 A` fuse near the battery, `LM74700-Q1` reverse-polarity protection, `LM5069-1` inrush limiter, load-dump TVS `SMBJ33A` or `SM8S33A` `[S]`, `LM2576HV-ADJ` `5 V` rail verified with a multimeter before connecting the ESP32 boards, two-phase boost checked at `24–28 V`), then the Faceplate board with **`A13` tied to ground** (BCM anti-theft sense line), **`B2` switched +12 V antenna amplifier output** (current-limited well under `400 mA`), steering-wheel control resistor-ladder input (`B6/B8` into `ADC1`), and the `SN65HVD230` CAN transceiver with a **hardware `TXD` kill-switch jumper** ([Power](../hardware/power.md)).
+- [ ] Connect to the vehicle via a plug-in 40-pin Quadlock adapter harness that splits the car signals to the Faceplate board connector and the speaker pairs to the amplifier outputs ([Quadlock pinout](../car/quadlock-pinout.md#connector-and-terminal-part-numbers)), so the stock radio can be refitted in minutes.
 
 ## Staged verification tests
 

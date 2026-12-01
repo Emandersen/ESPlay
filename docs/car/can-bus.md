@@ -96,7 +96,7 @@ The Fiesta Mk5 author tapped CAN at the radio's Quadlock at 125 kbps with no ext
 
 ## Decoded IDs on this car
 
-None yet. When [step 1D](../steps/01d-can-listen.md) and [1E](../steps/01e-y-harness-capture.md) produce results, the table lives in the [CAN capture log](../logs/can-capture-log.md#decoded-ids).
+None yet. When the [MM-CAN passive baseline](../steps/01d-can-listen.md) and the [MM-CAN traffic capture](../steps/01e-y-harness-capture.md) produce results, the table lives in the [CAN capture log](../logs/can-capture-log.md#decoded-ids).
 
 Unknown until captured on this car: the 0x285 ACC (Z1) value; the 0x287 byte order; this car's ACM frame set and byte values; whether a 6000CD sends 0x1E6; NM ring timings and successor (no BT module → probably 0x0C ↔ 0x11 [I]); whether 0x1F2 is used with a 6000CD; which DTCs appear with the radio unplugged (the IPC probably stores U0184 "lost communication with radio" [I, generic OBD meaning, no Mondeo source]).
 

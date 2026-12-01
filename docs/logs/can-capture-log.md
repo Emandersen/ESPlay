@@ -1,6 +1,6 @@
 # CAN capture log
 
-[Index](../INDEX.md) · Used in steps [1D](../steps/01d-can-listen.md) and [1E](../steps/01e-y-harness-capture.md) · See also: [Sniffer spec](../firmware/can-sniffer-spec.md) · [CAN bus](../car/can-bus.md) · [Convers+ emulation](../emulation/convers-plus-emulation.md)
+[Index](../INDEX.md) · Used in the [MM-CAN passive baseline](../steps/01d-can-listen.md) and the [MM-CAN traffic capture](../steps/01e-y-harness-capture.md) · See also: [Sniffer spec](../firmware/can-sniffer-spec.md) · [CAN bus](../car/can-bus.md) · [Convers+ emulation](../emulation/convers-plus-emulation.md)
 
 `probe/tools/capture.py` writes each recording to `captures/YYYYMMDD_HHMM_<label>/` (`frames.log` in candump format, `marks.log`, `status.log`, `meta.md`) and pre-fills the block below into `meta.md`; fill in the rest by hand ([Sniffer spec](../firmware/can-sniffer-spec.md#desktop-recording-tool-probetoolscapturepy)). Captures are immutable: never edit `frames.log`, `marks.log` or `status.log`.
 
@@ -9,7 +9,7 @@
 ```markdown
 # Capture: <label>
 - Date/time:
-- Step: 1D / 1E (scenario #)
+- Procedure: passive baseline (radio unplugged) or traffic capture (radio fitted), scenario #
 - Bus: MM-CAN (the radio's bus), 125 kbps, tapped at A9/A10 with pins in the car-side Quadlock (radio unplugged / connected); pin type:
 - Bus identity: 0x285 ~125 ms: yes/no; 0x287/0x289 ~200 ms: yes/no; 0x048 seen (= MS-CAN, stop): yes/no
 - Firmware: sniffer <version>, listen-only, TXD tied to 3V3: yes

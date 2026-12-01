@@ -1,8 +1,8 @@
 # Audio, DSP, amplifiers, speakers and subwoofer
 
-[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [In-car perfboard integration](04-in-car-integration.md) · Next: [Final 2-board PCBA and enclosure polish](06-final-pcb-polish.md)
+[Index](../INDEX.md) · [Roadmap](roadmap.md) · Previous: [In-car prototype integration](04-in-car-integration.md) · Next: [Final 2-board PCBA and enclosure polish](06-final-pcb-polish.md)
 
-**Prerequisites:** [In-car perfboard integration](04-in-car-integration.md) (or integrated directly into the 2-Board Universal PCBA Stack in [Final 2-board PCBA and enclosure polish](06-final-pcb-polish.md)).
+**Prerequisites:** [In-car prototype integration](04-in-car-integration.md) (or integrated directly into the 2-Board Universal PCBA Stack in [Final 2-board PCBA and enclosure polish](06-final-pcb-polish.md)).
 **References:** [Audio and DSP](../hardware/audio-dsp.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md) · [Speakers and sub](../hardware/speakers-and-sub.md) · [Power](../hardware/power.md#amp-remote-sequencing-no-pops) · [Radio variants and amp](../car/radio-variants-and-amp.md#factory-amplifier)
 
 **Goal:** Drive all 8 Mondeo door speakers actively (`4× woofers + 4× tweeters`, design target up to `50 W` per channel as music peaks) from **Main board's on-board stereo digital-input Class-D DSP amplifiers** (`TI TAS5830`; see [Audio and DSP](../hardware/audio-dsp.md#output-power-what-the-chips-can-deliver)), plus the sealed 12" **JBL CS1214** trunk subwoofer (`250 W RMS`) from **Main board's `TI PCM5122/5142` Sub RCA output**, with live digital DSP tuning from both the stock faceplate and `ESP32 #2`'s Wi-Fi Web Server / BLE interface.

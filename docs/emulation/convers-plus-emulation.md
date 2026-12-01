@@ -1,6 +1,6 @@
 # Convers+ instrument cluster emulation
 
-[Index](../INDEX.md) · Runs alongside [MM-CAN traffic capture](../steps/01e-y-harness-capture.md) through [In-car perfboard integration](../steps/04-in-car-integration.md) (see [Roadmap](../steps/roadmap.md)) · See also: [CAN bus](../car/can-bus.md) · [CAN sniffer spec](../firmware/can-sniffer-spec.md) · [CAN transceiver](../hardware/can-transceiver.md) · [CAN capture log](../logs/can-capture-log.md) · [Safety](../safety.md#can-bus)
+[Index](../INDEX.md) · Runs alongside [MM-CAN traffic capture](../steps/01e-y-harness-capture.md) through [In-car prototype integration](../steps/04-in-car-integration.md) (see [Roadmap](../steps/roadmap.md)) · See also: [CAN bus](../car/can-bus.md) · [CAN sniffer spec](../firmware/can-sniffer-spec.md) · [CAN transceiver](../hardware/can-transceiver.md) · [CAN capture log](../logs/can-capture-log.md) · [Safety](../safety.md#can-bus)
 
 ## Goal
 
@@ -45,7 +45,7 @@ In Phase 3, the 17 ordered scenarios in [MM-CAN traffic capture](../steps/01e-y-
 |---|---|---|---|
 | **Stage A** | Passive in-car capture of the stock radio across 17 scenarios | Complete table of radio-origin CAN IDs, periods, state bits, and text framing | [MM-CAN traffic capture](../steps/01e-y-harness-capture.md) |
 | **Stage B** | Isolated two-ESP32 desk-bus rehearsal (second ESP32 plays the IPC cluster) | `ESP32 #2` reproduces the stock radio's traffic, handles `ID + 8` flow control, and sleeps within ~1 s of bus silence | [Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md) |
-| **Stage C** | In-car presence frames only (stock radio removed) | Convers+ audio menu remains present; zero warning lamps or new ELM327 DTCs | [In-car perfboard integration](../steps/04-in-car-integration.md) |
-| **Stage D** | Audio power and active-source state frames | Convers+ highlights the active audio source and tracks power on/off | [In-car perfboard integration](../steps/04-in-car-integration.md) |
-| **Stage E** | Static / test text frames with ISO-TP flow control | Text appears, scrolls, and clears cleanly on the Convers+ screen | [In-car perfboard integration](../steps/04-in-car-integration.md) |
-| **Stage F** | Live Bluetooth `AVRCP` metadata injected into cluster text frames | Track changes on the phone update both the red faceplate LCD and the Convers+ cluster display | [In-car perfboard integration](../steps/04-in-car-integration.md) |
+| **Stage C** | In-car presence frames only (stock radio removed) | Convers+ audio menu remains present; zero warning lamps or new ELM327 DTCs | [In-car prototype integration](../steps/04-in-car-integration.md) |
+| **Stage D** | Audio power and active-source state frames | Convers+ highlights the active audio source and tracks power on/off | [In-car prototype integration](../steps/04-in-car-integration.md) |
+| **Stage E** | Static / test text frames with ISO-TP flow control | Text appears, scrolls, and clears cleanly on the Convers+ screen | [In-car prototype integration](../steps/04-in-car-integration.md) |
+| **Stage F** | Live Bluetooth `AVRCP` metadata injected into cluster text frames | Track changes on the phone update both the red faceplate LCD and the Convers+ cluster display | [In-car prototype integration](../steps/04-in-car-integration.md) |

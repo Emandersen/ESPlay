@@ -4,12 +4,12 @@
 
 ## Target Architecture (`2026-11-28`): All-Digital `I²S + I²C` Audio Backplane on Main board
 
-To achieve the **cleanest possible signal path (zero analog audio traces between the MCU and speaker amplifiers)**, **full modularity (scaling from 2 to 8 amplified channels + Sub RCA on the same PCB)**, and **live browser/BLE tuning without external programming dongles**, **Main board** integrates the Bluetooth MCU (`ESP32 #1`), the DSP, the 8-channel Class-D speaker amplifier stage, and the Subwoofer RCA line driver on a single PCBA-assembled mainboard:
+To achieve the **cleanest possible signal path (zero analog audio traces between the MCU and speaker amplifiers)**, **full modularity (scaling from 2 to 8 amplified channels + Sub RCA on the same PCB)**, and **live browser/BLE tuning without external programming dongles**, **Main board** integrates the Bluetooth MCU (`ESP32 #1`), the DSP, the 8-channel Class-D speaker amplifier stage, and the Subwoofer RCA line driver on a single hand-assembled main board (split into an amplifier board and a power board on the prototype):
 
 1. **Shared 5-Wire Digital Audio & Control Bus from `ESP32 #1`:**
    - **3-wire `I²S0` Stereo Audio Bus (`BCLK`, `LRCK`, `DOUT`, no `MCLK` wire required):** broadcasts the 2-channel stereo audio stream in parallel to up to **4× `TI TAS5830` digital-input Class-D stereo amplifier ICs** and **1× `TI PCM5122/5142` Subwoofer DAC**.
    - **2-wire `I²C` Control Bus (`SDA`, `SCL`):** configures the internal hardware DSP inside each `TAS5830` (`0x60, 0x61, 0x62, 0x63`, set by the resistor on each chip's `ADR` pin) and the `PCM5122/5142` (`0x4A`) in real time.
-2. **Up to 8 Amplified Door Channels (`1..4×` stereo Class-D DSP amplifier ICs, design target up to `50 W` per channel into `4 Ω` as music peaks from a `24 V` boost rail; see [Output power](#output-power-what-the-chips-can-deliver)):**
+2. **Up to 8 Amplified Door Channels (`1..4×` stereo Class-D DSP amplifier ICs, design target up to `50 W` per channel into `4 Ω` as music peaks from the adjustable `24–28 V` boost rail, default `26 V`; see [Output power](#output-power-what-the-chips-can-deliver)):**
    - Each **`TAS5830`** integrates an `I²S` receiver (using an internal PLL locked to `BCLK`, so no `MCLK` pin is needed), a **96 kHz / 32-bit hardware audio DSP** (15 biquad parametric EQ bands per channel, 3-way active crossovers, per-channel volume/delay, 3-band dynamic range compression / AGL anti-clipping limiter, and PVDD ripple feedback), and a closed-loop stereo Class-D power stage (`> 110 dB` dynamic range, `0.015 % THD+N` at `1 W`) `[S, TI TAS5830 datasheet]`. Its Class-H output could let the boost rail follow the music, but this design does not use it (see [Output power](#output-power-what-the-chips-can-deliver)).
    - **Full 8-Speaker Active Mondeo Mk4 Allocation:**
      - `TAS5830 #1` (`0x60`): **Front Left & Front Right Tweeters** (`~2.5 kHz` 24 dB/oct High-Pass + 15-band EQ + Tweeter AGL limiter).
@@ -21,7 +21,7 @@ To achieve the **cleanest possible signal path (zero analog audio traces between
    - Sits on the same `I²S + I²C` bus (`0x4A`) directly adjacent to the through-hole **Subwoofer RCA output jacks** on the rear edge of Main board (`112 dB SNR`, `2.1 V RMS` ground-centred output, internal PLL from `BCLK`).
    - All subwoofer modulation — **Sub RCA level (`-100 dB` mute to `+12 dB`), low-pass crossover (`40–150 Hz`), subsonic high-pass filter (`15–35 Hz`), phase (`0°/180°`), time-alignment delay, and dynamic loudness** — is performed **digitally on the Sub RCA stage** (controlled from either the stock faceplate `SOUND` menu + rotary knob via Faceplate board, or live from `ESP32 #2`'s **Wi-Fi Web UI / BLE app**), eliminating noisy inline analog bass knobs.
 4. **Bench Prototype (Phase 2 before final PCBA):**
-   - Uses the **`PCM5102A`** stereo `I²S` DAC board on the breadboard (`I2S0` on `GPIO 26/25/13`) to verify `ESP32 #1`'s Bluetooth `A2DP/HFP` + `I²S` pipeline before ordering the PCBA-assembled Main board.
+   - Uses the **`PCM5102A`** stereo `I²S` DAC board on the breadboard (`I2S0` on `GPIO 26/25/13`) to verify `ESP32 #1`'s Bluetooth `A2DP/HFP` + `I²S` pipeline before the Main board PCBs are ordered.
 
 ## Output power: what the chips can deliver
 
@@ -35,7 +35,7 @@ To achieve the **cleanest possible signal path (zero analog audio traces between
 | `TAS5828M`, stereo BTL | `4 Ω`, `18 V` / `21 V` / `23 V` | `35 W` / `44 W` / `50 W` | `[S]` §5.5 and page 1 |
 | **`TAS5830`, stereo BTL** | **`4 Ω`, `26 V`** | **`65 W` (`80 W` at `10 %`); `8 Ω`: `33 W` (`41 W` at `10 %`)** | `[S]` §5.5 |
 
-Why the `TAS5830`: `50 W` at `1 %` THD+N is already the clipping point, so a chip rated `50 W` has no headroom at `50 W`. The `TAS5830` is rated `65 W` per channel at `26 V`, so the `50 W` target sits below clipping when run from about `24 V` (TI gives no `4 Ω` figure at `24 V`, so the exact headroom is not sourced `[U]`). It also has the lowest distortion of the three, the same `15` EQ biquads per channel as the `TAS5825M` (the `TAS5828M` has only `12`), and a `30 V` supply limit. The price is about the same as the others (see below).
+Why the `TAS5830`: `50 W` at `1 %` THD+N is already the clipping point, so a chip rated `50 W` has no headroom at `50 W`. The `TAS5830` is rated `65 W` per channel at `26 V`, so the `50 W` target sits below clipping at the `26 V` default rail. It also has the lowest distortion of the three, the same `15` EQ biquads per channel as the `TAS5825M` (the `TAS5828M` has only `12`), and a `30 V` supply limit. The price is about the same as the others (see below).
 
 **`TAS5830` facts used in the design** `[S]`, datasheet SLASFD8:
 - **Audio quality:** `THD+N` `0.015 %` at `1 W`, `1 kHz`, `26 V` (`4 Ω` and `8 Ω`); `SNR` `108 dB` at `18 V` into `4 Ω` and `111 dB` at `24 V` into `6 Ω`; dynamic range `111 dB`; idle channel noise about `37–40 µV`; supply rejection `73 dB`. The `DSP` has `15` biquads per channel, 3-band dynamic range compression, an automatic gain limiter, rattle suppression and a frequency limiter.
