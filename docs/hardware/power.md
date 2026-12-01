@@ -25,10 +25,10 @@ No 12 V DC-DC conversion is used during passive probing: the ESP32 is powered ov
 **Power comes straight from the battery (decided `2026-12-01`).** The whole system is fed through an `XT60` from the battery, not through Quadlock `A15`. The boards use common, standard connectors (an `XT60` for power, ordinary amplifier-style speaker connectors, a separate connector for the car signals), and a plug-in adapter harness turns the car's Quadlock into those: CAN, `SWC`, `A13`, `B2` and any ignition tap go to the Faceplate board, the speaker pairs `A1–A8` go to the amplifier outputs, and power arrives separately on the `XT60`. `A15` is not used for power.
 
 ```
- Battery + --> 20 A fuse near the battery --> 2.5 mm² wire --> XT60 on Main board 2
-   --> reverse-polarity protection (LM74700-Q1 + N-MOSFET)
+ Battery + --> 20 A fuse near the battery --> 2.5 mm² wire --> XT60 on Main board 2 (SMBJ33CA TVS at the connector)
+   --> reverse-polarity protection (LM74700-Q1 + N-MOSFET) --> second load-dump TVS
    --> LM5069-1 hot-swap inrush limiter (UVLO/OVP)
-   --> TVS across the rail (SMBJ33A; SM8S33A if the alternator may be unclamped)
+   --> TVS across the rail after the LM5069 (SMBJ33A; SM8S33A if the alternator may be unclamped)
    --> bulk cap + ferrite / LC --> 12V_PROT
          |-- two-phase LM5122 boost --> 24–28 V amplifier rail --> TAS5830s on Main board 1
          |-- LM2576HV-ADJ set to 5.3 V (ON/OFF: pull-up = off, ENABLE pulled low = on) --> 5V_DIG --Schottky--> ESP32 dev-board 5V pins
@@ -115,6 +115,24 @@ Two details the wake circuit has to respect `[S, TI LM2576 datasheet SNVS107]` /
 For scale `[U]`, a whole parked car typically draws about `20–50 mA` and a stock radio in standby about `1–5 mA`. The target for the whole parked system, including the always-on wake circuit, is **under `1 mA`**, to be confirmed by the parasitic-drain test once the car's own baseline is measured.
 
 Sources: [LM5122 datasheet](https://www.ti.com/lit/ds/symlink/lm5122.pdf) (sections 6.5, 7.3, 8.1.3, 8.1.5, 8.2), [LM2576 datasheet](https://www.ti.com/lit/ds/symlink/lm2576.pdf), [TAS5830 datasheet](https://www.ti.com/lit/ds/symlink/tas5830.pdf).
+
+### Prototype board values (`2026-12-01`)
+
+The prototype schematic for Main board 2 settles the values below. They are calculated from the datasheet equations `[I]` using the cited part data `[S]`, and still need the bench tests listed at the end.
+
+**Input protection.** A bidirectional **`SMBJ33CA`** TVS sits directly at the `XT60`, a second load-dump TVS sits between the `LM74700-Q1` and the `LM5069`, and the existing one stays after the `LM5069`. The reason is that the `LM5069` opens its MOSFET when it sees overvoltage, so a TVS placed only behind it cannot clamp the upstream side `[S, LM74700-Q1 datasheet section 10.1.1.3; LM5069 pin descriptions]`. The reverse-polarity stage stays the `LM74700-Q1` for this build; the `LM74800-Q1` with back-to-back MOSFETs (about `3 µA` shutdown current and a real load disconnect) is noted for the next iteration.
+
+**Hot-swap limiter (`LM5069-1`).** Undervoltage lockout at `8.96 V` rising / `7.96 V` falling, overvoltage lockout at `27.3 V` rising / `26.0 V` falling, a `3 mΩ` sense resistor, a `50 W` MOSFET power limit (`RPWR = 15.4 kΩ`) and a `1.5 µF` fault timer. The hot-swap and reverse-blocking MOSFETs are **`CSD19536KTT`** `[S, LM5069 datasheet equations 1–24]`. The `LM5069` draws `480–650 µA` even when disabled, plus about `60 µA` leaking from SENSE to OUT, so the whole parked system lands around `0.6–0.8 mA`, close to the `1 mA` target `[S, LM5069 section 7.5]`.
+
+**Two-phase boost.** TI's own two-phase board, the **LM5122EVM-2PH** (`9–20 V` in, `28 V` out, `7 A`, `250 kHz` per phase, `RT 36.5 kΩ`), is a closer reference than the single-phase datasheet example `[S, TI user guide SNVU205]`. Prototype values: `RT 36.5 kΩ`, `7 mΩ` sense resistors, `100 kΩ` slope resistor, UVLO divider `24.9 kΩ / 3.92 kΩ`, `1 µF` soft-start, compensation `24.9 kΩ` with `68 nF` and `560 pF`. **The compensation resistor is a through-hole part in a turned-pin socket**, so loop stability can be tuned on the bench by swapping one resistor (decided `2026-12-01`).
+
+**Overvoltage cutoff.** The Zener cutoff from TI's Figure 36 uses a **`BZX84B12`** run at `0.6 mA` through a `5.36 kΩ / 4.70 kΩ` divider and an NPN with `220 Ω` into the `UVLO` pin, plus a PNP latch so the boost stays off until power is cycled. The trip point is `29.75 V` nominal (`28.7–30.4 V` over tolerances), above the `28 V` maximum setting and below the `TAS5830` mute `[S, onsemi BZX84 datasheet]`, `[I]`.
+
+**5 V supply.** `LM2576HV-ADJ` feedback `1.00 kΩ / 3.32 kΩ` for `5.31 V`, a `150 µH` inductor, a `1000 µF 25 V` output capacitor and an `SB560` catch diode; the back-feed Schottky for each dev board sits on the receiving board `[S, LM2576 datasheet]`.
+
+**Wake and switched outputs.** The wake source is the **`TCAN1043H-Q1`** (`60 V` supply rating): its `INH` output drives a `2N7002` that pulls `ENABLE` low. Ignition wake through its `WAKE` pin needs at least `VSUP − 1.9 V`, so it uses a `22 kΩ` series resistor with a `470 kΩ` bias `[S, TCAN1043 section 6.7]`. The `B2` antenna-amplifier output is a **`TPS1H000-Q1`** current-limited to `0.30 A` (`RCL = 1.60 kΩ`) `[S]`.
+
+Still to confirm on the bench: inrush at plug-in, boost loop stability, the overvoltage trip point, the parked current and the `5 V` rail under load.
 
 ## Automotive 12 V stress levels (design targets)
 
