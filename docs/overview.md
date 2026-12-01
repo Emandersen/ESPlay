@@ -55,7 +55,7 @@ ASCII overview:
 ```
   CAR HARNESS (40-pin Quadlock) -> PLUG-IN ADAPTER LEAD
     A15 +12V (BCM F21 15A) ------> [ BOARD 1: AUDIO, BT & 8-CH DSP AMP CORE ]
-    A11/A12 GND, A13 -> GND          fuse -> LM74700-Q1 -> SM8S33A -> TPS54360 bucks + LM5122 24V boost
+    A11/A12 GND, A13 -> GND          fuse -> LM74700-Q1 -> SM8S33A -> LM2576HV 5 V buck + LM5122 24–28 V boost
                                      ESP32 #1 (Classic BT A2DP/HFP/AVRCP only, Mic I2S1)
                                      I2S0 + I2C -> 4x TI TAS5830 (8ch, up to ~50W/ch peaks) -> 8 Door Speakers
                                                 -> 1x TI PCM5122 Sub DAC -> Sub RCA Out -> Trunk Sub Amp

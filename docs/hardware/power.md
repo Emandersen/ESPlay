@@ -58,7 +58,8 @@ Starting values `[I]`, my own calculation from TI's divider:
 - The ESP32 PWM output is RC-filtered and joins the `FB` node through **`15 kΩ` total**, including the filter resistor. The rail then follows `V_rail ≈ 24 V + 3.38 × (1.2 V − V_pwm)`:
   - `0 V` filtered gives **`28 V`**, the highest possible setting, fixed by the `15 kΩ`.
   - About `0.61 V` (about `18 %` PWM) gives **`26 V`**.
-  - `3.3 V` gives about `17 V`, so a firmware mistake can only make the rail lower.
+  - `3.3 V` gives about `17 V`.
+  - A pin driven low, `0 %` duty or a control wire shorted to ground gives the `28 V` maximum, which still stays below the Zener cutoff and the `TAS5830` mute. Only a floating pin, an ESP32 reset or an unplugged cable falls back to `24 V`.
   - A floating pin or an ESP32 reset injects no current and leaves **`24 V`**.
 - `FB` stays far from `2.7 V` in all cases. With the reference `1 %` high, the maximum is about `28.3 V`, still below the Zener cutoff at about `29.5 V`. Use `1 %` or better resistors in the divider and injection path.
 
@@ -103,7 +104,12 @@ The `5 V` rail comes from an **`LM2576HV-5.0`**: input up to `60 V` (HV version)
 
 **Parked shutdown (`2026-12-01`):** while the car is parked the `5 V` rail is switched off through the `LM2576HV` `ON/OFF` pin, which drops the converter to its `50 µA` shutdown current `[S]`. Because the ESP32s run from this rail, they cannot switch it back on themselves, so the pin is driven by a **hardware wake signal** (ignition sense from the `C21` tap, or a CAN-activity detector) **OR'd with a hold signal from the ESP32**. The hold signal lets the system stay on after the ignition goes off, to finish a call or fade out cleanly, and then release the rail. The amplifier stage (`LM5122` boost and `TAS5830`s) is switched fully off by the ESP32 before that.
 
-Wake hardware split (`2026-12-01`): Main board 2 only exposes an `ENABLE` input on its link connector, wired to the `LM2576HV` `ON/OFF` pin. The always-on wake circuit sits on the Faceplate board, which already has the CAN transceiver and the ignition sense input, and carries footprints for both an ignition-sense path (`C21` tap) and a CAN-activity detector, OR'd with the ESP32 hold signal. The wake source is chosen later by fitting parts, and the power board never has to change for it. The amplifier is always switched on by the Faceplate board, never the other way round.
+Wake hardware split (`2026-12-01`): Main board 2 only exposes an `ENABLE` input on its link connector, wired to the `LM2576HV` `ON/OFF` pin. The always-on wake circuit sits on the Faceplate board, which already has the CAN transceiver and the ignition sense input, and carries footprints for both an ignition-sense path (`C21` tap) and a CAN-activity detector, OR'd with the ESP32 hold signal. The wake source is chosen later by fitting parts, and the power board never has to change for it.
+
+Two details the wake circuit has to respect `[S, TI LM2576 datasheet SNVS107]` / `[I]`:
+
+- **The `ON/OFF` pin is active-high shutdown:** high turns the converter off, low turns it on, and holding it high at `5 V` draws `12–30 µA`. The pin may go up to the input voltage. So the parked state is held by a pull-up to the protected `12 V` on Main board 2, and the `ENABLE` line from the Faceplate board pulls the pin low (open-drain, so the wake sources and the ESP32 hold can share it as a wired OR). If the link cable is unplugged, the rail stays off.
+- **The wake circuit needs its own always-on supply.** With the `5 V` rail off, nothing on the Faceplate board is powered, so the wake circuit gets a µA-class regulator fed straight from the protected `12 V`, or uses a CAN transceiver with a built-in wake function and an `INH` output that runs from the battery. Its current counts towards the parked target of under `1 mA`. The amplifier is always switched on by the Faceplate board, never the other way round.
 
 For scale `[U]`, a whole parked car typically draws about `20–50 mA` and a stock radio in standby about `1–5 mA`. The target for the whole parked system, including the always-on wake circuit, is **under `1 mA`**, to be confirmed by the parasitic-drain test once the car's own baseline is measured.
 
@@ -130,7 +136,7 @@ Sources: [LM5122 datasheet](https://www.ti.com/lit/ds/symlink/lm5122.pdf) (secti
 | TVS | **SMBJ33A** (Vishay): VRWM 33 V, VBR 36.7-40.6 V, **VC 53.3 V at IPP 11.3 A**, 600 W (10/1000 µs). Does not conduct at 24 V jump start; VBR ≥ 35 V clamp level | [S] [Vishay SMBJ](https://www.vishay.com/docs/88392/smbj.pdf) |
 | TVS if the alternator may be unclamped | **SM8S33A** (Vishay): same VBR/VC class (VC 53.3 V at 124 A), 6600 W 10/1000 µs, rated for ISO 7637-2 / load dump. Vishay marks SM8S…A "not for new designs" → SM8S33AHM3 | [S] [Vishay SM8S](https://www.vishay.com/docs/88387/sm8s.pdf) |
 | Do **not** use | SMBJ24A/26A/28A as the main input TVS: VBR min 26.7/28.9/31.1 V < 35 V → would take the clamped load-dump energy. **Never pick a TVS "so its clamp sits below a 40 V buck's max"** | [S] values + [I] conclusion |
-| Buck (permanent) | **TPS54360**: 4.5-60 V input, **65 V abs max** ("survives load dump pulses up to 65 V"), 3.5 A, 146 µA Iq, EN threshold 1.2 V (usable as ignition-controlled enable / adjustable UVLO). Clamp 53.3 V < 60 V ✔ | [S] [TI TPS54360](https://www.ti.com/lit/ds/symlink/tps54360.pdf) |
+| Buck (permanent) | **LM2576HV-5.0** (chosen `2026-12-01`, replacing the TPS54360): `60 V` recommended input, **`63 V` absolute maximum**, `3 A`, quiescent current `5–10 mA` while running and `50 µA` in standby, active-high `ON/OFF` pin. The `SMBJ33A` clamp of `53.3 V` stays below both limits ✔. The TPS54360 (`65 V` absolute maximum, `146 µA` quiescent) had about `2 V` more margin but a bottom thermal pad | [S] [TI LM2576](https://www.ti.com/lit/ds/symlink/lm2576.pdf), [TI TPS54360](https://www.ti.com/lit/ds/symlink/tps54360.pdf) |
 | Bucks that are **not** OK on the car input | LM2596 (TI): 40 V operating, 45 V abs max, no HV variant in the TI datasheet [S] [TI LM2596](https://www.ti.com/lit/ds/symlink/lm2596.pdf) (third-party "LM2596HV" modules exist, rating not verified [U]); **LM2678: 8-40 V operating, 45 V abs max: not a 60 V part** [S] [TI LM2678](https://www.ti.com/lit/ds/symlink/lm2678.pdf); XL4015: 8-36 V [S]; DPS3005: 6-40 V [S, secondary: listing] | [S] |
 | Reverse polarity | LM74700-Q1 ideal-diode controller + N-MOSFET: 3.2-65 V input, ~20 mV forward drop, AEC-Q100. Alternative: series Schottky (simpler, ~0.4-0.5 V loss) [I] | [S] [TI LM74700-Q1](https://www.ti.com/lit/ds/symlink/lm74700-q1.pdf) |
 | Fuse (prototype feed from A15) | 2 A mini blade at the tap [I]: estimate 5 V × (ESP32 ≤ 0.5 A [S] + CAN 17 mA [S] + faceplate ?) ≈ 3 W → ≈ 0.3 A at 12 V; DSP board current unknown [U]. Re-size after measuring in step 4; wire gauge must be rated above the fuse [I] | [I]/[U] |
@@ -140,7 +146,7 @@ Sources: [LM5122 datasheet](https://www.ti.com/lit/ds/symlink/lm5122.pdf) (secti
 | B2 output | High-side switch from 12V_PROT, current-limited well under 400 mA (the stock rating) [S/I]; part not chosen [U] | [I] |
 | Audio rail | Separate buck + LC for the DSP, star ground, no ESP32/amp return current through audio ground | [I] |
 | Buck setup | Set output with a multimeter before connecting loads | |
-| Cranking dip | TPS54360 needs VIN > ~VOUT + dropout; the ESP32 will brown out when VIN falls well below ~6 V [I]. Accept a clean reboot, or add hold-up capacitance. ISO 16750-2 starting profile numbers [U] | [I]/[U] |
+| Cranking dip | The LM2576HV needs VIN > ~VOUT + dropout; the ESP32 will brown out when VIN falls well below ~6 V [I]. Accept a clean reboot, or add hold-up capacitance. ISO 16750-2 starting profile numbers [U] | [I]/[U] |
 
 ## Wake and sleep
 
