@@ -4,6 +4,7 @@
 
 Documentation changes only (hands-on project progress is tracked in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-12-01 — Picked the power stage parts (TAI-TECH TMPA1265SP-220MN-D inductors, Infineon IPD048N06L3 G MOSFETs), 2200 µF 50 V bulk capacitors from the start, the XT60 design rating of 30 A with no unplugging under load, and 2.5 mm² wire with a 20 A fuse for the battery feed (hardware/power.md, hardware/baseboard-pcb.md, open-questions.md)
 - 2026-12-01 — Chose the latching LM5069-1, fitting all four TAS5830s in the first build, and deferring the wake source by design: the power board exposes an ENABLE input and the Faceplate board carries footprints for ignition and CAN-activity wake (hardware/power.md, hardware/baseboard-pcb.md, open-questions.md)
 - 2026-12-01 — Chose a two-phase interleaved LM5122 boost and an on-board LM5069 hot-swap inrush limiter for the power board, with inductor and MOSFET candidates from LCSC (hardware/power.md, decisions.md, open-questions.md)
 - 2026-12-01 — LM2576HV-5.0 is the 5 V supply on the product board too; the 5 V rail switches off while parked through its ON/OFF pin (50 µA), enabled by a hardware wake signal OR'd with an ESP32 hold signal, with a parked-current target under 1 mA (hardware/power.md, hardware/baseboard-pcb.md, open-questions.md)
