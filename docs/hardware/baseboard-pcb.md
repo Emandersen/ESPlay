@@ -17,7 +17,29 @@ Everything is removed from the stock Ford 6000 CD head unit **except the front f
 ## Universal 2-Board Final PCBA Architecture (`2026-11-28`)
 
 Rather than a single one-off board tied exclusively to one vehicle, the final hardware inside the radio cavity is architected as a **2-Board Universal Old-Car Radio Modernisation Platform** (`~$61 USD / ~430 DKK` total BOM in full 8-channel + Sub RCA configuration):
-- **PCBA manufacturing rule:** **All surface-mount (SMD) components are factory-assembled via JLCPCB PCBA**; **only large through-hole components are hand-soldered** (the Main board connectors listed under [Main board connectors](#main-board-connectors-2026-11-30), through-hole Subwoofer RCA jacks, radial bulk electrolytic capacitors, through-hole inductors, and optional 30-pin ESP32 dev-board female header sockets).
+- **Assembly rule (`2026-12-01`): every board is designed to be assembled by hand.** JLCPCB makes the bare PCBs (plus a frameless steel stencil for the amplifier board, about `$7–10` `[U]`), parts come from LCSC, and all parts, SMD and through-hole, are soldered at home. JLCPCB's SMD assembly stays an option per board, for example for the power board if hand soldering goes badly. See [Hand assembly](#hand-assembly-2026-12-01) below.
+
+### Hand assembly (`2026-12-01`)
+
+Tools: a Pinecil soldering iron (owned), good flux, and planned purchases of a hot-air rework station (an 858D-class unit with a small nozzle, not a paint-stripping heat gun), solder paste, solder wick, fine tweezers, `0.5 mm` solder and isopropyl alcohol ([Inventory](inventory.md)). The Pinecil needs a USB-C PD supply of at least `65 W` to deliver full power.
+
+Design rules that follow `[I]`:
+
+- **Passives `0805` or larger.** No `0402` or `0603`.
+- **Leaded packages where there is a choice:** SOIC, TSSOP and SOT-23 over QFN and BGA.
+- **Chips with a thermal pad underneath** get a via footprint: a `1–1.5 mm` plated hole or a via cluster in the pad, open to copper on the back, so the pad can be soldered with the Pinecil from the back if hot air is not at hand. Packages checked against the TI datasheets `[S]`:
+
+| Chip | Package | Pad underneath | Notes |
+|---|---|---|---|
+| `TAS5830` | HTSSOP-32, `0.65 mm` pitch | No, the pad is on top and faces the heatsink | Legs only; drag-solder with flux |
+| `LM5122` | HTSSOP-20 with exposed pad | Yes | Pad has no electrical connection but "must be soldered to the large ground plane" for cooling |
+| `TPS54360` | HSOIC-8 PowerPAD | Yes (pin 9) | GND "must be electrically connected to the exposed pad"; a leaded-only buck with similar `60 V` tolerance is a possible swap |
+| `PCM5122`, CAN transceiver, `LM74700-Q1` | TSSOP, SOIC, SOT-23 | No | Typical packages `[I]` |
+
+- **Build and test order:** practise first on a cheap SMD practice kit or a spare bare PCB (JLCPCB ships five). Then build **Main board 2 (power)** and test it alone on a current-limited supply with a dummy load before the amplifier board is connected. The Faceplate board is not first in line; the breadboard setup covers the faceplate for now.
+- **Repairs:** a burnt chip is replaced with hot air for the price of the chip, instead of a new assembled board.
+
+**Rough cost `[U]`:** about `$80–130` per round of three boards (bare PCBs `$10–20`, one set of LCSC parts `$40–70`, stencil about `$8`, shipping, VAT and customs `$20–30`), plus about `$70–120` of tools once. JLCPCB SMD assembly was estimated at `$160–280` per round, because it needs two assembled boards per design and charges setup and extended-part fees. Hand assembly roughly breaks even on the first round and saves about `$80–150` on every round after that.
 
 The two product boards are the **Main board** (audio, amplifiers and power) and the **Faceplate board** (faceplate interface, car extremities, CAN and the wireless host). These names replaced "Board 1" and "Board 2" on `2026-12-01`. "Main board" with a capital M means the new board; the Visteon board being replaced is always called the **stock main board**.
 

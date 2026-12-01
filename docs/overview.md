@@ -20,7 +20,7 @@ Evidence labels (`[S]`, `[I]`, `[U]`, `[M]`, `unknown`) are explained in [Workin
 
 ## Goal and two-board hardware architecture
 
-To preserve a completely stock dashboard appearance, the original **faceplate PCB, red LCD, buttons, and knobs** stay in place while the legacy Visteon main board and CD mechanism are removed. Inside the radio cavity behind the faceplate sits a **2-Board Universal Radio-Modernisation PCBA stack** ([Baseboard and final PCB](hardware/baseboard-pcb.md)), designed so all surface-mount components are factory-assembled (JLCPCB PCBA) and only large through-hole parts (connectors, RCA jacks, bulk capacitors, and inductors) are hand-soldered:
+To preserve a completely stock dashboard appearance, the original **faceplate PCB, red LCD, buttons, and knobs** stay in place while the legacy Visteon main board and CD mechanism are removed. Inside the radio cavity behind the faceplate sits a **2-Board Universal Radio-Modernisation PCBA stack** ([Baseboard and final PCB](hardware/baseboard-pcb.md)), designed for hand assembly at home with a Pinecil and a hot-air station (bare PCBs from JLCPCB, factory SMD assembly optional), including the large through-hole parts (connectors, RCA jacks, bulk capacitors, and inductors) are hand-soldered:
 
 - **Main board — Permanent Audio, Classic Bluetooth, Microphone, DSP & 8-Channel Power Amplifier Core (`ESP32 #1`):**
   - **Dedicated Classic Bluetooth Audio MCU:** `ESP32 #1` runs Classic Bluetooth (`A2DP` stereo sink, `AVRCP` track metadata and transport control, and `HFP` hands-free calls) with Wi-Fi and BLE permanently disabled on this chip to prevent 2.4 GHz radio coexistence dropouts, alongside the microphone front-end (`I2S1`).
