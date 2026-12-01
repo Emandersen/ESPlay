@@ -65,7 +65,7 @@ The Faceplate board table below keeps the earlier plan (encoder on `GPIO 34/35` 
 | `I2S1` BCLK (Mic) | 32 | Digital `I²S` microphone (`INMP441`) or `I²S` mic ADC |
 | `I2S1` WS (Mic) | 33 | |
 | `I2S1` DIN (Mic data in) | 35 | Input only, fits a mic |
-| `I²C` SDA (DSP/Amp control: `TAS5830` `0x60..0x63` + `PCM5122` `0x4A`) | 21 | Configures 8-ch active crossovers, 15-band EQ, delays, limiters & Sub RCA modulation |
+| `I²C` SDA (DSP/Amp control: `TAS5830` `0x60..0x63` + `PCM5122` `0x4C`) | 21 | Configures 8-ch active crossovers, 15-band EQ, delays, limiters & Sub RCA modulation |
 | `I²C` SCL | 22 | |
 | Inter-board `UART2` RX ← `ESP32 #2` (Faceplate board) | 18 | Receives volume/DSP/EQ updates, button actions & track commands from Faceplate board |
 | Inter-board `UART2` TX → `ESP32 #2` (Faceplate board) | 19 | Sends `AVRCP` track title/artist, call status & amp telemetry to Faceplate board |
