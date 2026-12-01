@@ -12,6 +12,7 @@ Every reading logged here from the vehicle or radio hardware is tagged `[M]` (me
 | 2026-11-26 | Bench (unpowered) | Disconnected | Opened on bench | Digital multimeter (`200 Ω / 2 kΩ / 20 kΩ` + diode mode), macro camera | Full unpowered continuity and diode map of faceplate `J1`, 14-wire ribbon, 6-pin LCD module (`VP7S7F-ASY105A-AB`), and main board; soldered `J1` tap leads (**39/39 checks passed**) |
 | 2026-11-27 | On (3 dimmer states) | Connected | Connected at cavity mouth | Digital multimeter (`DC V`) | Measured all `J1` tap leads across headlights off, headlights on + dimmer max, and headlights on + dimmer min ([Faceplate log](faceplate-log.md)) |
 | 2026-11-28 | On | Connected | Connected at cavity mouth | ESP32 16-ch DMA logic sampler (`probe/sampler`) + 4-wire `10k/20k` divider harness + `live_dashboard.py` | Recorded 187 raw `.bin` captures across all 27 controls and dimmer sweep; decoded `125 kHz` `PCF8576` display I²C (`0x70`), `2.4 kHz` `IC1` key/dimmer I²C (`0x80/0x81`), and rotary encoder (`J1-6/7`) |
+| 2026-12-01 | Bench | Disconnected | Opened on bench | Vernier calipers | Measured the stock main board, its three mounting holes, the Quadlock position and the case inner height ([below](#radio-case-and-stock-main-board-dimensions-2026-12-01-m)) |
 
 ## Vehicle inspection observations (`2026-11-25 [M]`)
 
@@ -66,3 +67,25 @@ Measured from the wire side of the Quadlock connector with the stock radio conne
 | `B2` (`SW A+`) | Stock radio ON vs OFF | Switched `+12 V` when ON (`≤ 400 mA` `[S]`), `0 V` when OFF | | Powers rear window antenna amplifier |
 | `A15` (`+12 V`) | Stock radio ON under load | `~12 V` | | |
 | White FAKRA center to shell | Stock radio ON, white FAKRA unplugged | Coax phantom voltage for secondary window antenna isolator | | Probe carefully without shorting center to shell |
+
+## Radio case and stock main board dimensions (`2026-12-01 [M]`)
+
+Measured on the bench with vernier calipers that have outside jaws only and are shorter than the board is wide. Every value here is rough: longer spans were added up from two or three part readings, but the readings should be accurate to within a few millimetres. Hole positions are the caliper reading from the board edge to the far side of a screw fitted in the hole, minus half the thread diameter (`2.96 mm` thread, so `1.48 mm`). Coordinates use the front-left corner of the board, seen from the top, as the origin.
+
+| Item | Measured | Notes |
+|---|---|---|
+| Main board length, front to back | `144 mm` | |
+| Main board width, left to right | `~179.1 mm` | `66.6 + 102 + 10.5`, added up from three readings |
+| PCB thickness | `2 mm` | |
+| Tallest part, top side | `44.2 mm` | The Quadlock connector |
+| Tallest part, bottom side | `4 mm` | An SMD part |
+| Mounting holes | 3 | Hole diameter `3.84 mm`; screws are `2.96 mm` across the thread, which fits M3 |
+| Hole A, front left | `4.4 mm` from left, `7.3 mm` from front | |
+| Hole B, rear left near the antenna connector | `4.1 mm` from left, `25.6 mm` from rear (`118.4 mm` from front) | |
+| Hole C, front right | `5.5 mm` from right, `6.3 mm` from front | About `169 mm` from hole A, depending on the board width |
+| Hole A to hole B, direct check | `113.0 mm` | `116 mm` across both threads minus one thread; the edge readings give `111.0 mm`, so this spacing is known to about `±1 mm` |
+| Quadlock connector | `15.1 mm` from the right rear edge, sticks out `9 mm` behind the board | |
+| Case inner height, floor to lid | `100 mm` | |
+| Case size estimated from the outside | `~175.5 × 96.5 × 145 mm` (width × height × depth) | Outside readings minus the wall thickness. The width is smaller than the board and the height smaller than the direct inner reading, so the outside estimate runs about `3.5 mm` low; prefer the direct readings above |
+
+Still open: the inner case width and depth. Dropping the bare board into the empty case and checking the side play would settle the width.
