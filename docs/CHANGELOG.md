@@ -4,6 +4,7 @@
 
 Documentation changes only (hands-on project progress is tracked in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-12-01 — Closed the radio cavity question: the inner case depth uses the 142 mm estimate and the Faceplate board mounts on top of the DIN cage (open-questions.md)
 - 2026-12-01 — Netlist review results: ESP32 #1 GPIO5 switches the fan's 12 V fully off, the faceplate backlight uses a TPS1H100-Q1 with a 1.5 A limit, the 12 V Faceplate feed gets a 2 A fuse, the B2 switch DELAY pin is pulled to 3.3 V (7 V maximum), and the overvoltage latch and amplifier fault line are corrected (firmware/pin-plan.md, hardware/power.md)
 - 2026-12-01 — Measured the dev-board row spacing: 25.40 mm on the micro-USB board and 22.86 mm on the USB-C ZAVE board (hardware/esp32.md)
 - 2026-12-01 — Recorded the prototype board design values: TVS at the XT60 and a second load-dump TVS before the LM5069, LM5069 limits and timer, two-phase LM5122 values with a socketed compensation resistor, the Zener overvoltage cutoff with latch, 5 V supply parts, wake and B2 switch parts, LM74800-Q1 noted for the next iteration; speaker terminal blocks and board connectors chosen; Main board 2 stacking and the assumed 142 mm case depth; SN74LVC125A buffer for the TAS5830 logic inputs (hardware/power.md, hardware/baseboard-pcb.md, hardware/audio-dsp.md)
