@@ -21,6 +21,6 @@
 
 ### Out of scope
 
-- **On-board FM/RDS or DAB+ tuner:** Radio stations and podcasts stream from the phone over Bluetooth `A2DP`. Even though the coax aerials are not used by the ESP32, Faceplate board still reproduces the stock **`B2` (`SW A+`) switched +12 V output** (`< 400 mA`) so the vehicle's rear window antenna amplifier remains properly powered as in the factory harness ([Quadlock pinout](car/quadlock-pinout.md#block-b-12-pins--xy-black)).
+- **On-board FM/AM tuner:** Not built. **DAB+ moved into scope on 2026-12-01** as a separate, optional shielded board with its own MCU, plugged into a header on Main board 1 ([Pin plan](firmware/pin-plan.md#dab-board-link-esp32-1-decided-2026-12-01-i)); until it exists, radio and podcasts stream from the phone over Bluetooth `A2DP`. Either way, Faceplate board still reproduces the stock **`B2` (`SW A+`) switched +12 V output** (`< 400 mA`) so the vehicle's rear window antenna amplifier remains properly powered as in the factory harness ([Quadlock pinout](car/quadlock-pinout.md#block-b-12-pins--xy-black)).
 - **HS-CAN powertrain telemetry:** The replacement radio connects exclusively to the 125 kbps MM-CAN infotainment bus (`A9/A10`) and never touches the 500 kbps HS-CAN bus.
 - **BCM clock-setting writes (`0x100`):** Out of scope in accordance with the project's strict no-diagnostic-writes rule.

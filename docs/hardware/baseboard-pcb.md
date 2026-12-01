@@ -88,7 +88,7 @@ Every off-board connection on Main board is a through-hole part soldered by hand
 
 ### Faceplate board: Universal Faceplate, Car Extremities & Extension-Host Board (`ESP32 #2`)
 
-Mounted behind the stock faceplate inside the radio cavity, Faceplate board adapts **Main board** to the vehicle harness and faceplate while hosting the wireless tuning and navigation interfaces:
+Mounted on top of the DIN cage behind the stock faceplate, in the vertical space freed by the removed CD mechanism (2026-12-01), Faceplate board adapts **Main board** to the vehicle harness and faceplate while hosting the wireless tuning and navigation interfaces:
 
 | Functional Block | Implementation Details |
 |---|---|

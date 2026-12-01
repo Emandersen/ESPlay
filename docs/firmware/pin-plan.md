@@ -51,46 +51,57 @@ The bench firmware `probe/faceplate-emu` works with these pins, all at `3.3 V` w
 | Encoder A / B (`J1-6` / `J1-7`) | 32 / 33 |
 | Knob push (`J1-8`), once the wire is re-soldered | 25 (planned) `[I]` |
 
-The Faceplate board table below keeps the earlier plan (encoder on `GPIO 34/35` `PCNT`, push on `32`, `GPIO 27` as CAN TX). `GPIO 27` and `GPIO 32/33` clash between the bench layout and that plan, so one of them has to change before the final PCB `[U]`.
+The prototype PCB assignment below (2026-12-01) resolves the earlier clash between the bench layout and the plan: the bench pins for the encoder (`GPIO 32/33`) are kept, and CAN RX moves to `GPIO 35` on ESP32 #2.
 
 ## Proposed assignment (Dual-ESP32 Split across Main board and Faceplate board)
 
-### Main board — `ESP32 #1` (Audio, Classic BT Audio, Mic & DSP/Amp Core)
+### Main board — `ESP32 #1` (Audio, Classic BT Audio, Mic & DSP/Amp Core; `WROVER-E`, 38-pin DevKitC socket on the prototype)
 
 | Function | GPIO | Notes |
 |---|---|---|
-| `I2S0` BCLK → `1..4× TAS5830` & `PCM5122` Sub DAC (or bench `PCM5102A`) | 26 | 3-wire stereo `I2S0` master (no MCLK needed; chips use internal PLL from BCLK `[S]`) |
-| `I2S0` WS / LRCK | 25 | Shared across all `TAS5830` amps + `PCM5122` Sub DAC |
+| `I2S0` BCLK → `1..4× TAS5830` & `PCM5122` Sub DAC, and the DAB+ board | 26 | 3-wire stereo `I2S0` master (no MCLK needed; chips use internal PLL from BCLK `[S]`) |
+| `I2S0` WS / LRCK | 25 | Shared across all `TAS5830` amps, the `PCM5122` and the DAB+ board |
 | `I2S0` DOUT | 13 | Shared stereo PCM data out |
-| `I2S1` BCLK (Mic) | 32 | Digital `I²S` microphone (`INMP441`) or `I²S` mic ADC |
-| `I2S1` WS (Mic) | 33 | |
+| `I2S0` DIN ← DAB+ board audio | 4 | Full duplex on the same clocks; `100 kΩ` pull-down; see the DAB+ section below `[I]` |
+| `I2S1` BCLK / WS (Mic) | 32 / 33 | Digital `I²S` microphone (`INMP441`) or `I²S` mic ADC |
 | `I2S1` DIN (Mic data in) | 35 | Input only, fits a mic |
-| `I²C` SDA (DSP/Amp control: `TAS5830` `0x60..0x63` + `PCM5122` `0x4C`) | 21 | Configures 8-ch active crossovers, 15-band EQ, delays, limiters & Sub RCA modulation |
-| `I²C` SCL | 22 | |
-| Inter-board `UART2` RX ← `ESP32 #2` (Faceplate board) | 18 | Receives volume/DSP/EQ updates, button actions & track commands from Faceplate board |
-| Inter-board `UART2` TX → `ESP32 #2` (Faceplate board) | 19 | Sends `AVRCP` track title/artist, call status & amp telemetry to Faceplate board |
-| Amp `/PDN` / Mute & Sub Amp Remote enable | 12 | 10 kΩ pull-down keeps amps muted/off at boot **and** satisfies the MTDI boot strap (`GPIO12 = 0`) `[S]` |
-| Amp `/FAULT` & `/WARN` sense ← `TAS5830` | 34 | Input-only monitor for thermal/clipping warning |
+| `I²C` SDA / SCL (`TAS5830` `0x60..0x63`, `PCM5122` `0x4C`, DAB+ board `0x30`) | 21 / 22 | `2.2 kΩ` pull-ups to `3.3 V` |
+| Inter-board `UART2` RX ← / TX → `ESP32 #2` (Faceplate board) | 18 / 19 | Volume, DSP and button traffic one way; track info, call status and amp telemetry the other |
+| Amp `/PDN` (all `TAS5830`) and `PCM5122` `XSMT` | 12 | `10 kΩ` pull-down keeps amps muted/off at boot **and** satisfies the MTDI boot strap (`GPIO12 = 0`) `[S]` |
+| Amp fault (wired-OR of the `TAS5830` fault outputs) | 34 | Input only, `10 kΩ` pull-up |
+| `REMOTE_EN` → power board (sub amplifier remote switch) | 2 | Boot strap must be low at reset; the power board's `100 kΩ` pull-down keeps it low |
+| `BOOST_EN` → power board | 23 | `100 kΩ` pull-down on the power board keeps the boost off at boot |
+| `VSET_PWM` → power board (filtered PWM that sets the `24–28 V` amplifier rail) | 27 | LEDC at `10 kHz` or more |
+| `PGOOD` ← power board (`LM5069` power good) | 39 | Input only, `10 kΩ` pull-up |
+| `VAMP_SENSE` (amplifier rail through a `120 kΩ / 10 kΩ` divider, `ADC1`) | 36 | |
+| Fan PWM / fan tachometer | 15 / 14 | PWM through an open-drain MOSFET (it toggles at boot, a harmless fan blip); tach with `10 kΩ` pull-up |
+| Spare link line ↔ `ESP32 #2` | 5 | Handshake or wake line |
+| Not used | 0, 1, 3, 6–11, 16, 17 | Boot strap, `UART0`, flash; `16/17` belong to the `WROVER-E` PSRAM |
 
-### Faceplate board — `ESP32 #2` (Faceplate `J1`, Car Extremities, Wi-Fi/BLE Config Host & Extension Bus)
+### Faceplate board — `ESP32 #2` (Faceplate `J1`, Car Extremities, Wi-Fi/BLE Config Host; `WROOM-32E`, 30-pin DOIT socket on the prototype)
 
 | Function | GPIO | Notes |
 |---|---|---|
-| **Display `I²C` SDA (`J1-11 Blue`, `~125 kHz` to `0x70` `PCF8576`)** | 21 | Direct at `3.3 V`, no level shifter (decided `2026-12-01`; worked on the bench `[M, 2026-11-30]`) |
-| **Display `I²C` SCL (`J1-12 Blue-up`, `~125 kHz`, 469 clocks/frame)** | 22 | Direct at `3.3 V`, no level shifter |
-| **Faceplate `IC1` `I²C` SDA (`J1-9 White`, `~2.4 kHz` 6-byte frames)** | 18 | Direct at `3.3 V`, no level shifter (`80-40` keys, `81-50` dimmer PWM) |
-| **Faceplate `IC1` `I²C` SCL (`J1-10 Yellow`, `~2.4 kHz`, 55 clocks/frame)** | 19 | Direct at `3.3 V`, no level shifter |
-| **Faceplate `IC1` `IRQ` (`J1-13 Orange`, active-LOW `3.3 V`)** | 23 | Direct `3.3 V` output via `1 kΩ` (pulled LOW ~300 µs before `0x81` dimmer/ACK frames) `[M]` |
-| **Rotary Volume Knob Phase A (`J1-6 Green`, `3.07 V` switch to GND)** | 34 | Input-only (`PCNT` quadrature channel A, `10 kΩ` pull-up to `3.3 V`, no 5 V shifter needed) `[M]` |
-| **Rotary Volume Knob Phase B (`J1-7 Red`, `3.07 V` switch to GND)** | 35 | Input-only (`PCNT` quadrature channel B, `10 kΩ` pull-up to `3.3 V`) `[M]` |
-| **Rotary Volume Knob Push (`J1-8 Red-up`, `ON/OFF` switch to GND)** | 32 | GPIO input with pull-up to `3.3 V` `[I]` |
-| **SWC ladder sense (`Quadlock B6`, ref `B8`)** | 39 (VN) | `ADC1` input with RC filter + clamp (compatible with active Wi-Fi Web Server on `ESP32 #2`, since `ADC1` does not conflict with Wi-Fi) `[S]` |
-| **TWAI CAN RX ← CAN transceiver (`Quadlock A9/A10` MM-CAN)** | 4 | Can be enabled or programmed OFF in firmware |
-| **TWAI CAN TX → CAN transceiver (via hardware kill-switch jumper)** | 27 | Disconnected during listen-only probing |
-| **Inter-board `UART` TX/RX ↔ `ESP32 #1` (Main board) & Extension Bus (`SPI / GPIO / ADC1`)** | 13, 14, 25, 26, 33, 36 | Exposed on the Main board link and **Faceplate board Extension Module Bus** (for a 3rd ESP32 / TFT screen / sensors) |
-| **`B2 SW A+` antenna amp switch & backlight rail control** | 12 | 10 kΩ pull-down at reset (MTDI strap) |
+| **Display `I²C` SDA / SCL (`J1-11 Blue` / `J1-12 Blue-up`, `~125 kHz` to `0x70` `PCF8576`)** | 21 / 22 | Direct at `3.3 V`, no level shifter (worked on the bench `[M, 2026-11-30]`) |
+| **Faceplate `IC1` `I²C` SDA / SCL (`J1-9 White` / `J1-10 Yellow`, `~2.4 kHz` 6-byte frames)** | 18 / 19 | Direct at `3.3 V`; the ESP32 is the slave (`80-40` keys, `81-50` dimmer PWM) |
+| **Faceplate `IC1` `IRQ` (`J1-13 Orange`, active-LOW `3.3 V`)** | 23 | Through `1 kΩ` (pulled LOW ~300 µs before `0x81` dimmer/ACK frames) `[M]` |
+| **Rotary volume knob A / B (`J1-6 Green` / `J1-7 Red`, `3.07 V` switch to GND)** | 32 / 33 | Bench pins kept (`PCNT`, `10 kΩ` pull-ups to `3.3 V`) `[M]` |
+| **Rotary volume knob push (`J1-8 Red-up`)** | 25 | Input with pull-up to `3.3 V` `[I]` |
+| **TWAI CAN RX ← `TCAN1043H-Q1` (`Quadlock A9/A10` MM-CAN)** | 35 | Input only, which suits a receive line |
+| **TWAI CAN TX → transceiver, through the open listen-only jumper** | 27 | The jumper stays open and the TXD pull-up holds the transceiver recessive (see [Safety](../safety.md)) |
+| Transceiver `EN` / `nSTB` / `nFAULT` | 26 / 5 / 36 | `nFAULT` is polled |
+| **SWC ladder sense (`Quadlock B6`, ref `B8`, `ADC1`)** | 39 | RC filter and clamp; `ADC1` works with Wi-Fi on `[S]` |
+| Ignition sense (`ADC1`, optional) | 34 | Footprint only until the wake source is chosen |
+| **`B2` antenna-amp switch** | 12 | `10 kΩ` pull-down at reset (MTDI strap) |
+| Faceplate backlight enable (`J1-5`) | 2 | Strap low at boot through a pull-down |
+| `PWR_HOLD` (the "stay on" line that holds the `5 V` `ENABLE` low) | 15 | A boot toggle is harmless because the system is already on |
+| Inter-board `UART2` TX / RX ↔ `ESP32 #1` | 14 / 13 | |
+| Spare | 4 | Broken out on the dev board; free for later use |
+| Not used | 0, 1, 3, 6–11, 16, 17 | `16/17` kept free so ESP32 #2 could also take a `WROVER-E` |
 
-**Not assigned yet `[U]`:** the power-board control signals added on `2026-12-01` still need pins and an owner ESP32: the filtered PWM that sets the `24–28 V` amplifier rail, the ESP32 "stay on" line that holds the `5 V` `ENABLE` low, the fan PWM, and optionally the `LM5069` fault or power-good signal ([Power](../hardware/power.md#amplifier-boost-rail-2026-12-01)). The amplifier `/PDN` and sub remote sit on `ESP32 #1` `GPIO 12` above, while the `B2` antenna switch sits on `ESP32 #2` `GPIO 12`.
+### DAB+ board link (`ESP32 #1`, decided 2026-12-01) `[I]`
+
+DAB+ replaces FM/AM and sits on its **own shielded board with its own small MCU** (a tuner such as the Skyworks `Si4684` needs SPI or I²C control, a firmware load at start-up, a 1.8 V supply and I²S audio out `[S,` [Si4684 product summary](https://www.skyworksinc.com/-/media/SkyWorks/SL/documents/public/product-summaries/Si4684-A10_PS.pdf)`]`). Main board 1 only carries a 2 × 5 box header: `5 V` through a `0.5 A` PTC fuse, `I2S0` BCLK and LRCK out, DAB+ audio in on `GPIO 4`, the shared `I²C` bus (DAB+ MCU at `0x30`), and four grounds, each signal through a `100 Ω` series resistor. The DAB+ board is mounted at least `100 mm` from the amplifier boost converter, with a shield can over its RF section and its antenna jack at the board edge.
 
 ## Probing wiring (CAN sniffer)
 
