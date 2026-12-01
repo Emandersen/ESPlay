@@ -81,7 +81,13 @@ At `26 V` the output current is slightly lower for the same power, so the values
 - **Inrush:** a boost has a direct path from input to output, so "unlimited inrush current can flow" when the input rises quickly, which can damage the inductor, sense resistor or high-side MOSFET `[S]`. Plugging in the `XT60` is exactly that case, so the input needs inrush limiting (a hot-swap or soft-start stage).
 - **Two-phase option:** two `LM5122` in master and slave mode (slave `FB` tied to `VCC`) run `180°` apart, halving the current in each phase (about `7 A` peak per inductor instead of `13.5 A`) and cutting capacitor ripple `[S]`. It costs a second controller and power stage.
 
-The MOSFETs and inductor are still to be chosen from LCSC stock (low reverse-recovery charge for the high-side switch, `40–60 V` rating).
+**Decision (`2026-12-01`): two-phase boost.** Two `LM5122` run interleaved (master and slave). Reasons: each phase carries about half the current (about `7 A` peak, so an inductor with about `10 A` saturation rating is enough, a common part), copper losses in the power path roughly halve, and the phases cancel part of each other's ripple, which means less noise on the car's `12 V` line and an effective ripple frequency of about `500 kHz` that is easier to filter `[S]`/`[I]`. For a single phase, the `10 µH` inductors found on LCSC topped out at `15–17.5 A` saturation, below the roughly `19 A` wanted with current-limit margin, which was the deciding weakness. Cost of the second phase: about `$5–10` and a larger layout `[U]`.
+
+Parts still to choose: two inductors of about `22 µH` with about `10 A` saturation rating `[I]`, and four `60 V` MOSFETs in hand-solderable `TO-252` packages. Candidates found on LCSC `[S]`: [Infineon IPD048N06L3 G](https://www.lcsc.com/product-detail/C536716.html) (`3.7 mΩ`, `37 nC`) and [Diodes DMTH6005LK3Q](https://jlcpcb.com/partdetail/C211367) (`4.5 mΩ`, `47 nC`); reverse-recovery charge for the high-side switches still to be checked.
+
+### Inrush limiter (`2026-12-01`)
+
+Decided: an on-board **TI `LM5069` hot-swap controller** after the `LM74700-Q1` reverse-polarity stage, instead of anti-spark connectors, so it also covers battery reconnects at the terminal and fast plug-ins. Datasheet facts `[S]`: `9–80 V` operating range, one external N-channel MOSFET, programmable power limiting that keeps the MOSFET safe while the capacitors charge, a circuit breaker for severe overcurrent, `UVLO` and `OVP` pins, and a `10-pin VSSOP` package (leads only, `0.5 mm` pitch). It comes as the `LM5069-1`, which latches off after a fault, and the `LM5069-2`, which restarts automatically. Its `OVP` pin can also disconnect the boards if a load dump gets past the TVS `[I]`. Rough cost about `$4–7` including the MOSFET and sense resistor `[U]`. Source: [LM5069 datasheet](https://www.ti.com/lit/ds/symlink/lm5069.pdf).
 
 ### 5 V logic supply
 

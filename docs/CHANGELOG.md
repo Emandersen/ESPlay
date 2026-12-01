@@ -4,6 +4,7 @@
 
 Documentation changes only (hands-on project progress is tracked in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-12-01 — Chose a two-phase interleaved LM5122 boost and an on-board LM5069 hot-swap inrush limiter for the power board, with inductor and MOSFET candidates from LCSC (hardware/power.md, decisions.md, open-questions.md)
 - 2026-12-01 — LM2576HV-5.0 is the 5 V supply on the product board too; the 5 V rail switches off while parked through its ON/OFF pin (50 µA), enabled by a hardware wake signal OR'd with an ESP32 hold signal, with a parked-current target under 1 mA (hardware/power.md, hardware/baseboard-pcb.md, open-questions.md)
 - 2026-12-01 — Power board design starting points from the TI datasheets: FB injection circuit for the 24–28 V rail (and the 2.7 V slave-mode trap), TI's 24 V / 108 W LM5122 example as the boost design, inrush warning, two-phase option, and the through-hole LM2576HV-5.0 replacing the TPS54360 for 5 V on the prototype (hardware/power.md, hardware/baseboard-pcb.md, open-questions.md)
 - 2026-12-01 — Boards are now designed for hand assembly at home (bare PCBs from JLCPCB, parts from LCSC, JLCPCB SMD assembly optional per board): 0805 or larger passives, leaded packages, via footprints under the LM5122 and TPS54360 pads, power board built and tested first, Pinecil owned and hot-air station planned, rough cost comparison (hardware/baseboard-pcb.md, hardware/inventory.md, decisions.md, overview.md, status.md, steps/roadmap.md, Status.html)
