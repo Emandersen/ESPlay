@@ -4,6 +4,7 @@
 
 Documentation changes only (hands-on project progress is tracked in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-12-01 — Renamed Board 1 to the Main board and Board 2 to the Faceplate board everywhere, and added the three-board prototype: Faceplate board, Main board 1 (amplifier, plug-in ESP32) and Main board 2 (power), merged back into one Main board for the product, with a fixed 24 V rail on the prototype (decisions.md, hardware/baseboard-pcb.md, reference/glossary.md, plus the rename across docs/, Status.html and README.md)
 - 2026-12-01 — Inner case width is about the board width (little side play), the stock rear heatsink is a flat metal plate rather than cast aluminium, and the cooling plan now cuts a fan hole in that plate to exhaust air out of the rear, with intake, Quadlock keep-out, ground and swarf notes (logs/measurement-log.md, hardware/baseboard-pcb.md, decisions.md, open-questions.md, car/faceplate-display.md)
 - 2026-12-01 — Recorded rough bench measurements of the stock main board (about 179.1 × 144 × 2 mm, three M3-size mounting holes, Quadlock position) and the 100 mm inner case height; the 100 mm reading replaces the 103 mm adapter-cage figure for fan and heatsink clearance (logs/measurement-log.md, hardware/baseboard-pcb.md, decisions.md, open-questions.md)
 

@@ -21,9 +21,9 @@ The vehicle has a 2-way component speaker set (165 mm woofer + upper door tweete
 
 ## Target 8 + 1 active audio system (`2026-11-28`)
 
-All **8 door speakers are driven actively** (eliminating passive crossover losses) by **Board 1's on-board `4×` stereo digital-input Class-D DSP amplifier ICs (`8 channels`, design target up to `50 W` per channel as music peaks with the `TI TAS5830`, rated `65 W` per channel at `26 V`; see [Audio and DSP](audio-dsp.md#output-power-what-the-chips-can-deliver))**, while the **12" JBL CS1214 trunk subwoofer (`250 W RMS`)** is fed by **Board 1's `TI PCM5122/5142` Smart Subwoofer DAC → Sub RCA Line-Out** (`8 + 1 = 9 active channels total`):
+All **8 door speakers are driven actively** (eliminating passive crossover losses) by **Main board's on-board `4×` stereo digital-input Class-D DSP amplifier ICs (`8 channels`, design target up to `50 W` per channel as music peaks with the `TI TAS5830`, rated `65 W` per channel at `26 V`; see [Audio and DSP](audio-dsp.md#output-power-what-the-chips-can-deliver))**, while the **12" JBL CS1214 trunk subwoofer (`250 W RMS`)** is fed by **Main board's `TI PCM5122/5142` Smart Subwoofer DAC → Sub RCA Line-Out** (`8 + 1 = 9 active channels total`):
 
-| Channel | Amplifier / Output on Board 1 | Driver & DSP Processing |
+| Channel | Amplifier / Output on Main board | Driver & DSP Processing |
 |---|---|---|
 | **1 & 2** | `TAS5830 #1` (`I²C 0x60`) | **Front Left Tweeter** & **Front Right Tweeter** (`~2.5 kHz` 24 dB/oct High-Pass + 15-band EQ + time alignment + AGL tweeter limiter) |
 | **3 & 4** | `TAS5830 #2` (`I²C 0x61`) | **Front Left Woofer** & **Front Right Woofer** (`165 mm`, `~80 Hz – 2.5 kHz` Band-Pass + 15-band EQ + time alignment) |
@@ -31,10 +31,10 @@ All **8 door speakers are driven actively** (eliminating passive crossover losse
 | **7 & 8** | `TAS5830 #4` (`I²C 0x63`) | **Rear Left Woofer** & **Rear Right Woofer** (`165 mm`, `~80 Hz – 2.5 kHz` Band-Pass + 15-band EQ + rear fader) |
 | **9 (`Sub RCA`)** | `PCM5122 / PCM5142` (`I²C 0x4A`, `2.1 V RMS` Sub RCA out) | **Trunk Subwoofer (`JBL CS1214` 12" sealed, external `≥ 250 W RMS` mono amp)** — digital low-pass (`40–150 Hz`), subsonic high-pass (`15–35 Hz`), phase (`0°/180°`), and bass level modulated digitally on the Sub RCA stage |
 
-*(Staged wiring advantage: before dedicated tweeter wires are pulled into the doors, Board 1 can drive the 4 stock `Quadlock A1–A8` speaker pairs in 4-channel mode + Sub RCA simply by selecting a 4-channel crossover preset in `ESP32 #2`'s Wi-Fi Web UI at `http://192.168.4.1`.)*
+*(Staged wiring advantage: before dedicated tweeter wires are pulled into the doors, Main board can drive the 4 stock `Quadlock A1–A8` speaker pairs in 4-channel mode + Sub RCA simply by selecting a 4-channel crossover preset in `ESP32 #2`'s Wi-Fi Web UI at `http://192.168.4.1`.)*
 
 ## Trunk subwoofer (`JBL CS1214`)
 
 - **Driver specifications:** JBL `CS1214` 12" subwoofer, single `4 Ω` voice coil, **`250 W RMS` / `1000 W` peak**, `35–200 Hz` frequency response, `153 mm` mounting depth `[S,` [JBL spec sheet](https://support.harmanaudio.com/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw2c89c107/pdfs/Specification%20Sheet%20-%20CS1214%20(English%20EU).pdf)`]`.
 - **Sealed enclosure target:** **`1.0 ft³` (`28.3 L`)** optimum sealed internal volume (`0.75–1.1 ft³` range; `Fs = 28 Hz`, `Vas = 76.7 L`, `Qts = 0.54`, `Xmax = 21 mm` `[S, secondary,` [speakerboxlite](https://speakerboxlite.com/subwoofers/jbl-cs1214/specifications)`]`), rebuilt from the wood of the existing ported enclosure to fit nearly flush in the estate's rear wheel-arch recess.
-- **Amplification:** External mono Class-D subwoofer amplifier (`≥ 250 W RMS` into `4 Ω`) powered from a dedicated fused battery feed and controlled via Board 1's `PCM5122` Sub RCA output and pop-free remote turn-on line.
+- **Amplification:** External mono Class-D subwoofer amplifier (`≥ 250 W RMS` into `4 Ω`) powered from a dedicated fused battery feed and controlled via Main board's `PCM5122` Sub RCA output and pop-free remote turn-on line.

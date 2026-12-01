@@ -59,7 +59,7 @@ On facelift Mondeo Mk4 models, the only external factory amplifier is the **Prem
 `[S, W` [FAKRA usage](https://mk4-wiki.denkdose.de/artikel/audio_navigation/fakra_stecker)`, ` [FAKRA codes](https://mk4-wiki.denkdose.de/artikel/kabelbaeume_steckverbinder/fakra)`, ` [Antennendiversität](https://mk4-wiki.denkdose.de/artikel/antennendiversitaet/start)`]`
 
 - Facelift Mondeo Mk4 estates use **rear side-window glass antennas** in the load space connected to the radio via **two FAKRA coax leads (black and white)** `[S]`.
-- **Black FAKRA (`A`):** Primary driver-side window antenna (no coax phantom power). Its rear amplifier is powered via a dedicated green/violet wire (`GN-VT "SW ANTENNA AMPLIFIER PWR"` on floor connector `C23-AB` pin 7) fed from the radio's **`Quadlock B2` (`SW A+`) switched +12 V output** (`≤ 400 mA`) `[S/I]`. Board 2 reproduces this switched +12 V output on `B2`.
+- **Black FAKRA (`A`):** Primary driver-side window antenna (no coax phantom power). Its rear amplifier is powered via a dedicated green/violet wire (`GN-VT "SW ANTENNA AMPLIFIER PWR"` on floor connector `C23-AB` pin 7) fed from the radio's **`Quadlock B2` (`SW A+`) switched +12 V output** (`≤ 400 mA`) `[S/I]`. Faceplate board reproduces this switched +12 V output on `B2`.
 - **White FAKRA (`B`):** Secondary passenger-side window antenna whose isolator module is **phantom-powered over the coax center conductor** by the stock radio `[S]`.
 
 ## Other modules on MM-CAN

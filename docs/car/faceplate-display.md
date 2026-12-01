@@ -205,7 +205,7 @@ On facelift Mondeo Mk4 models (from mid-2008 onward), dashboard illumination bri
 
 ## Direct ESP32 drive summary
 
-| Subsystem | Confirmed hardware behavior `[M, 2026-11-28]` | `ESP32 #2` interface on Board 2 |
+| Subsystem | Confirmed hardware behavior `[M, 2026-11-28]` | `ESP32 #2` interface on Faceplate board |
 |---|---|---|
 | **Red segmented LCD (`J1-11/12`)** | Internal `PCF8576`-class I²C segment driver at `0x70` (`~125 kHz` in the car, 52 bytes/frame); refreshes the LCD glass autonomously. On the bench the ESP32 bit-bangs it at `~25 kHz` with 52/52 ACKs and must resend the frame about once per second `[M, 2026-11-30]` | I²C master on `GPIO 21/22`. **No level shifter on the bench**: with the main board unplugged these lines are at most `3.3 V` `[M]`. Final-PCB decision still open (see [Level shifters](../hardware/level-shifters.md)) |
 | **25 pushbuttons & backlight PWM (`J1-9/10/13`)** | `IC1` (`MC68HRC908JL3E`) scans keys and drives LED/display PWM over `~2.4 kHz` 6-byte I²C (`J1-9/10`) with active-LOW `3.3 V` `J1-13 IRQ`. **`IC1` is the only SCL master**; the ESP32 acts as an I²C **slave** on `GPIO 18/19` and pulls `J1-13` LOW to ask for a transaction `[M, 2026-11-30]` | Slave I²C on `GPIO 18` (SDA) / `GPIO 19` (SCL) with internal pull-ups, plus `GPIO 23` driving `J1-13 IRQ`. `J1-4` is read on `GPIO 27` (steady HIGH) |

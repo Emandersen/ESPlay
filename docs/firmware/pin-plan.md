@@ -2,9 +2,9 @@
 
 [Index](../INDEX.md) · See also: [ESP32](../hardware/esp32.md) · [CAN transceiver](../hardware/can-transceiver.md) · [Audio and DSP](../hardware/audio-dsp.md) · [Faceplate and display](../car/faceplate-display.md) · [Power](../hardware/power.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md)
 
-**Status: Updated 2026-11-28 following the `J1` faceplate protocol decode and the Universal 2-Board PCBA Architecture.** All ESP32 GPIOs operate at `3.3 V` logic and are not 5 V tolerant ([Level shifters](../hardware/level-shifters.md)). Under the 2-board architecture, GPIO duties divide cleanly across **`ESP32 #1` (Board 1: Audio / Classic BT / Mic / DSP-Amp Core)** and **`ESP32 #2` (Board 2: Faceplate `J1` / Car Extremities / Wi-Fi+BLE Config Host / Extension Bus)**.
+**Status: Updated 2026-11-28 following the `J1` faceplate protocol decode and the Universal 2-Board PCBA Architecture.** All ESP32 GPIOs operate at `3.3 V` logic and are not 5 V tolerant ([Level shifters](../hardware/level-shifters.md)). Under the 2-board architecture, GPIO duties divide cleanly across **`ESP32 #1` (Main board: Audio / Classic BT / Mic / DSP-Amp Core)** and **`ESP32 #2` (Faceplate board: Faceplate `J1` / Car Extremities / Wi-Fi+BLE Config Host / Extension Bus)**.
 
-> **Exploratory, not final.** The GPIO numbers below map how the two ESP32s, the amplifiers and the faceplate will talk to each other; they are proposals (`[I]`) to be fixed in the PCB design, not settled assignments. This includes the inter-board `UART` link (the Board 2 end is not pinned yet), any per-amplifier power-down lines, and the bench layout. Datasheet facts such as the `TAS5830` `I²C` addresses are firm, but which chip gets which address is a layout choice.
+> **Exploratory, not final.** The GPIO numbers below map how the two ESP32s, the amplifiers and the faceplate will talk to each other; they are proposals (`[I]`) to be fixed in the PCB design, not settled assignments. This includes the inter-board `UART` link (the Faceplate board end is not pinned yet), any per-amplifier power-down lines, and the bench layout. Datasheet facts such as the `TAS5830` `I²C` addresses are firm, but which chip gets which address is a layout choice.
 
 ## Restricted pins
 
@@ -51,11 +51,11 @@ The bench firmware `probe/faceplate-emu` works with these pins, all at `3.3 V` w
 | Encoder A / B (`J1-6` / `J1-7`) | 32 / 33 |
 | Knob push (`J1-8`), once the wire is re-soldered | 25 (planned) `[I]` |
 
-The Board 2 table below keeps the earlier plan (encoder on `GPIO 34/35` `PCNT`, push on `32`, `GPIO 27` as CAN TX). `GPIO 27` and `GPIO 32/33` clash between the bench layout and that plan, so one of them has to change before the final PCB `[U]`.
+The Faceplate board table below keeps the earlier plan (encoder on `GPIO 34/35` `PCNT`, push on `32`, `GPIO 27` as CAN TX). `GPIO 27` and `GPIO 32/33` clash between the bench layout and that plan, so one of them has to change before the final PCB `[U]`.
 
-## Proposed assignment (Dual-ESP32 Split across Board 1 and Board 2)
+## Proposed assignment (Dual-ESP32 Split across Main board and Faceplate board)
 
-### Board 1 — `ESP32 #1` (Audio, Classic BT Audio, Mic & DSP/Amp Core)
+### Main board — `ESP32 #1` (Audio, Classic BT Audio, Mic & DSP/Amp Core)
 
 | Function | GPIO | Notes |
 |---|---|---|
@@ -67,12 +67,12 @@ The Board 2 table below keeps the earlier plan (encoder on `GPIO 34/35` `PCNT`, 
 | `I2S1` DIN (Mic data in) | 35 | Input only, fits a mic |
 | `I²C` SDA (DSP/Amp control: `TAS5830` `0x60..0x63` + `PCM5122` `0x4A`) | 21 | Configures 8-ch active crossovers, 15-band EQ, delays, limiters & Sub RCA modulation |
 | `I²C` SCL | 22 | |
-| Inter-board `UART2` RX ← `ESP32 #2` (Board 2) | 18 | Receives volume/DSP/EQ updates, button actions & track commands from Board 2 |
-| Inter-board `UART2` TX → `ESP32 #2` (Board 2) | 19 | Sends `AVRCP` track title/artist, call status & amp telemetry to Board 2 |
+| Inter-board `UART2` RX ← `ESP32 #2` (Faceplate board) | 18 | Receives volume/DSP/EQ updates, button actions & track commands from Faceplate board |
+| Inter-board `UART2` TX → `ESP32 #2` (Faceplate board) | 19 | Sends `AVRCP` track title/artist, call status & amp telemetry to Faceplate board |
 | Amp `/PDN` / Mute & Sub Amp Remote enable | 12 | 10 kΩ pull-down keeps amps muted/off at boot **and** satisfies the MTDI boot strap (`GPIO12 = 0`) `[S]` |
 | Amp `/FAULT` & `/WARN` sense ← `TAS5830` | 34 | Input-only monitor for thermal/clipping warning |
 
-### Board 2 — `ESP32 #2` (Faceplate `J1`, Car Extremities, Wi-Fi/BLE Config Host & Extension Bus)
+### Faceplate board — `ESP32 #2` (Faceplate `J1`, Car Extremities, Wi-Fi/BLE Config Host & Extension Bus)
 
 | Function | GPIO | Notes |
 |---|---|---|
@@ -87,7 +87,7 @@ The Board 2 table below keeps the earlier plan (encoder on `GPIO 34/35` `PCNT`, 
 | **SWC ladder sense (`Quadlock B6`, ref `B8`)** | 39 (VN) | `ADC1` input with RC filter + clamp (compatible with active Wi-Fi Web Server on `ESP32 #2`, since `ADC1` does not conflict with Wi-Fi) `[S]` |
 | **TWAI CAN RX ← CAN transceiver (`Quadlock A9/A10` MM-CAN)** | 4 | Can be enabled or programmed OFF in firmware |
 | **TWAI CAN TX → CAN transceiver (via hardware kill-switch jumper)** | 27 | Disconnected during listen-only probing |
-| **Inter-board `UART` TX/RX ↔ `ESP32 #1` (Board 1) & Extension Bus (`SPI / GPIO / ADC1`)** | 13, 14, 25, 26, 33, 36 | Exposed on the Board 1 link and **Board 2 Extension Module Bus** (for a 3rd ESP32 / TFT screen / sensors) |
+| **Inter-board `UART` TX/RX ↔ `ESP32 #1` (Main board) & Extension Bus (`SPI / GPIO / ADC1`)** | 13, 14, 25, 26, 33, 36 | Exposed on the Main board link and **Faceplate board Extension Module Bus** (for a 3rd ESP32 / TFT screen / sensors) |
 | **`B2 SW A+` antenna amp switch & backlight rail control** | 12 | 10 kΩ pull-down at reset (MTDI strap) |
 
 ## Probing wiring (CAN sniffer)
@@ -98,7 +98,7 @@ Full vehicle-side wiring for the listen-only sniffer is detailed in [MM-CAN pass
 |---|---|
 | `3V3` | `3V3` |
 | `GND` | `GND` (and tied to vehicle chassis ground) |
-| **`GPIO33`** | `R / RXD (CRX)` — used on the 30-pin dev boards because `GPIO4` is not broken out (`[ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)`). Final Board 2 PCBA (`ESP32-WROOM-32E`) uses `GPIO4` |
+| **`GPIO33`** | `R / RXD (CRX)` — used on the 30-pin dev boards because `GPIO4` is not broken out (`[ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)`). Final Faceplate board PCBA (`ESP32-WROOM-32E`) uses `GPIO4` |
 | *(unwired; `GPIO27` disconnected)* | `D / TXD` → **hard-wired to `3V3`** (`[CAN transceiver](../hardware/can-transceiver.md#listen-only-guarantee-two-layers)`) |
 | *(unwired)* | `Rs`: left at module default (`10 kΩ` slope-control pull-down to `GND`) |
 

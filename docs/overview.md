@@ -22,12 +22,12 @@ Evidence labels (`[S]`, `[I]`, `[U]`, `[M]`, `unknown`) are explained in [Workin
 
 To preserve a completely stock dashboard appearance, the original **faceplate PCB, red LCD, buttons, and knobs** stay in place while the legacy Visteon main board and CD mechanism are removed. Inside the radio cavity behind the faceplate sits a **2-Board Universal Radio-Modernisation PCBA stack** ([Baseboard and final PCB](hardware/baseboard-pcb.md)), designed so all surface-mount components are factory-assembled (JLCPCB PCBA) and only large through-hole parts (connectors, RCA jacks, bulk capacitors, and inductors) are hand-soldered:
 
-- **Board 1 — Permanent Audio, Classic Bluetooth, Microphone, DSP & 8-Channel Power Amplifier Core (`ESP32 #1`):**
+- **Main board — Permanent Audio, Classic Bluetooth, Microphone, DSP & 8-Channel Power Amplifier Core (`ESP32 #1`):**
   - **Dedicated Classic Bluetooth Audio MCU:** `ESP32 #1` runs Classic Bluetooth (`A2DP` stereo sink, `AVRCP` track metadata and transport control, and `HFP` hands-free calls) with Wi-Fi and BLE permanently disabled on this chip to prevent 2.4 GHz radio coexistence dropouts, alongside the microphone front-end (`I2S1`).
   - **All-Digital `I²S + I²C` DSP & Class-D Amplifier Stage:** Up to `4×` digital-input Class-D stereo amplifier ICs (`8 channels`; `TI TAS5830` rated `2 × 65 W` into `4 Ω`, `26 V`, `1 %` THD+N `[S]`; the target is up to `50 W` per channel as short music peaks, with sustained power limited by cooling `[I]`; powered by an on-board `12 V → 24 V` synchronous boost converter) share a 3-wire `I²S0` audio bus and 2-wire `I²C` control bus. See [Audio and DSP](hardware/audio-dsp.md#output-power-what-the-chips-can-deliver) and [Baseboard and final PCB](hardware/baseboard-pcb.md#cooling-and-power-budget-2026-11-30). Each `TAS5830` provides built-in 96 kHz hardware DSP for active 3-way crossovers, 15-band parametric EQ, per-channel time alignment, and anti-clipping limiters across all eight Mondeo door speakers. A **`TI PCM5122/5142` Smart Subwoofer DAC** sits on the same bus to drive the **Sub RCA Line-Out** with digital bass level, low-pass crossover, subsonic filter, and phase control—eliminating noisy inline analog bass knobs.
-- **Board 2 — Universal Faceplate, Car Extremities, Wi-Fi/BLE Configuration Host & Extension Board (`ESP32 #2`):**
+- **Faceplate board — Universal Faceplate, Car Extremities, Wi-Fi/BLE Configuration Host & Extension Board (`ESP32 #2`):**
   - **Wireless Configuration & Navigation Host:** Because `ESP32 #2` carries no Classic Bluetooth audio traffic, it hosts the **Wi-Fi Web Server (`http://192.168.4.1` browser-based DSP, EQ, crossover, and subwoofer tuning GUI)** and the **BLE GATT interface** for live tuning and Android turn-by-turn navigation prompts.
-  - **Faceplate & Vehicle Interface:** Drives the stock red segmented LCD (`~125 kHz` I²C to slave address `0x70` on `J1-11/12`), scans all 25 buttons and controls backlight PWM (`~2.4 kHz` software I²C + `3.3 V` active-LOW `IRQ` to faceplate microcontroller `IC1` on `J1-9/10/13`), and decodes the center rotary volume encoder (`J1-6/7/8`). Multi-voltage level-shifted GPIO banks and PWM dimmer MOSFETs allow Board 2 to adapt to other vintage non-LED faceplates as well.
+  - **Faceplate & Vehicle Interface:** Drives the stock red segmented LCD (`~125 kHz` I²C to slave address `0x70` on `J1-11/12`), scans all 25 buttons and controls backlight PWM (`~2.4 kHz` software I²C + `3.3 V` active-LOW `IRQ` to faceplate microcontroller `IC1` on `J1-9/10/13`), and decodes the center rotary volume encoder (`J1-6/7/8`). Multi-voltage level-shifted GPIO banks and PWM dimmer MOSFETs allow Faceplate board to adapt to other vintage non-LED faceplates as well.
   - **Car Harness & Toggleable CAN:** Reads the steering-wheel control resistor ladder (`Quadlock B6/B8`) via `ADC1`, grounds the `A13` BCM anti-theft line, drives the `B2` switched +12 V antenna amplifier output, and includes an **on-board MM-CAN transceiver (`A9/A10`)** for Convers+ cluster emulation that can also be toggled off in firmware for standalone or non-CAN vehicles.
   - **Extension Module Bus:** Exposes `SPI + UART + I²C + ADC/GPIO + Power` on an expansion header for auxiliary sensors or an optional third ESP32 co-processor (such as an `ESP32-S3` driving an external digital display).
 
@@ -39,8 +39,8 @@ Throughout development, the stock radio and car wiring harness remain unmodified
 flowchart LR
   BAT["Battery / BCM F21 15A"] --> HAR["Car Harness (Quadlock A/B/C)"]
   HAR --> ADP["Quadlock Adapter (stock radio re-fittable)"]
-  ADP --> B1["Board 1: Power + 12V->24V Boost + ESP32 #1 (Classic BT/Mic) + 4x TAS5830 8-Ch DSP Amps + PCM5122 Sub DAC"]
-  ADP -- "A9/A10 MM-CAN + B6/B8 SWC" --> B2["Board 2: ESP32 #2 (Wi-Fi DSP Web UI / BLE Nav / CAN / Extension Bus)"]
+  ADP --> B1["Main board: Power + 12V->24V Boost + ESP32 #1 (Classic BT/Mic) + 4x TAS5830 8-Ch DSP Amps + PCM5122 Sub DAC"]
+  ADP -- "A9/A10 MM-CAN + B6/B8 SWC" --> B2["Faceplate board: ESP32 #2 (Wi-Fi DSP Web UI / BLE Nav / CAN / Extension Bus)"]
   B1 <-- "UART + I2C + Power" --> B2
   B2 -- "14-pin J1 Header" --> FP["Stock 6000CD Faceplate: Red LCD (0x70 I2C) + 25 Buttons (IC1) + Rotary Dial"]
   B1 -- "8 Active Speaker Channels" --> SPK["4x Door Woofers + 4x Door Tweeters"]
@@ -85,7 +85,7 @@ ASCII overview:
 | Probing | ESP32 dev board + CAN transceiver / resistor divider harness, laptop-powered | Car, passive | Measure voltages, capture faceplate J1 signals and MM-CAN traffic (listen-only) |
 | Prototype 1 | **Breadboard** | Bench only, logic only (**no 12 V on the breadboard**) | Drive the detached faceplate from `ESP32 #2`, map character segments, test `ESP32 #1` Bluetooth audio and CAN rehearsal |
 | Prototype 2 | Soldered **perfboard**, modules in female headers | Car | Verify automotive power protection, wake/sleep, Convers+ emulation stages C–F, and hands-free call quality |
-| Final | **2-Board Universal PCBA Stack** (Board 1 Audio/DSP/Amps + Board 2 Faceplate/CAN/Wi-Fi Host) | Car, inside the radio cavity behind the stock faceplate | Permanent, factory-clean installation |
+| Final | **2-Board Universal PCBA Stack** (Main board Audio/DSP/Amps + Faceplate board Faceplate/CAN/Wi-Fi Host) | Car, inside the radio cavity behind the stock faceplate | Permanent, factory-clean installation |
 
 ## Core operating principles
 

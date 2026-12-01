@@ -12,7 +12,7 @@
 | CPU / RAM | 2× LX6 240 MHz, 520 KB SRAM | PSRAM only on WROVER |
 | Software maturity | Best (ESP-IDF, Bluetooth components) | |
 
-Other Classic-BT chips: **ESP32-S31** (in production since Jul 2026, ESP-IDF preview only, A2DP/HFP unverified: revisit for a later PCB) and **ESP32-E22** (announced, not usable yet). The ESP32-S3 is suitable as an auxiliary co-processor (CAN, faceplate, BLE nav, or external TFT display on Board 2's Extension Module Bus) but not for Classic Bluetooth `A2DP/HFP`. Both Board 1 (`ESP32 #1`) and Board 2 (`ESP32 #2`) use the classic ESP32.
+Other Classic-BT chips: **ESP32-S31** (in production since Jul 2026, ESP-IDF preview only, A2DP/HFP unverified: revisit for a later PCB) and **ESP32-E22** (announced, not usable yet). The ESP32-S3 is suitable as an auxiliary co-processor (CAN, faceplate, BLE nav, or external TFT display on Faceplate board's Extension Module Bus) but not for Classic Bluetooth `A2DP/HFP`. Both Main board (`ESP32 #1`) and Faceplate board (`ESP32 #2`) use the classic ESP32.
 
 ## Electrical limits (ESP32-D0WD-V3)
 
@@ -71,13 +71,13 @@ Queried on 2026-11-24 via `esptool.py flash_id` and USB descriptors. Both boards
 | `c8:f0:9e:30:5b:00` | `0x5E` | `81.33` | **Older CH340 board** (micro-USB) | Interchangeable |
 | `40:22:d8:ff:43:50` | `0xC4` | `2.64` | **New ZAVE board** (USB-C) | Interchangeable |
 
-Because `GPIO4` is not broken out on the 30-pin dev-board headers, **probing and desk-bus wiring** routes TWAI CAN RX to **`GPIO33`**, whereas the final Board 2 PCBA (`ESP32-WROOM-32E`) uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md#proposed-assignment-dual-esp32-split-across-board-1-and-board-2).
+Because `GPIO4` is not broken out on the 30-pin dev-board headers, **probing and desk-bus wiring** routes TWAI CAN RX to **`GPIO33`**, whereas the final Faceplate board PCBA (`ESP32-WROOM-32E`) uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md#proposed-assignment-dual-esp32-split-across-board-1-and-board-2).
 
 Board notes: avoid "32U" variants (need an external antenna); "FT232" labels on some listings are likely wrong; 30-pin vs 38-pin is just which GPIOs are broken out.
 
 ## PSRAM
 
-Not needed to start, especially with the dual-ESP32 split across Board 1 and Board 2. If extra external RAM is ever desired, the final PCB can accept a `WROVER-E` module. It shares the same 38-pad pinout order as `WROOM-32E` with pads 27/28 (`GPIO16/17`) unconnected externally because the internal PSRAM uses them `[S]`, though **the module is longer: `WROVER-E` measures `18.0 × 31.4 mm` vs `WROOM-32E` at `18.0 × 25.5 mm`** `[S]` ([WROVER-E datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-wrover-e_esp32-wrover-ie_datasheet_en.pdf), [WROOM-32E datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf)). Lay the PCB out with clearance for the larger outline and antenna keep-out ([Baseboard and final PCB](baseboard-pcb.md)), and **keep `GPIO16/17` unused** so a drop-in swap remains possible ([Pin plan](../firmware/pin-plan.md)).
+Not needed to start, especially with the dual-ESP32 split across Main board and Faceplate board. If extra external RAM is ever desired, the final PCB can accept a `WROVER-E` module. It shares the same 38-pad pinout order as `WROOM-32E` with pads 27/28 (`GPIO16/17`) unconnected externally because the internal PSRAM uses them `[S]`, though **the module is longer: `WROVER-E` measures `18.0 × 31.4 mm` vs `WROOM-32E` at `18.0 × 25.5 mm`** `[S]` ([WROVER-E datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-wrover-e_esp32-wrover-ie_datasheet_en.pdf), [WROOM-32E datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf)). Lay the PCB out with clearance for the larger outline and antenna keep-out ([Baseboard and final PCB](baseboard-pcb.md)), and **keep `GPIO16/17` unused** so a drop-in swap remains possible ([Pin plan](../firmware/pin-plan.md)).
 
 ## Flashing
 

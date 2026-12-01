@@ -10,18 +10,18 @@ All firmware is written in **ESP-IDF (C/C++, FreeRTOS)** targeting the classic E
 
 Under the **2-Board Universal Radio-Modernisation Architecture** ([Baseboard and final PCB](../hardware/baseboard-pcb.md)), firmware responsibilities divide cleanly across two classic ESP32 microcontrollers connected over an inter-board `UART + I²C` header:
 
-1. **`ESP32 #1` — On Board 1 (Permanent Audio, Classic BT Audio, Mic & DSP/Amp Core):**
+1. **`ESP32 #1` — On Main board (Permanent Audio, Classic BT Audio, Mic & DSP/Amp Core):**
    - **Core 0:** **Dedicated exclusively to Classic Bluetooth Audio** (`Bluedroid`: `A2DP` stereo sink, `AVRCP` track metadata and transport controls, `HFP` hands-free call client). Wi-Fi and BLE remain **permanently disabled** on `ESP32 #1` so its 2.4 GHz radio and internal SRAM experience zero RF coexistence time-slicing or audio dropouts.
    - **Core 1:** Real-time audio and DSP control pipeline (`A2DP` PCM stream → `I2S0` stereo output broadcasting to the `1..4× TI TAS5830` digital Class-D DSP amplifiers and `TI PCM5122/5142` Subwoofer DAC; `HFP` voice SCO ↔ `I2S1` microphone input; real-time `I²C` biquad filter coefficient calculation and register updates to `0x4A` and `0x60..0x63` commanded from `ESP32 #2`; `NVS` preset storage; and inter-board `UART` link to `ESP32 #2`).
-2. **`ESP32 #2` — On Board 2 (Universal Faceplate, Car Extremities, Wi-Fi/BLE Configuration Host & Extension Controller):**
+2. **`ESP32 #2` — On Faceplate board (Universal Faceplate, Car Extremities, Wi-Fi/BLE Configuration Host & Extension Controller):**
    - Carries **zero Classic Bluetooth audio traffic**, leaving its 2.4 GHz radio and dual cores free to host wireless tuning and navigation interfaces alongside all physical car and faceplate I/O:
-   - **Wi-Fi Web Server & BLE Configuration / Navigation task (Core 0):** Hosts a **Wi-Fi Access Point + HTTP Web Server** (`http://192.168.4.1` browser-based DSP tuning GUI for 8-channel crossovers, 15-band parametric EQ, time alignment, Sub RCA bass modulation, and button mapping—usable live while a phone streams Bluetooth music to `ESP32 #1`) **plus `BLE` GATT** (for Android turn-by-turn navigation prompts and quick BLE app adjustments), forwarding DSP parameter updates to Board 1 over the inter-board `UART / I²C` link.
+   - **Wi-Fi Web Server & BLE Configuration / Navigation task (Core 0):** Hosts a **Wi-Fi Access Point + HTTP Web Server** (`http://192.168.4.1` browser-based DSP tuning GUI for 8-channel crossovers, 15-band parametric EQ, time alignment, Sub RCA bass modulation, and button mapping—usable live while a phone streams Bluetooth music to `ESP32 #1`) **plus `BLE` GATT** (for Android turn-by-turn navigation prompts and quick BLE app adjustments), forwarding DSP parameter updates to Main board over the inter-board `UART / I²C` link.
    - **Faceplate `J1` driver task (Core 1):** Drives the stock red segmented display and reads all faceplate controls (`125 kHz` I²C master to `0x70` `PCF8576` display on `J1-11/12`, 52 bytes/frame; `2.4 kHz` 6-byte I²C + `3.3 V` active-LOW `IRQ` to faceplate MCU `IC1` on `J1-9/10/13` for all 25 buttons and PWM backlight dimming; and hardware `PCNT` quadrature decoding + GPIO button input for the center rotary volume knob on `J1-6/7/8`).
    - **Car extremities task:** Samples the **steering-wheel control (`SWC`) resistor ladder (`Quadlock B6/B8`)** on `ADC1` (`GPIO 39`), controls the **`B2` (`SW A+`) switched +12 V antenna amplifier output** and amplifier remote turn-on sequencing, and monitors optional analog ignition/illumination sense inputs.
    - **MM-CAN task (feature-flagged ON/OFF in firmware):** When CAN mode is enabled, decodes `0x285` ignition and `0x287/0x289` illumination on `A9/A10` and runs Convers+ radio emulation (from Stage C onward); **when programmed OFF**, the system operates standalone in non-CAN vehicles.
-   - **Extension Module Bus task (`SPI + UART + I²C + ADC/GPIO`):** Communicates with optional expansion modules plugged into Board 2's extension header, such as auxiliary cabin sensors or a third ESP32 co-processor.
+   - **Extension Module Bus task (`SPI + UART + I²C + ADC/GPIO`):** Communicates with optional expansion modules plugged into Faceplate board's extension header, such as auxiliary cabin sensors or a third ESP32 co-processor.
 
-## Task breakdown across Board 1 and Board 2
+## Task breakdown across Main board and Faceplate board
 
 | Task | MCU & Core | Responsibility |
 |---|---|---|
@@ -37,7 +37,7 @@ Under the **2-Board Universal Radio-Modernisation Architecture** ([Baseboard and
 Both microcontrollers synchronize a central state model over the inter-board UART link:
 `ignition`, `illumination_level`, `reverse`, `speed`, `source` (`BT` / `none` / `phone_call`), `volume`, `mute`, `bt_connected`, `track {title, artist, album, position}`, `call {state, number, name}`, `nav {arrow, distance, street}`, `dsp_preset`, and `clock`.
 
-Every visual and audio output (the 14-segment red faceplate LCD, the Convers+ cluster screen, and the Board 1 DSP amplifiers) renders from this shared state so the faceplate and instrument cluster stay synchronized.
+Every visual and audio output (the 14-segment red faceplate LCD, the Convers+ cluster screen, and the Main board DSP amplifiers) renders from this shared state so the faceplate and instrument cluster stay synchronized.
 
 ## Operating modes
 

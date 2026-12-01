@@ -18,7 +18,7 @@ Either 30-pin ESP32 board flashed with `probe/sniffer`, the `"CAR"` `SN65HVD230`
 | From | To |
 |---|---|
 | Module `3V3`, `GND` | ESP32 `3V3`, `GND` (`3.0–3.6 V` supply, **never 5 V** `[S]`) |
-| Module `R / RXD` | ESP32 TWAI RX **`GPIO33`** (probing pinout; final Board 2 PCB uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md)) |
+| Module `R / RXD` | ESP32 TWAI RX **`GPIO33`** (probing pinout; final Faceplate board PCB uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md)) |
 | Module `D / TXD` | **`3V3`** (hard-wired to 3.3 V rail, never connected to an ESP32 GPIO) |
 | Module `CANH` | Car-side Quadlock **`A9`** (`MM-CAN H`, `BU/GY`) |
 | Module `CANL` | Car-side Quadlock **`A10`** (`MM-CAN L`, `VT/GY`) |

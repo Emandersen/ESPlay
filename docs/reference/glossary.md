@@ -10,7 +10,9 @@
 | AD1938 / CS42448 | Codec chips on DSP daughterboards: AD1938 = 4 in 8 out, CS42448 = 6 in 8 out |
 | ASRC | Asynchronous sample-rate converter; lets two devices with separate clocks share audio (ADAU1452 has them) |
 | ACM | Audio control module: Ford's name for the radio as a CAN node (UDS 0x727) |
-| Baseboard (`Board 1 + Board 2`) | The custom 2-Board Universal Radio-Modernisation PCBA stack mounted inside the gutted radio cavity behind the stock faceplate ([Baseboard and final PCB](../hardware/baseboard-pcb.md)) |
+| Faceplate board | The new board behind the stock faceplate: `ESP32 #2`, the `J1` faceplate interface, SWC, CAN and the extension bus (called Board 2 before `2026-12-01`) ([Baseboard and final PCB](../hardware/baseboard-pcb.md)) |
+| Main board | The new audio, amplifier and power board (called Board 1 before `2026-12-01`). On the prototype it is split into **Main board 1** (amplifier) and **Main board 2** (power). Not to be confused with the **stock main board**, the Visteon board being replaced ([Baseboard and final PCB](../hardware/baseboard-pcb.md#prototype-three-boards-2026-12-01)) |
+| Baseboard (`Main board + Faceplate board`) | The custom 2-Board Universal Radio-Modernisation PCBA stack mounted inside the gutted radio cavity behind the stock faceplate ([Baseboard and final PCB](../hardware/baseboard-pcb.md)) |
 | BCM | Body Control Module (the facelift Mondeo's GEM equivalent); `HS↔MS` CAN gateway, houses the 15 A radio supply fuse `F21`, and sleeps at `~6 mA` `[S, community]` |
 | Button PCB (Faceplate) | The stock Ford 6000 CD front PCB (`IS3911AB02989`) carrying the 25 pushbuttons, rotary volume encoder, `IC1` (`MC68HRC908JL3E`) MCU, and removable 6-pin red segmented LCD (`VP7S7F-ASY105A-AB`); the only electronic assembly of the stock radio kept in the final build |
 | CDDJ | CD changer as an MM-CAN node (0x770) |
@@ -49,8 +51,8 @@
 | SN65HVD230 | `3.3 V` ISO 11898-2 CAN transceiver IC |
 | SRS | Supplemental Restraint System (airbags); identified by yellow connectors and never touched or probed |
 | SWC | Steering-Wheel Controls (`Quadlock B6/B8` analogue resistor ladder on the Mondeo Mk4) |
-| TAS5825M | Texas Instruments stereo Class-D amplifier in a 5 × 5 mm VQFN, the part first planned for Board 1 and replaced by the `TAS5830`: `2 × 30 W` into `8 Ω` at `24 V`, about `31 W` per channel into `4 Ω` at `19 V` on TI's curves; its `53 W / 65 W` headline is for mono bridged (PBTL) mode only `[S]` |
-| TAS5830 | Texas Instruments digital-input (`I²S`) closed-loop Class-D stereo power amplifier IC chosen for Board 1 (`2026-11-30`): 32-pin pad-up HTSSOP, `2 × 65 W` into `4 Ω` at `26 V`, `1 %` THD+N, `PVDD` up to `30 V`, `15` biquads per channel, `0.015 %` THD+N at `1 W`, Class-H output for a tracking supply, I²C address set by the `ADR` resistor (`0x60..0x65`) `[S]`; four of them drive the eight door speakers |
+| TAS5825M | Texas Instruments stereo Class-D amplifier in a 5 × 5 mm VQFN, the part first planned for Main board and replaced by the `TAS5830`: `2 × 30 W` into `8 Ω` at `24 V`, about `31 W` per channel into `4 Ω` at `19 V` on TI's curves; its `53 W / 65 W` headline is for mono bridged (PBTL) mode only `[S]` |
+| TAS5830 | Texas Instruments digital-input (`I²S`) closed-loop Class-D stereo power amplifier IC chosen for Main board (`2026-11-30`): 32-pin pad-up HTSSOP, `2 × 65 W` into `4 Ω` at `26 V`, `1 %` THD+N, `PVDD` up to `30 V`, `15` biquads per channel, `0.015 %` THD+N at `1 W`, Class-H output for a tracking supply, I²C address set by the `ADR` resistor (`0x60..0x65`) `[S]`; four of them drive the eight door speakers |
 | TAS5828M | Texas Instruments stereo Class-D amplifier in the same 32-pin pad-up HTSSOP (`2 × 50 W` into `4 Ω` at `23 V`, `1 %` THD+N, `12` biquads per channel `[S]`); evaluated and not chosen because `50 W` is already its clipping point |
 | TDM | Time-Division Multiplexed multi-channel digital audio (not supported on the classic ESP32 in ESP-IDF `[S]`) |
 | TVS | Transient Voltage Suppressor diode (`SMBJ33A` / `SM8S33A`) clamping load-dump and inductive spikes on the 12 V input |

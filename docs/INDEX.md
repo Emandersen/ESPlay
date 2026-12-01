@@ -52,7 +52,7 @@ The permanent source of truth for the Ford Mondeo Mk4 (2011/2012 Titanium, Denma
 | [CAN transceiver](hardware/can-transceiver.md) | SN65HVD230 pins and electrical data, Rs listen-only mode, terminator check, listen-only guarantee, and final-PCB transceiver candidates |
 | [Level shifters](hardware/level-shifters.md) | TXS0108E data and limits, why active shifters must not tap a live link, and level shifting for the 5 V faceplate I²C lines |
 | [Power](hardware/power.md) | What the car provides (A15, F21, grounds), power tree, 12 V stress levels, protection rules, wake/sleep (`0x285`, 15 min timeout, C21 tap), and amp-remote sequencing |
-| [Audio and DSP](hardware/audio-dsp.md) | All-digital `I²S + I²C` audio architecture on Board 1 (`TI TAS5830` 8-channel Class-D DSP amplifiers + `TI PCM5122` subwoofer DAC), channel limits, and clocking |
+| [Audio and DSP](hardware/audio-dsp.md) | All-digital `I²S + I²C` audio architecture on Main board (`TI TAS5830` 8-channel Class-D DSP amplifiers + `TI PCM5122` subwoofer DAC), channel limits, and clocking |
 | [Speakers and sub](hardware/speakers-and-sub.md) | Stock Mk4 speaker fit (8 × 4 Ω, 165 mm, 4 ch), tweeter wiring, 8+1 active channel plan, and JBL CS1214 sealed subwoofer |
 | [Baseboard and final PCB](hardware/baseboard-pcb.md) | Universal 2-Board PCBA stack contents, radio-cavity mounting, and why it is ordered after bench and cavity verification |
 

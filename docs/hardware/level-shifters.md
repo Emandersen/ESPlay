@@ -17,7 +17,7 @@ ESP32 pins are 3.3 V and **not 5 V tolerant**: max input VDD + 0.3 V ≈ 3.6 V [
   - **`J1-13 (Orange, IC1 IRQ)`** = **`3.3 V`** active-LOW input to `IC1 pin 1` via `1 kΩ` [M].
   - **`J1-6 (Green, Rotary Encoder A)`**, **`J1-7 (Red, Rotary Encoder B)`**, and **`J1-8 (Red-up, Rotary Push [I])`** = passive mechanical switch contacts to GND (`3.07 V` weak pull-ups on the stock main board) [M].
 
-For the four `4.9 V` I²C lines (`J1-9, 10, 11, 12`), use **BSS138 MOSFET I²C level shifters** on the final Board 2 PCBA (or the owned **TXS0108E** with short wires on the Step 3 bench breadboard when the ESP32 replaces the main board, or `3.3 V` pull-ups if Step 3 bench testing confirms `IC1` when powered from `J1-3 = 3.1 V` and the display module pull-ups are on the main board rather than the faceplate!).
+For the four `4.9 V` I²C lines (`J1-9, 10, 11, 12`), use **BSS138 MOSFET I²C level shifters** on the final Faceplate board PCBA (or the owned **TXS0108E** with short wires on the Step 3 bench breadboard when the ESP32 replaces the main board, or `3.3 V` pull-ups if Step 3 bench testing confirms `IC1` when powered from `J1-3 = 3.1 V` and the display module pull-ups are on the main board rather than the faceplate!).
 
 ## Wiring
 
@@ -55,7 +55,7 @@ For the four `4.9 V` I²C lines (`J1-9, 10, 11, 12`), use **BSS138 MOSFET I²C l
 
 **For passive signal tapping, use passive resistors instead:** a **`1–10 kΩ` series resistor** for `≤ 3.3 V` signals (`J1-13 IRQ` and `J1-6/7` rotary encoder) and a **`10 kΩ / 20 kΩ` voltage divider** (`10 kΩ` series, `20 kΩ` to `GND`, scaling `5 V` down to `3.33 V` with a high-impedance `30 kΩ` load) for `5 V` signals (`J1-9/10/11/12` and `J1-4`), always powering the ESP32 before connecting the tap harness ([Faceplate teardown and J1 protocol decode](../steps/02-bench-faceplate.md#3-passive-tapping-rules)).
 
-**Where level shifters are used:** When the stock main board is unplugged and `ESP32 #2` becomes the master driving the faceplate `J1` connector ([Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md) and the final Board 2 PCBA).
+**Where level shifters are used:** When the stock main board is unplugged and `ESP32 #2` becomes the master driving the faceplate `J1` connector ([Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md) and the final Faceplate board PCBA).
 
 ## Faceplate `J1` level-shifting summary
 

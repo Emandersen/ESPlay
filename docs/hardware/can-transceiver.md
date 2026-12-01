@@ -54,7 +54,7 @@ Many `SN65HVD230` breakout boards ship with a **120 Ω resistor fitted between `
 
 ## Mounting (as built)
 
-Headers are **soldered pins-up** for female Dupont leads (`2026-11-24`). The final Board 2 PCBA mounts the CAN transceiver IC directly on the board.
+Headers are **soldered pins-up** for female Dupont leads (`2026-11-24`). The final Faceplate board PCBA mounts the CAN transceiver IC directly on the board.
 
 ## Listen-only guarantee (two layers)
 

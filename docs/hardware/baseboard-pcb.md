@@ -17,35 +17,55 @@ Everything is removed from the stock Ford 6000 CD head unit **except the front f
 ## Universal 2-Board Final PCBA Architecture (`2026-11-28`)
 
 Rather than a single one-off board tied exclusively to one vehicle, the final hardware inside the radio cavity is architected as a **2-Board Universal Old-Car Radio Modernisation Platform** (`~$61 USD / ~430 DKK` total BOM in full 8-channel + Sub RCA configuration):
-- **PCBA manufacturing rule:** **All surface-mount (SMD) components are factory-assembled via JLCPCB PCBA**; **only large through-hole components are hand-soldered** (the Board 1 connectors listed under [Board 1 connectors](#board-1-connectors-2026-11-30), through-hole Subwoofer RCA jacks, radial bulk electrolytic capacitors, through-hole inductors, and optional 30-pin ESP32 dev-board female header sockets).
+- **PCBA manufacturing rule:** **All surface-mount (SMD) components are factory-assembled via JLCPCB PCBA**; **only large through-hole components are hand-soldered** (the Main board connectors listed under [Main board connectors](#main-board-connectors-2026-11-30), through-hole Subwoofer RCA jacks, radial bulk electrolytic capacitors, through-hole inductors, and optional 30-pin ESP32 dev-board female header sockets).
 
-### Board 1: Permanent Audio, Bluetooth, Mic, DSP & Built-in Power Amp Core (`ESP32 #1`)
+The two product boards are the **Main board** (audio, amplifiers and power) and the **Faceplate board** (faceplate interface, car extremities, CAN and the wireless host). These names replaced "Board 1" and "Board 2" on `2026-12-01`. "Main board" with a capital M means the new board; the Visteon board being replaced is always called the **stock main board**.
 
-Mounted at the rear of the radio cavity and cooled by its own finned heatsink and a temperature-controlled fan (see [Cooling and power budget](#cooling-and-power-budget-2026-11-30)), Board 1 holds every core audio and power subsystem:
+### Prototype: three boards (`2026-12-01`)
+
+For the prototype the Main board is split in two, so the result is three boards. This makes development easier, because each board can be brought up and tested on its own, and it makes a failure cheaper, because a burnt amplifier or boost stage only costs one small board. The final product merges the two halves back into one Main board.
+
+| Prototype board | Holds | In the final product |
+|---|---|---|
+| **Faceplate board** | `ESP32 #2` on a plug-in 30-pin dev board, the 14-pin `J1` faceplate interface, SWC input, `A13` and `B2` outputs, the CAN transceiver (listen-only in hardware until emulation stage C), the extension bus | Unchanged |
+| **Main board 1 (amplifier)** | Female header sockets for the `ESP32 #1` dev board, the `TAS5830` amplifier chip(s), the `PCM5122` subwoofer DAC, the microphone front-end, speaker and RCA connectors, the amplifier heatsink and fan, and the bulk capacitors for the amplifier rail | Merged into the Main board |
+| **Main board 2 (power)** | `XT60` battery feed, fuse, reverse-polarity and load-dump protection, the `12 V → 24 V` boost, the `5 V` and `3.3 V` regulators, amplifier remote and power sequencing | Merged into the Main board |
+
+Design points for the split `[I]`, still to be checked against the datasheets:
+
+- **Power link:** Main board 2 feeds the amplifier rail at about `24 V` and several amps when loud, so the link between the two main boards needs a high-current latching connector, wide copper and a short cable. The bulk capacitors sit on Main board 1, right at the `TAS5830` supply pins, not on the power board.
+- **Class-H waits for the product board:** the `TAS5830` Class-H output adjusts the boost converter's voltage in real time, which does not work well across a cable. The prototype runs a fixed `24 V` rail; Class-H tracking is left for the merged Main board.
+- **Output protection:** each output of Main board 2 gets its own fuse or eFuse, so a short on another board does not destroy the power board.
+- **Grounding:** one ground return point between the boards, so amplifier current does not flow through the ESP32 and audio grounds and cause hum.
+- **Plug-in ESP32s:** both ESP32s sit on dev boards in female headers on the prototype, because a burnt ESP32 is the most likely failure. The final product solders `ESP32-WROOM-32E` modules down.
+
+### Main board: Permanent Audio, Bluetooth, Mic, DSP & Built-in Power Amp Core (`ESP32 #1`)
+
+Mounted at the rear of the radio cavity and cooled by its own finned heatsink and a temperature-controlled fan (see [Cooling and power budget](#cooling-and-power-budget-2026-11-30)), Main board holds every core audio and power subsystem:
 
 | Functional Block | Implementation Details |
 |---|---|
 | **Power Protection & `12 V → 24 V` Boost Stage** | Automotive 12 V input protection (`LM74700-Q1` ideal-diode controller + N-MOSFET reverse-polarity protection, **`SMBJ33A` / `SM8S33A` TVS diode**, LC filter; see [Power](power.md#component-rules)); **`TPS54360` (60 V) buck converter** stepping down to `5 V` and `3.3 V` logic/audio rails; **`12 V → 24 V` (up to `26 V`) synchronous DC-DC boost converter (`LM5122`)** + through-hole radial bulk capacitor bank (`4× 2200 µF 35 V`) feeding the Class-D speaker amplifier stage. Sizing the converter and capacitors for `8 × 50 W` music peaks (about `55–110 W` average, peaks several times higher) has not been checked `[U]` |
 | **Core Audio MCU (`ESP32 #1`)** | Classic **ESP32** (`ESP32-WROOM-32E` PCBA-mounted, or through-hole female sockets for a 30-pin ESP32 dev board). **100% dedicated to Classic Bluetooth Audio (`A2DP` stereo sink, `AVRCP` track metadata and transport control, `HFP` hands-free calls)** with Wi-Fi and BLE permanently disabled on `ESP32 #1` so its 2.4 GHz radio and SRAM never contend with audio streaming |
 | **Microphone Front-End** | Connected to `ESP32 #1` (`I2S1` RX): digital `I²S` microphone header (`INMP441`) and/or analog electret microphone bias + ADC preamp stage for hands-free calls |
-| **Scalable 8-Ch Digital-Input DSP Power Amplifier (`1..4× TI TAS5830`)** | **Up to `4× TI TAS5830`** digital-input Class-D stereo amplifier ICs (`8 channels`; rated `65 W` per channel into `4 Ω` at `26 V`, design target up to `50 W` as music peaks from a `24 V` rail `[S, TI datasheet]`; details in [Audio and DSP](audio-dsp.md#output-power-what-the-chips-can-deliver)). The `TAS5830` is a 32-pin pad-up HTSSOP (`DAD`, `11.0 × 6.2 mm`), so one heatsink sits on top of the chips and the board needs only a normal ground pour under them `[S]`. All 4 chips share the **same 3-wire `I²S0` audio bus (`BCLK, LRCK, DOUT`)** and **2-wire `I²C` control bus (`SDA, SCL`)** at addresses `0x60, 0x61, 0x62, 0x63` (set by the `ADR` resistor on each chip: `0 Ω`, `1 kΩ`, `4.7 kΩ`, `15 kΩ` to `GND` `[S]`) — **zero analog audio traces between the MCU and amplifiers**. Each `TAS5830` contains its own **96 kHz hardware DSP** (3-way active digital crossovers, 15-band parametric EQ, per-channel delay/level, and AGL anti-clipping limiter). Board 1 can be populated with 2, 3, or 4 `TAS5830` chips for 4-, 6-, or **8-speaker** vehicles (`4× door woofers + 4× door tweeters` active in the Mondeo Mk4) |
+| **Scalable 8-Ch Digital-Input DSP Power Amplifier (`1..4× TI TAS5830`)** | **Up to `4× TI TAS5830`** digital-input Class-D stereo amplifier ICs (`8 channels`; rated `65 W` per channel into `4 Ω` at `26 V`, design target up to `50 W` as music peaks from a `24 V` rail `[S, TI datasheet]`; details in [Audio and DSP](audio-dsp.md#output-power-what-the-chips-can-deliver)). The `TAS5830` is a 32-pin pad-up HTSSOP (`DAD`, `11.0 × 6.2 mm`), so one heatsink sits on top of the chips and the board needs only a normal ground pour under them `[S]`. All 4 chips share the **same 3-wire `I²S0` audio bus (`BCLK, LRCK, DOUT`)** and **2-wire `I²C` control bus (`SDA, SCL`)** at addresses `0x60, 0x61, 0x62, 0x63` (set by the `ADR` resistor on each chip: `0 Ω`, `1 kΩ`, `4.7 kΩ`, `15 kΩ` to `GND` `[S]`) — **zero analog audio traces between the MCU and amplifiers**. Each `TAS5830` contains its own **96 kHz hardware DSP** (3-way active digital crossovers, 15-band parametric EQ, per-channel delay/level, and AGL anti-clipping limiter). Main board can be populated with 2, 3, or 4 `TAS5830` chips for 4-, 6-, or **8-speaker** vehicles (`4× door woofers + 4× door tweeters` active in the Mondeo Mk4) |
 | **Subwoofer RCA Output & Digital Bass Modulation (`TI PCM5122 / PCM5142`)** | **`1× TI PCM5122` or `PCM5142`** smart `I²C`-controlled stereo DAC (`112 dB SNR`, `2.1 V RMS` ground-centred line driver) on the shared `I²S + I²C` bus (`0x4A`), feeding **through-hole Subwoofer RCA output jacks** + switched 12 V sub-amp remote turn-on. Subwoofer gain (`-100 to +12 dB`), low-pass crossover (`40–150 Hz`), subsonic filter, phase (`0–180°`), and dynamic loudness are modulated **digitally on the Sub RCA stage** via the stock faceplate or Wi-Fi/BLE interface (no noisy inline analog bass knob) |
-| **Board 1 ↔ Board 2 Inter-Board Header** | Latching Molex Micro-Fit 3.0 cable connector (see [Board 1 connectors](#board-1-connectors-2026-11-30)) carrying **`UART (TX/RX)` + `I²C (SDA/SCL)` + `+12 V Switched / +5 V / +3.3 V / GND` + `Amp Mute / Fault`** |
+| **Main board ↔ Faceplate board Inter-Board Header** | Latching Molex Micro-Fit 3.0 cable connector (see [Main board connectors](#main-board-connectors-2026-11-30)) carrying **`UART (TX/RX)` + `I²C (SDA/SCL)` + `+12 V Switched / +5 V / +3.3 V / GND` + `Amp Mute / Fault`** |
 
-### Board 1 connectors (`2026-11-30`)
+### Main board connectors (`2026-11-30`)
 
-Every off-board connection on Board 1 is a through-hole part soldered by hand. No loose wires leave the board, so the board can be lifted out of the cavity by unplugging connectors.
+Every off-board connection on Main board is a through-hole part soldered by hand. No loose wires leave the board, so the board can be lifted out of the cavity by unplugging connectors.
 
 | Connection | Connector | Rating and evidence | Notes |
 |---|---|---|---|
 | Battery feed (`+12 V` and ground) | **Amass `XT60PW-M`** right-angle male PCB socket (LCSC `C98732`); a female XT60 sits on the car-side wire | `30 A` at `500 V` from most distributors, one lists `45 A`, so the sources conflict `[S]` ([LCSC](https://lcsc.com/product-detail/Power-Connectors_Changzhou-Amass-Elec-XT60PW-M_C98732.html)) | Two cable-tie holes next to the socket hold the incoming car wire, so a pull on the cable does not load the solder joints `[I]`. Loud listening is estimated at about `10 A` average `[I]`; the peak current, wire gauge and fuse come from the boost sizing |
 | Speakers (8 channels) | **Molex Mini-Fit Jr.**: `5566` dual-row header on the board, `5557` plug housing, `5556` crimp terminals for `18–24 AWG`; four 4-pin plugs, one per `TAS5830` (two speakers each) | `9 A` per pin `[S]` ([Farnell](https://www.farnell.com/datasheets/2695893.pdf)); one listing says `13 A`, so Molex's own product specification still has to be read `[U]` | `50 W` into `4 Ω` is about `3.5 A` RMS and `5 A` peak per channel `[I]`. Door speaker wire is listed as `1.0 mm²` (about `18 AWG`) in the [Quadlock pinout](../car/quadlock-pinout.md). Micro-Fit 3.0 was ruled out here because its terminals stop at `20 AWG` `[S]` |
 | Subwoofer outputs | **Same Sky `RCJ-01x`** right-angle through-hole RCA jacks, soldered at the board edge | `1 A` at `12 V` `[S]` ([datasheet](https://www.sameskydevices.com/product/resource/rcj-01.pdf)), far above line level | Standard RCA leads plug straight into the board |
-| Link to Board 2 | **Molex Micro-Fit 3.0** (`43045` dual-row header, `3.0 mm` pitch) on a short cable | `8.5 A` per contact `[S, distributor datasheets]` ([Mouser](https://www.mouser.com/datasheet/2/276/0430451402_PCB_HEADERS-168209.pdf)) | Latching, so it cannot shake loose. Pin count follows the link signals above |
+| Link to Faceplate board | **Molex Micro-Fit 3.0** (`43045` dual-row header, `3.0 mm` pitch) on a short cable | `8.5 A` per contact `[S, distributor datasheets]` ([Mouser](https://www.mouser.com/datasheet/2/276/0430451402_PCB_HEADERS-168209.pdf)) | Latching, so it cannot shake loose. Pin count follows the link signals above |
 
-### Board 2: Universal Faceplate, Car Extremities & Extension-Host Board (`ESP32 #2`)
+### Faceplate board: Universal Faceplate, Car Extremities & Extension-Host Board (`ESP32 #2`)
 
-Mounted behind the stock faceplate inside the radio cavity, Board 2 adapts **Board 1** to the vehicle harness and faceplate while hosting the wireless tuning and navigation interfaces:
+Mounted behind the stock faceplate inside the radio cavity, Faceplate board adapts **Main board** to the vehicle harness and faceplate while hosting the wireless tuning and navigation interfaces:
 
 | Functional Block | Implementation Details |
 |---|---|
@@ -54,13 +74,13 @@ Mounted behind the stock faceplate inside the radio cavity, Board 2 adapts **Boa
 | **Car Extremities (SWC, Stock Outputs & Ignition/Dimmer Sense)** | **SWC resistor-ladder ADC input (`Quadlock B6/B8`)** with RC filter + ESD clamping; **`A13` tied to GND** (BCM anti-theft line); **`B2` switched +12 V antenna amplifier output (`< 400 mA`)**; optional analog ignition (`68k/10k` divider) and analog illumination sense inputs for non-CAN cars |
 | **Firmware-Toggleable CAN Transceiver (`A9/A10 MM-CAN`)** | On-board **`SN65HVD230` / `TCAN1043-Q1`** + `ESD2CAN24-Q1` + **hardware `TXD` kill-switch jumper** (120 Ω DNP). **Can be enabled in firmware** (for Mondeo Mk4 MM-CAN Convers+ emulation, `0x285` ignition, `0x287/0x289` dimming) **or programmed completely OFF** for standalone / non-CAN vehicles |
 | **Extension Module Bus Header (Offloading / 3rd ESP32 / Sensors)** | Through-hole expansion header exposing **high-speed `SPI (MOSI, MISO, SCK, CS)` + `UART (TX, RX)` + multi-drop `I²C (SDA, SCL)` + spare `ADC1` & `PWM/GPIO` pins + `+12 V / +5 V / +3.3 V / GND`**. Allows plugging in custom extension modules — including a **3rd ESP32 co-processor** (such as an `ESP32-S3` module to offload a digital TFT display or gauges), cabin sensors, or auxiliary controls |
-| **Flashing & Grounding Layout** | 6-pin through-hole UART flashing header (`3V3, GND, TX, RX, EN, IO0`) + `EN/BOOT` buttons on both boards; star ground keeping Board 1's Class-D power return isolated from Board 2's logic and sensor grounds |
+| **Flashing & Grounding Layout** | 6-pin through-hole UART flashing header (`3V3, GND, TX, RX, EN, IO0`) + `EN/BOOT` buttons on both boards; star ground keeping Main board's Class-D power return isolated from Faceplate board's logic and sensor grounds |
 
 ## Cooling and power budget (`2026-11-30`)
 
-The stock radio's rear wall is a large flat metal plate that doubles as its heatsink `[M, 2026-12-01]`. Board 1 does not rely on it as a heatsink. It carries its own finned heatsink and a small temperature-controlled fan, because the stock part was designed for a few watts of dissipation and the chosen amplifiers can turn tens of watts into heat. Everything in this section is an estimate `[I]` until the cavity is measured and the amplifier chip is chosen.
+The stock radio's rear wall is a large flat metal plate that doubles as its heatsink `[M, 2026-12-01]`. Main board does not rely on it as a heatsink. It carries its own finned heatsink and a small temperature-controlled fan, because the stock part was designed for a few watts of dissipation and the chosen amplifiers can turn tens of watts into heat. Everything in this section is an estimate `[I]` until the cavity is measured and the amplifier chip is chosen.
 
-**Rear fan exhaust (`2026-12-01`):** The plan is to cut a fan hole in the rear plate and blow air out of the back of the case into the space behind the dash, with Board 1's own heatsink and fan mounted there. Points to respect when doing it `[I]`:
+**Rear fan exhaust (`2026-12-01`):** The plan is to cut a fan hole in the rear plate and blow air out of the back of the case into the space behind the dash, with Main board's own heatsink and fan mounted there. Points to respect when doing it `[I]`:
 
 - **Intake path:** the front is the sealed faceplate, so the fan needs inlet slots or gaps in the case sides or top, or it will only stall the air inside.
 - **Quadlock keep-out:** the Quadlock sits `15.1 mm` from the right rear edge and sticks out `9 mm`, so the fan hole goes in the left or middle part of the plate.
@@ -88,4 +108,4 @@ The stock radio's rear wall is a large flat metal plate that doubles as its heat
 
 ## Why the PCBs are ordered in the final phase
 
-With the Ford 6000 CD faceplate `J1` pinout, voltages, and I²C protocols completely decoded (`2026-11-28 [M]`) and the 2-board universal architecture finalized, measuring the **radio cavity dimensions** and verifying the dual-ESP32 bench prototype first ensures that the mechanical mounting holes, heatsink and fan clearance, and connector placement on Board 1 and Board 2 are exact on the first PCBA order.
+With the Ford 6000 CD faceplate `J1` pinout, voltages, and I²C protocols completely decoded (`2026-11-28 [M]`) and the 2-board universal architecture finalized, measuring the **radio cavity dimensions** and verifying the dual-ESP32 bench prototype first ensures that the mechanical mounting holes, heatsink and fan clearance, and connector placement on Main board and Faceplate board are exact on the first PCBA order.

@@ -36,34 +36,34 @@ Block A uses **2.8 mm MPQ** receptacles whereas Blocks B and C use **0.64 mm MQS
 
 Pins `A1–A8` sit in a separate 8-pin speaker insert; pins `A9–A16` sit in the main frame `[S, W]`.
 
-| Pin | Function (Mk4) | Mk4 FL colour | Gauge | Galaxy 2010 colour (`H`) | Expected (car side, radio unplugged) | Replacement system (`Board 1 / Board 2`) | Measured on this car |
+| Pin | Function (Mk4) | Mk4 FL colour | Gauge | Galaxy 2010 colour (`H`) | Expected (car side, radio unplugged) | Replacement system (`Main board / Faceplate board`) | Measured on this car |
 |---|---|---|---|---|---|---|---|
-| `A1` | Rear right speaker + | `BN/WH` | `1.0 mm²` `[I]` | brown/white | `3–6 Ω` to `A5` | Board 1 `TAS5830` RR+ | |
-| `A2` | Front right speaker + | `WH/VT` | `1.0 mm²` `[I]` | purple/white | `3–6 Ω` to `A6` | Board 1 `TAS5830` RF+ | |
-| `A3` | Front left speaker + | `WH` | `1.0 mm²` `[I]` | white | `3–6 Ω` to `A7` | Board 1 `TAS5830` LF+ | |
-| `A4` | Rear left speaker + | `BN/GN` | `1.0 mm²` `[I]` | brown/green | `3–6 Ω` to `A8` | Board 1 `TAS5830` LR+ | |
-| `A5` | Rear right speaker − | `BN/BU` | `1.0 mm²` `[I]` | brown/blue | | Board 1 `TAS5830` RR− | |
-| `A6` | Front right speaker − | `WH/OG` | `1.0 mm²` `[I]` | orange/white | | Board 1 `TAS5830` RF− | |
-| `A7` | Front left speaker − | `WH/BN` | `1.0 mm²` `[I]` | white/brown | | Board 1 `TAS5830` LF− | |
-| `A8` | Rear left speaker − | `BN/YE` | `1.0 mm²` `[I]` | brown/yellow | | Board 1 `TAS5830` LR− | |
-| `A9` | **MM-CAN High**, 125 kbps | `BU/GY` | `0.35 mm²` `[S]` | blue/white | `~2.5 V` live; `~60 Ω` to `A10` unpowered | Board 2 CAN transceiver `CANH` | |
-| `A10` | **MM-CAN Low**, 125 kbps | `VT/GY` | `0.35 mm²` `[S]` | purple | `~2.5 V` live | Board 2 CAN transceiver `CANL` | |
+| `A1` | Rear right speaker + | `BN/WH` | `1.0 mm²` `[I]` | brown/white | `3–6 Ω` to `A5` | Main board `TAS5830` RR+ | |
+| `A2` | Front right speaker + | `WH/VT` | `1.0 mm²` `[I]` | purple/white | `3–6 Ω` to `A6` | Main board `TAS5830` RF+ | |
+| `A3` | Front left speaker + | `WH` | `1.0 mm²` `[I]` | white | `3–6 Ω` to `A7` | Main board `TAS5830` LF+ | |
+| `A4` | Rear left speaker + | `BN/GN` | `1.0 mm²` `[I]` | brown/green | `3–6 Ω` to `A8` | Main board `TAS5830` LR+ | |
+| `A5` | Rear right speaker − | `BN/BU` | `1.0 mm²` `[I]` | brown/blue | | Main board `TAS5830` RR− | |
+| `A6` | Front right speaker − | `WH/OG` | `1.0 mm²` `[I]` | orange/white | | Main board `TAS5830` RF− | |
+| `A7` | Front left speaker − | `WH/BN` | `1.0 mm²` `[I]` | white/brown | | Main board `TAS5830` LF− | |
+| `A8` | Rear left speaker − | `BN/YE` | `1.0 mm²` `[I]` | brown/yellow | | Main board `TAS5830` LR− | |
+| `A9` | **MM-CAN High**, 125 kbps | `BU/GY` | `0.35 mm²` `[S]` | blue/white | `~2.5 V` live; `~60 Ω` to `A10` unpowered | Faceplate board CAN transceiver `CANH` | |
+| `A10` | **MM-CAN Low**, 125 kbps | `VT/GY` | `0.35 mm²` `[S]` | purple | `~2.5 V` live | Faceplate board CAN transceiver `CANL` | |
 | `A11` | Ground, signal | `BK/BU` | unknown | black/blue | `0 Ω` to chassis | Common ground | **Confirmed GND, wire `BK/BU` `[M, 2026-11-25]`** |
 | `A12` | Ground, load (to `G2D114 "IP bracket radio ground"` via `SP197`) | `BK/BU` | unknown | black/blue | `0 Ω` to chassis | Power star ground | **Confirmed GND, wire `BK/BU` `[M, 2026-11-25]`** |
-| `A13` | **BCM radio anti-theft sense line** (BCM `C1BP02-C` pin 15 `YE/GY` `"RADIO ANTITHEFT IN"`). **Grounded inside the stock radio** (`A11`, `A12`, and `A13` are bridged internally) | `YE/GY` | — | yellow/grey | BCM sense voltage when unplugged | **Design rule: Board 2 grounds `A13` to `A11/A12` like the stock radio** so the factory alarm sees the radio present | |
+| `A13` | **BCM radio anti-theft sense line** (BCM `C1BP02-C` pin 15 `YE/GY` `"RADIO ANTITHEFT IN"`). **Grounded inside the stock radio** (`A11`, `A12`, and `A13` are bridged internally) | `YE/GY` | — | yellow/grey | BCM sense voltage when unplugged | **Design rule: Faceplate board grounds `A13` to `A11/A12` like the stock radio** so the factory alarm sees the radio present | |
 | `A14` | Illumination: **not populated on Mondeo Mk4** | — | — | none | empty | Dimming decoded from MM-CAN `0x287/0x289` | |
-| `A15` | **+12 V permanent (`Kl.30`)**, from **BCM fuse `F21` 15 A** (`"AUDIO 30 FEED"`, BCM `C1BP02-C` pin 65, shared with the BT module via `SP558`) | `BN/RD` (community) | **`1.5 mm²`** | brown/red | `~12 V` always | Board 1 protected 12 V input (fuse → `LM74700-Q1` → `SM8S33A` → `TPS54360`) | **Confirmed `~12 V`, wire is plain grey on this car `[M, 2026-11-25]`** |
+| `A15` | **+12 V permanent (`Kl.30`)**, from **BCM fuse `F21` 15 A** (`"AUDIO 30 FEED"`, BCM `C1BP02-C` pin 65, shared with the BT module via `SP558`) | `BN/RD` (community) | **`1.5 mm²`** | brown/red | `~12 V` always | Main board protected 12 V input (fuse → `LM74700-Q1` → `SM8S33A` → `TPS54360`) | **Confirmed `~12 V`, wire is plain grey on this car `[M, 2026-11-25]`** |
 | `A16` | Ignition (`Kl.75`): **not populated on Mondeo Mk4** | — | — | none | empty | Ignition decoded from MM-CAN `0x285` (or optional `C21 pin 17` tap) | |
 
 Sources for `A11–A16`: `[S, W` [quadlock](https://mk4-wiki.denkdose.de/artikel/audio_navigation/quadlock)`, ` [BCM C3 FL](https://mk4-wiki.denkdose.de/artikel/bcm/pinbelegung_c3_fl)`, ` [S&C pinout](https://mk4-wiki.denkdose.de/artikel/sound_connect/pinout_srm)`]`.
 
 ## Block B (12 pins + X/Y, black)
 
-| Pin | Function (Mk4) | Mk4 colour | Galaxy 2010 colour (`H`) | Expected | Replacement system (`Board 2`) | Measured |
+| Pin | Function (Mk4) | Mk4 colour | Galaxy 2010 colour (`H`) | Expected | Replacement system (`Faceplate board`) | Measured |
 |---|---|---|---|---|---|---|
 | `X / Y` | Generic USB D+ / D− (unused; USB belongs to the S&C module `[S/I]`) | — | — | empty | Unused | |
 | `B1 / B7` | `MONO IN + / −` (hands-free) | — | none | empty | Unused | |
-| `B2` | **`SW A+`**: switched +12 V output while the radio is on (`≤ 400 mA` continuous, current-limited at `1.2 A` `[S]`). Powers the **rear window antenna amplifier** via `C23-AB` pin 7 `GN-VT` `"SW ANTENNA AMPLIFIER PWR"` `[I]` | not listed | green/purple | `0 V` with radio unplugged | **Design rule: Board 2 outputs switched +12 V on `B2` (current-limited `< 400 mA`)** | |
+| `B2` | **`SW A+`**: switched +12 V output while the radio is on (`≤ 400 mA` continuous, current-limited at `1.2 A` `[S]`). Powers the **rear window antenna amplifier** via `C23-AB` pin 7 `GN-VT` `"SW ANTENNA AMPLIFIER PWR"` `[I]` | not listed | green/purple | `0 V` with radio unplugged | **Design rule: Faceplate board outputs switched +12 V on `B2` (current-limited `< 400 mA`)** | |
 | `B3 / B9` | `CDC-IN L+ / L−` (CD changer or DAB) | `GN/BK`, `VT/GY` | none | probably empty | Unused | |
 | `B4 / B10` | `CDC-IN R+ / R−` | `GY/RD`, `YE/GY` | none | probably empty | Unused | |
 | `B5` | `PTA` phone mute | — | none | empty | Unused (calls handled digitally on `ESP32 #1`) | |
@@ -80,14 +80,14 @@ Sources: `[S, W` [quadlock](https://mk4-wiki.denkdose.de/artikel/audio_navigatio
 |---|---|---|---|---|---|---|
 | `X / Y` | `/USB_DNL`, `/EXT_BOOT` | — | — | empty | Unused | |
 | `C1 / C7` | **Centre speaker + / − (`MCA2 / MCA-Plus` nav only)** | — | green / grey-yellow | empty `[I]` | Unused | |
-| `C2 / C8` | **Sub line out + / − (`MCA` nav only)** | — | none | empty `[I]` | Unused (Board 1 `PCM5122` Sub RCA replaces) | |
+| `C2 / C8` | **Sub line out + / − (`MCA` nav only)** | — | none | empty `[I]` | Unused (Main board `PCM5122` Sub RCA replaces) | |
 | `C4` | Sub-out shield (`MCA` only) | — | none | empty `[I]` | Unused | |
 | `C3 / C9` | `MONO2 + / −` (to Sound & Connect module) | `BN-RD`, `BU-RD` | brown/red, blue/red | only with S&C | Unused | |
 | `C5` | `EXT.AUX2 L` (glovebox 3.5 mm AUX via loop plug) | `WH-VT` | white/purple | line level | Optional line input | |
 | `C11` | `EXT.AUX2 R` | `YE-BU` | yellow/blue | line level | Optional line input | |
 | `C6` | Audio GND / AUX shield | `BK (OG-GN)` | black | `0 Ω` to chassis | Audio shield return | |
 | `C10` | Mic GND (roof-console mic) | `BU` | none | not bridged by loop plug `CB` `[S]` | Mic return if reused | |
-| `C12` | Mic + (roof-console mic) | `BN` | brown | with loop plug `8G9T-14N000-CB` (6000 CD without factory BT), the roof mic does **not** reach `C10/C12` `[S, W` [loop_pinbelegung_cb](https://mk4-wiki.denkdose.de/doku.php?id=artikel:audio_navigation:loop_pinbelegung_cb)`]` | Reuse if wired, or connect new `INMP441` / `MAX9814` mic to Board 1 | |
+| `C12` | Mic + (roof-console mic) | `BN` | brown | with loop plug `8G9T-14N000-CB` (6000 CD without factory BT), the roof mic does **not** reach `C10/C12` `[S, W` [loop_pinbelegung_cb](https://mk4-wiki.denkdose.de/doku.php?id=artikel:audio_navigation:loop_pinbelegung_cb)`]` | Reuse if wired, or connect new `INMP441` / `MAX9814` mic to Main board | |
 
 ## ASCII pinout summary (Mondeo Mk4)
 
