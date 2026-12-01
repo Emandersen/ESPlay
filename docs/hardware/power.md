@@ -28,7 +28,7 @@ No 12 V DC-DC conversion is used during passive probing: the ESP32 is powered ov
    --> reverse-polarity protection (LM74700-Q1 + N-MOSFET, or series Schottky)
    --> TVS across the rail (SMBJ33A; SM8S33A if the alternator may be unclamped)
    --> bulk cap + ferrite / LC --> 12V_PROT
-         |-- buck A (LM2576HV-5.0 TO-220 on the prototype, TPS54360 option for the product; both 60 V) --> 5V_DIG --Schottky--> ESP32 5V/VIN pin --> 3V3 (board LDO)
+         |-- buck A (LM2576HV-5.0, TO-220, 60 V; ON/OFF pin = wake signal OR ESP32 hold) --> 5V_DIG --Schottky--> ESP32 5V/VIN pin --> 3V3 (board LDO)
          |-- buck B --> LC filter --> 5V_AUDIO (DSP board; needs unknown)
          |-- spare output for the faceplate (rails unknown until step 2)
          |-- high-side switch, current-limited well under 400 mA --> B2 SW A+ (antenna amp)
@@ -85,7 +85,11 @@ The MOSFETs and inductor are still to be chosen from LCSC stock (low reverse-rec
 
 ### 5 V logic supply
 
-On the prototype the `5 V` rail comes from an **`LM2576HV-5.0`**: input up to `60 V` (HV version), `3 A` output, `52 kHz`, in a **`TO-220` through-hole** package (also `TO-263`) `[S]`. It has the same voltage rating as the `TPS54360` and is trivial to hand-solder. Trade-offs `[I]`: the low switching frequency needs a larger inductor, and efficiency is about `75–80 %`, so about `1 W` of heat at the roughly `1 A` logic load against about `0.5 W` for the `TPS54360`. TI's newer suggested replacements (such as the `LMR51430`) stop at `36 V`, too low for load dump. The `TPS54360` with a via footprint remains the option for the product board.
+The `5 V` rail comes from an **`LM2576HV-5.0`**: input up to `60 V` (HV version), `3 A` output, `52 kHz`, in a **`TO-220` through-hole** package (also `TO-263`) `[S]`. It has the same voltage rating as the `TPS54360` and is trivial to hand-solder. Trade-offs `[I]`: the low switching frequency needs a larger inductor, and efficiency is about `75–80 %`, so about `1 W` of heat at the roughly `1 A` logic load against about `0.5 W` for the `TPS54360`. TI's newer suggested replacements (such as the `LMR51430`) stop at `36 V`, too low for load dump. This part is used on both the prototype and the product board; the `TPS54360` is no longer planned.
+
+**Parked shutdown (`2026-12-01`):** while the car is parked the `5 V` rail is switched off through the `LM2576HV` `ON/OFF` pin, which drops the converter to its `50 µA` shutdown current `[S]`. Because the ESP32s run from this rail, they cannot switch it back on themselves, so the pin is driven by a **hardware wake signal** (ignition sense from the `C21` tap, or a CAN-activity detector) **OR'd with a hold signal from the ESP32**. The hold signal lets the system stay on after the ignition goes off, to finish a call or fade out cleanly, and then release the rail. The amplifier stage (`LM5122` boost and `TAS5830`s) is switched fully off by the ESP32 before that.
+
+For scale `[U]`, a whole parked car typically draws about `20–50 mA` and a stock radio in standby about `1–5 mA`. The target for the whole parked system, including the always-on wake circuit, is **under `1 mA`**, to be confirmed by the parasitic-drain test once the car's own baseline is measured.
 
 Sources: [LM5122 datasheet](https://www.ti.com/lit/ds/symlink/lm5122.pdf) (sections 6.5, 7.3, 8.1.3, 8.1.5, 8.2), [LM2576 datasheet](https://www.ti.com/lit/ds/symlink/lm2576.pdf), [TAS5830 datasheet](https://www.ti.com/lit/ds/symlink/tas5830.pdf).
 
