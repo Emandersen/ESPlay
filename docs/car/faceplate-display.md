@@ -43,7 +43,7 @@ The stock main board is marked **Visteon `VPAELF-14A608-AD / PWB17133`** (edge s
 | `IC900` | `TC94A34FG` `1139 HAL` `009 JAPAN` `675972` (64-pin QFP) with **`Y900` = `16.934 MHz`** crystal | Toshiba `TC94A`-series single-chip CD processor `[I,` [TC94A29FB family](https://dtsheet.com/model/3549688)`]` |
 | `J602` | White FPC/FFC socket at the board edge beside `IC900` | **CD mechanism** flex connector `[M]` |
 | Faceplate ribbon | 14-wire grey ribbon with red stripe on pin 1 (bottom left socket) | **Faceplate `J1` link** (`14 wires`, straight-through to faceplate header `J1`) `[M, 2026-11-26]` |
-| Rear vertical board | Daughterboard mounted vertically in front of the cast-aluminium heatsink | Quadlock rear connector and speaker power-amplifier board `[M]` |
+| Rear vertical board | Daughterboard mounted vertically in front of the rear heatsink, a large flat metal plate (`2026-12-01`) | Quadlock rear connector and speaker power-amplifier board `[M]` |
 
 Photos: [overview](../hardware/photos/mainboard-top-overview.jpg), [IC501 + IC701](../hardware/photos/mainboard-ic501-nxp-ic701-v850.jpg), [IC701 close-up](../hardware/photos/mainboard-ic701-v850es-sj3-closeup.jpg), [IC900 / J602 / faceplate ribbon](../hardware/photos/mainboard-ic900-j602-faceplate-ribbon.jpg), [IC900 TC94A34FG + Y900 close-up](../hardware/photos/mainboard-ic900-tc94a34fg-y900-j602-closeup.jpg), [tuner cans + IC501](../hardware/photos/mainboard-tuner-cans-ic501.jpg).
 

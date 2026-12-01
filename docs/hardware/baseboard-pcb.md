@@ -11,7 +11,8 @@ Everything is removed from the stock Ford 6000 CD head unit **except the front f
 - **Known exterior dimensions:** The Mondeo Mk4 6000 CD oval flush-fit fascia opening is **`172 × 98 mm`** with a **`103 mm`** cage height `[S, snippet,` [InCarTec 50-876](https://www.incartec.co.uk/product/Ford-6000CD-Double-DIN-car-radio-fascia-adapter-cage-kit-OVAL-SHAPE-BLACK-50-876)`]`, and the head unit releases using the standard 4-key Ford removal tool `[S, MK4-Wiki` [Entriegelungsschlüssel](https://mk4-wiki.denkdose.de/artikel/audio_navigation/entriegelungsschluessel)`]`.
 - **Measured on the bench (`2026-12-01`, rough, within a few mm `[M]`):** The stock main board is about `179.1 × 144 mm` and `2 mm` thick, and the case is `100 mm` high inside. The board is held by three M3-size screws in `3.84 mm` holes: front left (`4.4 mm` from the left edge, `7.3 mm` from the front), rear left (`4.1 mm` from the left, `25.6 mm` from the rear) and front right (`5.5 mm` from the right, `6.3 mm` from the front). The Quadlock sits `15.1 mm` from the right rear edge, stands `44.2 mm` tall and sticks out `9 mm` behind the board. Bottom-side parts reach `4 mm`. Full table in the [Measurement log](../logs/measurement-log.md#radio-case-and-stock-main-board-dimensions-2026-12-01-m).
 - **Design starting point `[I]`:** Use the stock board outline and the three stock hole positions for the bottom board, so it bolts into the case where the original did. Keep about `2–3 mm` clearance to each case wall and make the mounting holes slightly oversized, because the readings are only good to about `±1 mm`. Keep the Quadlock corner clear if the new stack reuses the stock Quadlock position. With `100 mm` inside, a `40 mm` fan fits easily and a `60 mm` fan probably does.
-- **Still to measure:** The inner case width and depth (check by dropping the bare board into the empty case), the flatness of the rear chassis wall, and the free height left above the faceplate parts.
+- **Inner case width:** about the same as the board, roughly `179–180 mm`, because the bare board sits in the case with little side play `[M, 2026-12-01, rough]`.
+- **Still to measure:** The inner case depth, the flatness of the rear chassis wall, and the free height left above the faceplate parts.
 
 ## Universal 2-Board Final PCBA Architecture (`2026-11-28`)
 
@@ -57,7 +58,15 @@ Mounted behind the stock faceplate inside the radio cavity, Board 2 adapts **Boa
 
 ## Cooling and power budget (`2026-11-30`)
 
-Board 1 does not rely on the stock radio's cast-aluminium heatsink. It carries its own finned heatsink and a small temperature-controlled fan, because the stock part was designed for a few watts of dissipation and the chosen amplifiers can turn tens of watts into heat. Everything in this section is an estimate `[I]` until the cavity is measured and the amplifier chip is chosen.
+The stock radio's rear wall is a large flat metal plate that doubles as its heatsink `[M, 2026-12-01]`. Board 1 does not rely on it as a heatsink. It carries its own finned heatsink and a small temperature-controlled fan, because the stock part was designed for a few watts of dissipation and the chosen amplifiers can turn tens of watts into heat. Everything in this section is an estimate `[I]` until the cavity is measured and the amplifier chip is chosen.
+
+**Rear fan exhaust (`2026-12-01`):** The plan is to cut a fan hole in the rear plate and blow air out of the back of the case into the space behind the dash, with Board 1's own heatsink and fan mounted there. Points to respect when doing it `[I]`:
+
+- **Intake path:** the front is the sealed faceplate, so the fan needs inlet slots or gaps in the case sides or top, or it will only stall the air inside.
+- **Quadlock keep-out:** the Quadlock sits `15.1 mm` from the right rear edge and sticks out `9 mm`, so the fan hole goes in the left or middle part of the plate.
+- **Chassis ground:** keep a solid ground bond between the boards and the cut plate, which is also part of the case's EMC shielding.
+- **Swarf:** cut and deburr with all electronics out of the case, because metal chips on a powered board cause shorts.
+- **Reuse the plate:** the remaining plate can carry the amplifier heatsink, so the case helps spread heat.
 
 **Heat estimate** (four stereo amplifier chips at about `90 %` efficiency, boost converter at about `91 %`):
 

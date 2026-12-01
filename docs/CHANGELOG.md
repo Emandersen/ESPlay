@@ -4,6 +4,7 @@
 
 Documentation changes only (hands-on project progress is tracked in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-12-01 — Inner case width is about the board width (little side play), the stock rear heatsink is a flat metal plate rather than cast aluminium, and the cooling plan now cuts a fan hole in that plate to exhaust air out of the rear, with intake, Quadlock keep-out, ground and swarf notes (logs/measurement-log.md, hardware/baseboard-pcb.md, decisions.md, open-questions.md, car/faceplate-display.md)
 - 2026-12-01 — Recorded rough bench measurements of the stock main board (about 179.1 × 144 × 2 mm, three M3-size mounting holes, Quadlock position) and the 100 mm inner case height; the 100 mm reading replaces the 103 mm adapter-cage figure for fan and heatsink clearance (logs/measurement-log.md, hardware/baseboard-pcb.md, decisions.md, open-questions.md)
 
 - 2026-11-30 — Chose the Board 1 connectors: an XT60PW-M socket for the battery feed with a cable-tie strain relief, four Molex Mini-Fit Jr. plugs for the speakers, soldered RCA jacks for the subwoofer outputs and a Molex Micro-Fit 3.0 cable to Board 2 (hardware/baseboard-pcb.md, decisions.md)

@@ -88,4 +88,4 @@ Measured on the bench with vernier calipers that have outside jaws only and are 
 | Case inner height, floor to lid | `100 mm` | |
 | Case size estimated from the outside | `~175.5 × 96.5 × 145 mm` (width × height × depth) | Outside readings minus the wall thickness. The width is smaller than the board and the height smaller than the direct inner reading, so the outside estimate runs about `3.5 mm` low; prefer the direct readings above |
 
-Still open: the inner case width and depth. Dropping the bare board into the empty case and checking the side play would settle the width.
+The bare board sits in the empty case with little side play, so the inner case width is about the board width, roughly `179–180 mm` `[M]`; the outside-minus-wall width estimate was the low reading. The rear wall of the case is a large flat metal plate that acts as the stock heatsink. Still open: the inner case depth.
