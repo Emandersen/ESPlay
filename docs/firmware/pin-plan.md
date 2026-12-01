@@ -11,7 +11,7 @@
 | GPIO | Restriction |
 |---|---|
 | 6-11 | Do not use: internal SPI flash |
-| 16, 17 | Do not use: PSRAM on WROVER modules; keep free so a WROVER can be dropped in later |
+| 16, 17 | Do not use: PSRAM on WROVER modules. ESP32 #1 uses a `WROVER-E` (decided 2026-12-01), so they are gone there; kept free on ESP32 #2 too |
 | 1, 3 | Do not use: UART0 (flashing + serial log) |
 | 0 | Do not use: BOOT strap (button) |
 | 34, 35, 36, 39 | Input only: fine for sensing, can't drive outputs (used below as inputs) |
@@ -100,7 +100,7 @@ Full vehicle-side wiring for the listen-only sniffer is detailed in [MM-CAN pass
 |---|---|
 | `3V3` | `3V3` |
 | `GND` | `GND` (and tied to vehicle chassis ground) |
-| **`GPIO33`** | `R / RXD (CRX)` — used on the 30-pin dev boards because `GPIO4` is not broken out (`[ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)`). Final Faceplate board PCBA (`ESP32-WROOM-32E`) uses `GPIO4` |
+| **`GPIO33`** | `R / RXD (CRX)` — kept on the probe wiring that already exists; `GPIO4` is in fact broken out on both dev boards (corrected 2026-12-01) (`[ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)`). Final Faceplate board PCBA (`ESP32-WROOM-32E`) uses `GPIO4` |
 | *(unwired; `GPIO27` disconnected)* | `D / TXD` → **hard-wired to `3V3`** (`[CAN transceiver](../hardware/can-transceiver.md#listen-only-guarantee-two-layers)`) |
 | *(unwired)* | `Rs`: left at module default (`10 kΩ` slope-control pull-down to `GND`) |
 

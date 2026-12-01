@@ -55,12 +55,21 @@ Sources: ESP32 chip guide 2026 (randomnerdtutorials), JLCPCB ESP32 versions guid
 
 ## Boards in hand
 
-Both 30-pin ESP32 development boards are **used interchangeably** across CAN sniffer, 16-channel DMA logic analyzer, desk-sender, and prototype tasks.
+The two development boards run any of the probing firmware (CAN sniffer, 16-channel DMA logic analyzer, desk sender), but their **headers differ** (silkscreen read on 2026-12-01 `[M]`): the micro-USB board is a 38-pin ESP32-DevKitC-style board, the USB-C ZAVE board a 30-pin DOIT-style board.
 
-| Board | Details |
-|---|---|
-| Older ESP32 CH340 dev board (30-pin, micro-USB) | Factory MAC `c8:f0:9e:30:5b:00`; interchangeable |
-| New ESP32 Type-C CH340C dev board (30-pin, ZAVE, USB-C) | Factory MAC `40:22:d8:ff:43:50`; interchangeable |
+| Board | Header | Details |
+|---|---|---|
+| Older ESP32 CH340 dev board (micro-USB) | **38-pin** (2 × 19), same order as Espressif's ESP32-DevKitC V4 | Factory MAC `c8:f0:9e:30:5b:00`. Matches the prototype socket of **Main board 1** (ESP32 #1) |
+| New ESP32 Type-C CH340C dev board (ZAVE, USB-C) | **30-pin** (2 × 15), DOIT DevKit V1 order | Factory MAC `40:22:d8:ff:43:50`. Matches the prototype socket of the **Faceplate board** (ESP32 #2) |
+
+Header order, counted from the USB end towards the module `[M, 2026-12-01]`:
+
+| Board | Left row | Right row |
+|---|---|---|
+| Micro-USB, 38-pin | 5V, CMD, D3, D2, 13, GND, 12, 14, 27, 26, 25, 33, 32, 35, 34, VN (39), VP (36), EN, 3V3 | CLK, SD0, SD1, 15, 2, 0, 4, 16, 17, 5, 18, 19, GND, 21, RX, TX, 22, 23, GND |
+| ZAVE USB-C, 30-pin | VIN (5 V), GND, 13, 12, 14, 27, 26, 25, 33, 32, 35, 34, VN (39), VP (36), EN | 3V3, GND, 15, 2, 4, 16, 17, 5, 18, 19, 21, RX0, TX0, 22, 23 |
+
+The 38-pin order matches Espressif's ESP32-DevKitC V4 header tables J2/J3 (which count from the module end) `[S,` [ESP32-DevKitC user guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html)`]`; on the micro-USB board the silkscreen "1" at the IO4 position is a worn "4". The distance between the two header rows has not been measured yet `[U]`.
 
 ### Identified on the desk (2026-11-24)
 
@@ -71,13 +80,13 @@ Queried on 2026-11-24 via `esptool.py flash_id` and USB descriptors. Both boards
 | `c8:f0:9e:30:5b:00` | `0x5E` | `81.33` | **Older CH340 board** (micro-USB) | Interchangeable |
 | `40:22:d8:ff:43:50` | `0xC4` | `2.64` | **New ZAVE board** (USB-C) | Interchangeable |
 
-Because `GPIO4` is not broken out on the 30-pin dev-board headers, **probing and desk-bus wiring** routes TWAI CAN RX to **`GPIO33`**, whereas the final Faceplate board PCBA (`ESP32-WROOM-32E`) uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md#proposed-assignment-dual-esp32-split-across-main-board-and-faceplate-board).
+**`GPIO4` is broken out on both boards** (corrected 2026-12-01; earlier docs said it was not). The **probing and desk-bus wiring** still routes TWAI CAN RX to **`GPIO33`** because that wiring already exists and works; see the [Pin plan](../firmware/pin-plan.md#proposed-assignment-dual-esp32-split-across-main-board-and-faceplate-board) for the prototype PCB assignment.
 
-Board notes: avoid "32U" variants (need an external antenna); "FT232" labels on some listings are likely wrong; 30-pin vs 38-pin is just which GPIOs are broken out.
+Board notes: avoid "32U" variants (need an external antenna); "FT232" labels on some listings are likely wrong; 30-pin vs 38-pin is which pins are broken out (the 38-pin board also brings out GPIO0 and the six flash pins, which must stay unconnected).
 
 ## PSRAM
 
-Not needed to start, especially with the dual-ESP32 split across Main board and Faceplate board. If extra external RAM is ever desired, the final PCB can accept a `WROVER-E` module. It shares the same 38-pad pinout order as `WROOM-32E` with pads 27/28 (`GPIO16/17`) unconnected externally because the internal PSRAM uses them `[S]`, though **the module is longer: `WROVER-E` measures `18.0 × 31.4 mm` vs `WROOM-32E` at `18.0 × 25.5 mm`** `[S]` ([WROVER-E datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-wrover-e_esp32-wrover-ie_datasheet_en.pdf), [WROOM-32E datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf)). Lay the PCB out with clearance for the larger outline and antenna keep-out ([Baseboard and final PCB](baseboard-pcb.md)), and **keep `GPIO16/17` unused** so a drop-in swap remains possible ([Pin plan](../firmware/pin-plan.md)).
+**Decided 2026-12-01: ESP32 #1 (amplifier side) gets PSRAM via a `WROVER-E`; ESP32 #2 (Faceplate) stays `WROOM-32E`.** Bluetooth audio, hands-free, DSP control and DAB+ mixing on ESP32 #1 benefit from the extra RAM; `GPIO16/17` are given up on ESP32 #1 for it. On the prototype this is Espressif's **ESP32-DevKitC-VE** (`WROVER-E`, 8 MB flash, 8 MB PSRAM), which uses the same 38-pin header as the micro-USB board, with `GPIO16/17` "reserved for internal use" `[S,` [ESP32-DevKitC user guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html)`]`; the micro-USB WROOM board plugs into the same socket meanwhile. On the product board the `WROVER-E` footprint is used for ESP32 #1. It shares the same 38-pad pinout order as `WROOM-32E` with pads 27/28 (`GPIO16/17`) unconnected externally because the internal PSRAM uses them `[S]`, though **the module is longer: `WROVER-E` measures `18.0 × 31.4 mm` vs `WROOM-32E` at `18.0 × 25.5 mm`** `[S]` ([WROVER-E datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-wrover-e_esp32-wrover-ie_datasheet_en.pdf), [WROOM-32E datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf)). Lay the PCB out with clearance for the larger outline and antenna keep-out ([Baseboard and final PCB](baseboard-pcb.md)), and **keep `GPIO16/17` unused** so a drop-in swap remains possible ([Pin plan](../firmware/pin-plan.md)).
 
 ## Flashing
 
