@@ -34,7 +34,7 @@ For the prototype the Main board is split in two, so the result is three boards.
 Design points for the split `[I]`, still to be checked against the datasheets:
 
 - **Power link:** Main board 2 feeds the amplifier rail at about `24 V` and several amps when loud, so the link between the two main boards needs a high-current latching connector, wide copper and a short cable. The bulk capacitors sit on Main board 1, right at the `TAS5830` supply pins, not on the power board.
-- **No Class-H tracking:** the amplifiers run as plain Class D on a fixed `24 V` rail on all boards, prototype and product alike. The `TAS5830` Class-H output stays unconnected, which also keeps the power link between the two prototype main boards simple.
+- **No Class-H tracking:** the amplifiers run as plain Class D on a boost rail with no Class-H tracking on all boards; the rail is software-adjustable between `24 V` and `28 V` (default `26 V`, see [Power](power.md#amplifier-boost-rail-2026-12-01)), prototype and product alike. The `TAS5830` Class-H output stays unconnected, which also keeps the power link between the two prototype main boards simple.
 - **Output protection:** each output of Main board 2 gets its own fuse or eFuse, so a short on another board does not destroy the power board.
 - **Grounding:** one ground return point between the boards, so amplifier current does not flow through the ESP32 and audio grounds and cause hum.
 - **Plug-in ESP32s:** both ESP32s sit on dev boards in female headers on the prototype, because a burnt ESP32 is the most likely failure. The final product solders `ESP32-WROOM-32E` modules down.

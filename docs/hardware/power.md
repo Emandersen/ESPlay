@@ -38,6 +38,16 @@ No 12 V DC-DC conversion is used during passive probing: the ESP32 is powered ov
  AMP(S): battery + own fuse near the battery, heavy wire, own ground (not via the baseboard)
 ```
 
+## Amplifier boost rail (`2026-12-01`)
+
+The `LM5122` boost on Main board 2 feeds the `TAS5830` amplifiers (plain Class D, no Class-H tracking). The rail voltage is **adjustable from software between `24 V` and `28 V`**, starting at **`26 V`**, which is TI's rated point for `65 W` into `4 Ω`. That way the best rail can be found on the bench without a new board.
+
+- **How it is adjusted `[I]`:** an ESP32 PWM output, RC-filtered to a DC level, feeds a resistor into the `LM5122` feedback (`FB`) node and shifts the voltage it regulates to. The resistor values set the range, so even `0 %` or `100 %` PWM cannot leave `24–28 V`, whatever the firmware does. If the ESP32 resets or the pin floats, the circuit falls back to the lowest voltage. Use fixed resistors, not a trimmer, because a lifted wiper acts like an open feedback resistor and makes the boost run away.
+- **Independent hardware cutoff:** the `LM5122` has no dedicated overvoltage pin. TI shows a Zener from the output pulling the `UVLO` pin to shut the controller down above the Zener voltage (datasheet section 8.1.5, Figure 36; `UVLO` threshold `1.2 V`, standby threshold `0.4 V`) `[S]`. Set it to trip at about `29.5 V`. It does not depend on the feedback divider, so it still works if a feedback resistor cracks. When a boost stops switching, its output falls back to about the battery voltage, so this cutoff fails safe `[I]`.
+- **Amplifier self-protection:** the `TAS5830` mutes (Hi-Z outputs, fault pin low) above `30.5 V` typical and recovers by itself; its absolute maximum is `35 V` `[S]` ([Audio and DSP](audio-dsp.md)). The rail limits therefore stack up as `28 V` maximum setting, about `29.5 V` Zener cutoff, `30.5 V` amplifier mute and `35 V` damage limit.
+- **Known trade-off at `28 V` `[I]`:** about `75 W` into `4 Ω` instead of `65 W`, only about `+0.6 dB`, but ripple and the load-release spike after a hard bass note could reach the `TAS5830` mute threshold and cause short dropouts. A bench test with the fault pin monitored decides whether `28 V` is usable.
+- **Bulk capacitors:** start with `2200 µF 35 V` low-ESR parts (about `$0.71–0.74` each on LCSC, `16 × 25 mm`) `[S]`, which run at `74 %` of their rating at `26 V`. The footprints and height keep-outs are sized for `50 V` parts (about `18 mm` diameter and `30–35 mm` tall `[U]`; check the lead pitch of both chosen parts), so `50 V` capacitors can be swapped in if `28 V` is kept. The capacitors sit on Main board 1 at the amplifier supply pins and get a dab of silicone at the base against vibration.
+
 ## Automotive 12 V stress levels (design targets)
 
 | Event | Value | Label / source |
