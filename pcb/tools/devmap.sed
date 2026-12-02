@@ -1,0 +1,27 @@
+s/(ref "DEV") (pin "5V")/(ref "DEV") (pin "1")/g
+s/(ref "DEV") (pin "GND")/(ref "DEV") (pin "2")/g
+s/(ref "DEV") (pin "GPIO13")/(ref "DEV") (pin "3")/g
+s/(ref "DEV") (pin "GPIO12")/(ref "DEV") (pin "4")/g
+s/(ref "DEV") (pin "GPIO14")/(ref "DEV") (pin "5")/g
+s/(ref "DEV") (pin "GPIO27")/(ref "DEV") (pin "6")/g
+s/(ref "DEV") (pin "GPIO26")/(ref "DEV") (pin "7")/g
+s/(ref "DEV") (pin "GPIO25")/(ref "DEV") (pin "8")/g
+s/(ref "DEV") (pin "GPIO33")/(ref "DEV") (pin "9")/g
+s/(ref "DEV") (pin "GPIO32")/(ref "DEV") (pin "10")/g
+s/(ref "DEV") (pin "GPIO35")/(ref "DEV") (pin "11")/g
+s/(ref "DEV") (pin "GPIO34")/(ref "DEV") (pin "12")/g
+s/(ref "DEV") (pin "GPIO39")/(ref "DEV") (pin "13")/g
+s/(ref "DEV") (pin "GPIO36")/(ref "DEV") (pin "14")/g
+s/(ref "DEV") (pin "3V3")/(ref "DEV") (pin "16")/g
+s/(ref "DEV") (pin "GPIO15")/(ref "DEV") (pin "18")/g
+s/(ref "DEV") (pin "GPIO2")/(ref "DEV") (pin "19")/g
+s/(ref "DEV") (pin "GPIO5")/(ref "DEV") (pin "23")/g
+s/(ref "DEV") (pin "GPIO18")/(ref "DEV") (pin "24")/g
+s/(ref "DEV") (pin "GPIO19")/(ref "DEV") (pin "25")/g
+s/(ref "DEV") (pin "GPIO21")/(ref "DEV") (pin "26")/g
+s/(ref "DEV") (pin "GPIO22")/(ref "DEV") (pin "29")/g
+s/(ref "DEV") (pin "GPIO23")/(ref "DEV") (pin "30")/g
+s/TBD:ESP32_30pin_socket_MEASURE_FIRST/ESP32_DOIT_30pin_2x15_P2.54mm_RowSpacing22.86mm/g
+s/(ref "DEV") (pin "GPIO4")/(ref "DEV") (pin "20")/g
+s/(ref "DEV") (pin "GPIO16")/(ref "DEV") (pin "21")/g
+s/(ref "DEV") (pin "GPIO17")/(ref "DEV") (pin "22")/g

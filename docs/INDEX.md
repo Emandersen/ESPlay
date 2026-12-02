@@ -55,6 +55,11 @@ The permanent source of truth for the Ford Mondeo Mk4 (2011/2012 Titanium, Denma
 | [Audio and DSP](hardware/audio-dsp.md) | All-digital `I²S + I²C` audio architecture on Main board (`TI TAS5830` 8-channel Class-D DSP amplifiers + `TI PCM5122` subwoofer DAC), channel limits, and clocking |
 | [Speakers and sub](hardware/speakers-and-sub.md) | Stock Mk4 speaker fit (8 × 4 Ω, 165 mm, 4 ch), tweeter wiring, 8+1 active channel plan, and JBL CS1214 sealed subwoofer |
 | [Baseboard and final PCB](hardware/baseboard-pcb.md) | Universal 2-Board PCBA stack contents, radio-cavity mounting, and why it is ordered after bench and cavity verification |
+| [Prototype PCBs](hardware/prototype-pcbs.md) | The three prototype boards and the DAB+ board: mechanical stack, board-to-board cables, grounding, harnesses, manufacturing rules, KiCad netlists and the design review |
+| [Power board](hardware/power-board.md) | Main board 2: protection, hot-swap limiter, two-phase boost, overvoltage latch, 5 V buck, connectors, start-up sequence, layout and bring-up |
+| [Amplifier board](hardware/amplifier-board.md) | Main board 1: ESP32 #1 socket, four TAS5830, PCM5122, logic buffer, fan switch, connectors, heatsink, layout and bring-up |
+| [Faceplate board](hardware/faceplate-board.md) | ESP32 #2 socket, TCAN1043H listen-only CAN, wake and stay-on, faceplate J1, backlight and B2 switches, car connector, layout |
+| [DAB+ board](hardware/dab-board.md) | Separate shielded DAB+ receiver: what it needs, the J13 header, antenna choice and layout rules |
 
 ## Firmware
 

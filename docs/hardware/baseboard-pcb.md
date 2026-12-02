@@ -47,6 +47,8 @@ The two product boards are the **Main board** (audio, amplifiers and power) and 
 
 ### Prototype: three boards (`2026-12-01`)
 
+The detailed prototype design (schematic values, connectors, layout rules and KiCad netlists) is in [Prototype PCBs](prototype-pcbs.md), with one page per board: [Power board](power-board.md), [Amplifier board](amplifier-board.md), [Faceplate board](faceplate-board.md) and [DAB+ board](dab-board.md).
+
 For the prototype the Main board is split in two, so the result is three boards. This makes development easier, because each board can be brought up and tested on its own, and it makes a failure cheaper, because a burnt amplifier or boost stage only costs one small board. The final product merges the two halves back into one Main board.
 
 | Prototype board | Holds | In the final product |

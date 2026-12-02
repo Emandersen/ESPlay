@@ -4,6 +4,7 @@
 
 Documentation changes only (hands-on project progress is tracked in [Status](status.md)). Format: `- YYYY-MM-DD — what changed (file.md)`. Newest first.
 
+- 2026-12-02 — Added the prototype PCB design as hardware documentation: an overview page and one page per board (power, amplifier, faceplate, DAB+), plus the KiCad netlists and their generator and check scripts under pcb/ (hardware/prototype-pcbs.md, hardware/power-board.md, hardware/amplifier-board.md, hardware/faceplate-board.md, hardware/dab-board.md, hardware/baseboard-pcb.md, INDEX.md)
 - 2026-12-01 — Closed the radio cavity question: the inner case depth uses the 142 mm estimate and the Faceplate board mounts on top of the DIN cage (open-questions.md)
 - 2026-12-01 — Netlist review results: ESP32 #1 GPIO5 switches the fan's 12 V fully off, the faceplate backlight uses a TPS1H100-Q1 with a 1.5 A limit, the 12 V Faceplate feed gets a 2 A fuse, the B2 switch DELAY pin is pulled to 3.3 V (7 V maximum), and the overvoltage latch and amplifier fault line are corrected (firmware/pin-plan.md, hardware/power.md)
 - 2026-12-01 — Measured the dev-board row spacing: 25.40 mm on the micro-USB board and 22.86 mm on the USB-C ZAVE board (hardware/esp32.md)
