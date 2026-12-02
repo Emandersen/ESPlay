@@ -38,7 +38,7 @@
 | MS-CAN | Medium-speed CAN, 125 kbps, comfort modules (OBD 3/11). Not the radio's bus |
 | MM-CAN | Multimedia CAN, 125 kbps: radio (ACM), CD changer, BT module, DAB; the cluster is the gateway; tapped at Quadlock A9/A10. **The radio lives here** |
 | NM ring | OSEK-style network-management frames at 0x500 + node ID (radio 0x50C) [S, from an S-Max capture] |
-| PSRAM | External RAM on WROVER modules (uses GPIO16/17). Not needed to start |
+| PSRAM | External RAM on WROVER modules (uses GPIO16/17). ESP32 #1 uses a `WROVER-E` with 8 MB PSRAM (decided 2026-12-01) |
 | Quadlock | The 40-pin radio connector, blocks A (16), B (12), C (12) |
 | Resistive vs CAN plug | Resistive: analogue ignition/dimmer wires on the plug. CAN: those come from the bus. On the Mondeo Mk4 the SWC stay a B6/B8 resistor ladder either way |
 | Sampler (`probe/sampler`) | An ESP32 running the `ok-home/logic_analyzer` ESP-IDF component in 16-channel DMA mode (`chn=16`, up to 40 MHz, 40,000 samples / 80 KB per `.bin`) paired with `live_dashboard.py` to capture and decode the faceplate `J1` signals |

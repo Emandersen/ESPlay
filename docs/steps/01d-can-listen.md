@@ -11,14 +11,14 @@
 
 ## Probing hardware
 
-Either 30-pin ESP32 board flashed with `probe/sniffer`, the `"CAR"` `SN65HVD230` transceiver module (`R2` removed, `D/TXD` tied to `3V3`), a reliable `A9/A10` tap (pulling the Block A insert via its red locking slide to clip onto the 2.8 mm terminals, or using a 40-pin Quadlock pigtail), and a laptop running on battery.
+Either ESP32 dev board flashed with `probe/sniffer`, the `"CAR"` `SN65HVD230` transceiver module (`R2` removed, `D/TXD` tied to `3V3`), a reliable `A9/A10` tap (pulling the Block A insert via its red locking slide to clip onto the 2.8 mm terminals, or using a 40-pin Quadlock pigtail), and a laptop running on battery.
 
 ## Wiring
 
 | From | To |
 |---|---|
 | Module `3V3`, `GND` | ESP32 `3V3`, `GND` (`3.0–3.6 V` supply, **never 5 V** `[S]`) |
-| Module `R / RXD` | ESP32 TWAI RX **`GPIO33`** (probing pinout; final Faceplate board PCB uses `GPIO4` per the [Pin plan](../firmware/pin-plan.md)) |
+| Module `R / RXD` | ESP32 TWAI RX **`GPIO33`** (probing pinout; the Faceplate board PCB uses `GPIO35` per the [Pin plan](../firmware/pin-plan.md)) |
 | Module `D / TXD` | **`3V3`** (hard-wired to 3.3 V rail, never connected to an ESP32 GPIO) |
 | Module `CANH` | Car-side Quadlock **`A9`** (`MM-CAN H`, `BU/GY`) |
 | Module `CANL` | Car-side Quadlock **`A10`** (`MM-CAN L`, `VT/GY`) |

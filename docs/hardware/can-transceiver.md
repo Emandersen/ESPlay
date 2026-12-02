@@ -65,7 +65,7 @@ Why the hardware layer matters: the classic ESP32 has an erratum where listen-on
 
 ## Final PCB notes
 
-TWAI RX moves from `GPIO33` on the 30-pin dev-board probe to `GPIO4` on the Faceplate board (TX stays `GPIO27`, [Pin plan](../firmware/pin-plan.md)), so only the pin constant changes in firmware. Kill-switch jumper on TXD, **no** 120 Ω (DNP footprint for bench use), CAN ESD diode, optional common-mode choke.
+**Chosen transceiver (`2026-12-01`): `TCAN1043H-Q1`** with the `ESD2CAN24-Q1`, listen-only through an open `TXD` jumper with a `10 kΩ` pull-up, wake through `INH` (see [Faceplate board](faceplate-board.md)). TWAI RX moves from `GPIO33` on the dev-board probe to `GPIO35` on the Faceplate board (TX stays `GPIO27`, [Pin plan](../firmware/pin-plan.md)), so only the pin constant changes in firmware. Kill-switch jumper on TXD, **no** 120 Ω (DNP footprint for bench use), CAN ESD diode, optional common-mode choke.
 
 Transceiver candidates (all ISO 11898-2) [S]:
 

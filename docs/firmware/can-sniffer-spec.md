@@ -10,7 +10,7 @@ Implemented in ESP-IDF (`probe/sniffer/main/main.c`).
 
 1. TWAI controller configured in **`TWAI_MODE_LISTEN_ONLY`**. No code path calls `twai_transmit()` or enters normal mode. Compile-time guards enforce this: `#pragma GCC poison twai_transmit`, a `_Static_assert` on `TWAI_MODE_LISTEN_ONLY`, and `#error` if `CONFIG_TWAI_ERRATA_FIX_LISTEN_ONLY_DOM` is disabled; SLCAN transmit commands (`t`/`T`/`r`/`R`) are rejected `[S, probe/sniffer/main/main.c]`.
 2. Bitrate locked to **125 kbit/s only** (the radio's MM-CAN bus, `TWAI_TIMING_CONFIG_125KBITS()`), accept-all filter, 11-bit and 29-bit IDs. Every other SLCAN bitrate command is refused.
-3. Pins: on the 30-pin dev-board probing rig, TWAI RX is **`GPIO33`** ([Pin plan](pin-plan.md#probing-wiring-can-sniffer)); TX is assigned to `GPIO27` to satisfy the ESP-IDF driver initializer, while the physical wire is left unconnected and the transceiver's `D/TXD` pin is tied directly to `3.3 V`.
+3. Pins: on the dev-board probing rig, TWAI RX is **`GPIO33`** ([Pin plan](pin-plan.md#probing-wiring-can-sniffer)); TX is assigned to `GPIO27` to satisfy the ESP-IDF driver initializer, while the physical wire is left unconnected and the transceiver's `D/TXD` pin is tied directly to `3.3 V`.
 4. 256-frame RX queue reporting dropped frame and RX FIFO overrun counts.
 5. Once-per-second status lines reporting TWAI `state` and `bus_err`. **`rx_err` is not a health indicator in listen-only mode** because the ESP-IDF legacy TWAI driver reports `rx_error_counter = 0` in listen-only mode by design `[S, ESP-IDF v5.5.2 components/driver/twai/twai.c]`.
 6. Boot banner explicitly stating `LISTEN-ONLY` mode and the board's eFuse MAC address (`capture.py` refuses to record unless this banner is present).

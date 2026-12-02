@@ -55,7 +55,7 @@ The four `4.9 V` I²C lines (`J1-9, 10, 11, 12`) were only at `4.9 V` because of
 
 **For passive signal tapping, use passive resistors instead:** a **`1–10 kΩ` series resistor** for `≤ 3.3 V` signals (`J1-13 IRQ` and `J1-6/7` rotary encoder) and a **`10 kΩ / 20 kΩ` voltage divider** (`10 kΩ` series, `20 kΩ` to `GND`, scaling `5 V` down to `3.33 V` with a high-impedance `30 kΩ` load) for `5 V` signals (`J1-9/10/11/12` and `J1-4`), always powering the ESP32 before connecting the tap harness ([Faceplate teardown and J1 protocol decode](../steps/02-bench-faceplate.md#3-passive-tapping-rules)).
 
-**Where level shifters are used:** nowhere on the faceplate. With the stock main board unplugged, `ESP32 #2` drives `J1` directly at `3.3 V` on the bench and on the Faceplate board ([Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md)).
+**Where level shifters are used:** nowhere on the faceplate. With the stock main board unplugged, `ESP32 #2` drives `J1` directly at `3.3 V` on the bench and on the Faceplate board ([Bench faceplate and Bluetooth prototype](../steps/03-bench-emulation.md)). The only logic buffer in the system is the `SN74LVC125A` on Main board 1, which drives the `TAS5830` I²S and power-down inputs because those need a higher input-high level than the ESP32 guarantees ([Amplifier board](amplifier-board.md)).
 
 ## Faceplate `J1` level-shifting summary
 

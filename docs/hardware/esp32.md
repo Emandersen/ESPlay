@@ -77,8 +77,8 @@ Queried on 2026-11-24 via `esptool.py flash_id` and USB descriptors. Both boards
 
 | Factory eFuse MAC | Flash maker ID | CH340 `bcdDevice` | Board | Role |
 |---|---|---|---|---|
-| `c8:f0:9e:30:5b:00` | `0x5E` | `81.33` | **Older CH340 board** (micro-USB) | Interchangeable |
-| `40:22:d8:ff:43:50` | `0xC4` | `2.64` | **New ZAVE board** (USB-C) | Interchangeable |
+| `c8:f0:9e:30:5b:00` | `0x5E` | `81.33` | **Older CH340 board** (micro-USB) | Prototype ESP32 #1 (38-pin) |
+| `40:22:d8:ff:43:50` | `0xC4` | `2.64` | **New ZAVE board** (USB-C) | Prototype ESP32 #2 (30-pin) |
 
 **`GPIO4` is broken out on both boards** (corrected 2026-12-01; earlier docs said it was not). The **probing and desk-bus wiring** still routes TWAI CAN RX to **`GPIO33`** because that wiring already exists and works; see the [Pin plan](../firmware/pin-plan.md#proposed-assignment-dual-esp32-split-across-main-board-and-faceplate-board) for the prototype PCB assignment.
 

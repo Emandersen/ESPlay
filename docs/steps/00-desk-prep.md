@@ -11,10 +11,10 @@
 
 - [x] **Radio unlock code (`6701`):** Read serial **`V014474`** from the preset `1+6` diagnostic screen and casing labels on 2026-11-25, obtained unlock code **`6701`**, and verified it working on the radio `[M]`.
 - [ ] *(Optional)* Locate the fuse diagrams in the vehicle manual. Community facelift tables `[S, community]` identify **BCM (passenger junction box) fuse `F21` (15 A)** as the radio and Bluetooth module supply, whereas `F6` is the rain sensor, engine-bay `F43` feeds DAB/BVC, and rear-box `FC9` (20 A) / `FC10` (10 A) apply only to Premium Sound System or Sony configurations ([Radio variants and amp](../car/radio-variants-and-amp.md#fuses)).
-- [x] **Verify ESP32 dev-board pin counts and MAC addresses:** Both boards are 30-pin `ESP32-D0WD-V3` rev v3.0 modules with 4 MB flash and CH340 USB-serial bridges (`2026-11-24/25 [M]`):
+- [x] **Verify ESP32 dev-board pin counts and MAC addresses:** Both boards are `ESP32-D0WD-V3` rev v3.0 modules with 4 MB flash and CH340 USB-serial bridges (`2026-11-24/25 [M]`): (Header correction 2026-12-01: the micro-USB board is 38-pin and the ZAVE board 30-pin, see [ESP32](../hardware/esp32.md#boards-in-hand).)
   - Older micro-USB CH340 board: MAC `c8:f0:9e:30:5b:00`
   - USB-C ZAVE CH340C board: MAC `40:22:d8:ff:43:50`
-  - Both boards are used interchangeably across sniffer, logic sampler, desk-sender, and prototype tasks.
+  - Both boards run any of the probing firmware; on the prototype PCBs the micro-USB board is ESP32 #1 and the ZAVE board ESP32 #2.
 - [x] **Order probing components** (ordered 2026-11-16 and received; see [Inventory](../hardware/inventory.md)).
 - [x] **Solder headers** on the `SN65HVD230` CAN transceiver modules (pins-up for Dupont wiring) and `TXS0108E` level-shifter modules.
 - [x] **Remove the 120 Ω terminator (`R2`) from the vehicle CAN module (`"CAR"`):** Both `SN65HVD230` boards shipped with `R2` (120 Ω across `CANH` and `CANL`) and `R1` (10 kΩ `Rs` → GND). Desoldered `R2` from the `"CAR"` module on 2026-11-25 so it never loads the vehicle's already-terminated MM-CAN bus, and kept `R2` on the `"BENCH"` module for desk-bus testing ([CAN transceiver](../hardware/can-transceiver.md#termination-resistor-check-before-use)).

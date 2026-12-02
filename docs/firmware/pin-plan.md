@@ -1,4 +1,4 @@
-# ESP32 pin plan (classic ESP32, 30-pin dev board & WROOM-32E)
+# ESP32 pin plan (classic ESP32: 38-pin DevKitC socket and WROVER-E for ESP32 #1, 30-pin DOIT socket and WROOM-32E for ESP32 #2)
 
 [Index](../INDEX.md) · See also: [ESP32](../hardware/esp32.md) · [CAN transceiver](../hardware/can-transceiver.md) · [Audio and DSP](../hardware/audio-dsp.md) · [Faceplate and display](../car/faceplate-display.md) · [Power](../hardware/power.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md)
 
