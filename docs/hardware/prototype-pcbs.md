@@ -48,6 +48,17 @@ The star point is the XT60 negative pin on Main board 2. Amplifier return curren
 - **Clearance:** 0.6 mm on outer layers for every net that can reach the 53 V TVS clamp (a conservative reading of IPC-2221 B2 for 31–100 V), 0.25 mm elsewhere (JLCPCB's 2 oz minimum is 0.2 mm).
 - **Hand assembly:** passives 0805 or larger; the fine-pitch parts are the `LM5069` (0.5 mm), the `LM5122`, `TAS5830` and `PCM5122` (0.65 mm). Exposed pads get a large plated hole for soldering from the back.
 
+## Where to buy
+
+Parts that only have to fit can come from AliExpress; parts that have to meet a datasheet come from LCSC, DigiKey, Mouser or the TI store. Fakes and re-marked parts are common on AliExpress, and on these boards a fake protection part can fail without any visible sign `[I]`.
+
+| Source | Parts |
+|---|---|
+| **AliExpress is fine** | Generic heatsink extrusion (check the 100 × 60–70 × 40 mm envelope against the footprint), aluminium spacer bar, thermal pad, M3 standoffs and screws, a generic 60 mm 12 V PWM fan in place of the Noctua (louder, shorter life), XT60 connectors from the official Amass store, 3.81 mm terminal blocks, pin headers and female sockets, the IDC box header and ribbon, Dupont leads, wire and heat-shrink |
+| **Proper distributors only** | Every TI chip (`TAS5830`, `PCM5122`, `LM5069`, `LM5122`, `LM74700-Q1`, `LM2576HV`, `TCAN1043H-Q1`, `TPS1H000-Q1`, `TPS1H100-Q1`, `SN74LVC125A`, `TLV76133`), the power MOSFETs (among the most faked parts), TVS diodes, fuses and PTCs (the car-safety parts), electrolytic capacitors, power inductors and sense resistors (ratings cannot be checked at home), and Molex Micro-Fit and Mini-Fit (clones often fail to latch on genuine headers) |
+
+Buying the mechanical parts from AliExpress saves roughly 25–35 USD per set, mostly on the heatsink and fan `[U]`. The heatsink, fan, XT60 and Molex mating cables are bought once and reused in later board rounds.
+
 ## Netlists and tools
 
 The netlists are KiCad export files (version E) that can be imported into a KiCad PCB before the schematic is drawn. Footprints marked `TBD:` still need a footprint chosen in KiCad.

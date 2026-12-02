@@ -62,7 +62,7 @@ At loud listening the closed case holds about 18–24 W of heat (amplifiers abou
 
 ## Rough cost
 
-About 60–70 USD in parts for one board (amplifiers, DAC and regulator 18, inductors 7, capacitors 10, connectors 9, heatsink, bar, pad, fan and hardware 15–25) plus 30–50 USD for five bare 179 × 144 mm four-layer boards `[U, distributor prices on 2026-12-01]`. The `TAS5830` comes from DigiKey.
+About 60–70 USD in parts for one board (amplifiers, DAC and regulator 18, inductors 7, capacitors 10, connectors 9, heatsink, bar, pad, fan and hardware 15–25) plus 30–50 USD for five bare 179 × 144 mm four-layer boards `[U, distributor prices on 2026-12-01]`. The `TAS5830` comes from DigiKey. With a generic heatsink, bar, pad, standoffs, terminal blocks and a generic 60 mm fan from AliExpress the board drops to about 40–50 USD in parts; the chips, inductors, capacitors and Molex parts stay with the distributors ([Where to buy](prototype-pcbs.md#where-to-buy)).
 
 ## Netlist
 

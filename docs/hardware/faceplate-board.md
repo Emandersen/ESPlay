@@ -42,7 +42,7 @@ The Faceplate board connects ESP32 #2 to the stock faceplate and to the car: the
 
 ## Rough cost
 
-About 12–15 USD in parts plus about 5 USD for five bare two-layer boards `[U]`. The `TCAN1043HDRQ1` comes from the TI store (not stocked at LCSC); the `TPS1H000-Q1` is LCSC `C2653764`.
+About 12–15 USD in parts plus about 5 USD for five bare two-layer boards `[U]`. The `TCAN1043HDRQ1` comes from the TI store (not stocked at LCSC); the `TPS1H000-Q1` is LCSC `C2653764`. Headers, sockets and the extension connector can come from AliExpress; the transceiver, ESD diode, switches and Molex parts stay with the distributors ([Where to buy](prototype-pcbs.md#where-to-buy)).
 
 ## Netlist
 

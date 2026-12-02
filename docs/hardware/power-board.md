@@ -92,7 +92,7 @@ Use a current-limited bench supply and work up one stage at a time:
 
 ## Rough cost
 
-About 70 USD in parts for one board (ICs about 32, MOSFETs and small semiconductors 12, magnetics 5, passives 10, electrolytics 5, connectors, fuses and heatsink 7) plus 15–30 USD for five bare four-layer boards `[U, distributor prices on 2026-12-01]`. The `LM5069` is out of stock at LCSC and comes from DigiKey or Mouser; the `HTC LM2576HVT-ADJ` at LCSC is acceptable.
+About 70 USD in parts for one board (ICs about 32, MOSFETs and small semiconductors 12, magnetics 5, passives 10, electrolytics 5, connectors, fuses and heatsink 7) plus 15–30 USD for five bare four-layer boards `[U, distributor prices on 2026-12-01]`. The `LM5069` is out of stock at LCSC and comes from DigiKey or Mouser; the `HTC LM2576HVT-ADJ` at LCSC is acceptable. From AliExpress only the XT60, the 5.08 mm terminal and the standoffs; everything else stays with the distributors ([Where to buy](prototype-pcbs.md#where-to-buy)).
 
 ## Netlist
 
