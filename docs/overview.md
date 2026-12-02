@@ -25,6 +25,7 @@ To preserve a completely stock dashboard appearance, the original **faceplate PC
 - **Main board — Permanent Audio, Classic Bluetooth, Microphone, DSP & 8-Channel Power Amplifier Core (`ESP32 #1`):**
   - **Dedicated Classic Bluetooth Audio MCU:** `ESP32 #1` runs Classic Bluetooth (`A2DP` stereo sink, `AVRCP` track metadata and transport control, and `HFP` hands-free calls) with Wi-Fi and BLE permanently disabled on this chip to prevent 2.4 GHz radio coexistence dropouts, alongside the microphone front-end (`I2S1`).
   - **All-Digital `I²S + I²C` DSP & Class-D Amplifier Stage:** Up to `4×` digital-input Class-D stereo amplifier ICs (`8 channels`; `TI TAS5830` rated `2 × 65 W` into `4 Ω`, `26 V`, `1 %` THD+N `[S]`; the target is up to `50 W` per channel as short music peaks, with sustained power limited by cooling `[I]`; powered by an on-board two-phase boost converter giving a software-adjustable `24–28 V` rail) share a 3-wire `I²S0` audio bus and 2-wire `I²C` control bus. See [Audio and DSP](hardware/audio-dsp.md#output-power-what-the-chips-can-deliver) and [Baseboard and final PCB](hardware/baseboard-pcb.md#cooling-and-power-budget-2026-11-30). Each `TAS5830` provides built-in 96 kHz hardware DSP for active 3-way crossovers, 15-band parametric EQ, per-channel time alignment, and anti-clipping limiters across all eight Mondeo door speakers. A **`TI PCM5122/5142` Smart Subwoofer DAC** sits on the same bus to drive the **Sub RCA Line-Out** with digital bass level, low-pass crossover, subsonic filter, and phase control—eliminating noisy inline analog bass knobs.
+  - **DAB+ (optional, decided `2026-12-01`):** a separate shielded DAB+ receiver board with its own MCU plugs into a 10-pin header on the amplifier board; its audio joins the `I2S0` bus and it is controlled over `I²C` ([DAB+ board](hardware/dab-board.md)).
 - **Faceplate board — Universal Faceplate, Car Extremities, Wi-Fi/BLE Configuration Host & Extension Board (`ESP32 #2`):**
   - **Wireless Configuration & Navigation Host:** Because `ESP32 #2` carries no Classic Bluetooth audio traffic, it hosts the **Wi-Fi Web Server (`http://192.168.4.1` browser-based DSP, EQ, crossover, and subwoofer tuning GUI)** and the **BLE GATT interface** for live tuning and Android turn-by-turn navigation prompts.
   - **Faceplate & Vehicle Interface:** Drives the stock red segmented LCD (`~125 kHz` I²C to slave address `0x70` on `J1-11/12`), scans all 25 buttons and controls backlight PWM (`~2.4 kHz` software I²C + `3.3 V` active-LOW `IRQ` to faceplate microcontroller `IC1` on `J1-9/10/13`), and decodes the center rotary volume encoder (`J1-6/7/8`). The faceplate runs at `3.3 V` straight from the ESP32 with no level shifters, The prototype Faceplate board switches the faceplate's `12 V` backlight rail with a current-limited `TPS1H100-Q1` (`1.5 A`, PWM-capable up to `2 kHz` `[S, TI SLVSCM2D]`); extra dimmer stages for other faceplates are a later product idea.
@@ -60,11 +61,11 @@ ASCII overview:
                                      I2S0 + I2C -> 4x TI TAS5830 (8ch, up to ~50W/ch peaks) -> 8 Door Speakers
                                                 -> 1x TI PCM5122 Sub DAC -> Sub RCA Out -> Trunk Sub Amp
                                                       ^
-                                                      | Inter-board UART + I2C + Power
+                                                      | Inter-board UART + Power
                                                       v
     A9/A10 MM-CAN (125 kbps) ----> [ FACEPLATE BOARD: FACEPLATE, CAN & WI-FI/BLE HOST ]
     B6/B8 SWC Ladder -> ADC1         ESP32 #2 (Wi-Fi DSP Tuning Web UI @ 192.168.4.1 + BLE Nav)
-    B2 <- Switched +12V Ant.         Toggleable CAN transceiver + Extension Module Bus (SPI/UART/I2C/GPIO)
+    B2 <- Switched +12V Ant.         Toggleable CAN transceiver + I2C extension header
                                      14-pin J1 -> Stock 6000CD Faceplate (125 kHz LCD I2C + 2.4 kHz Key/PWM I2C + Dial)
 ```
 
