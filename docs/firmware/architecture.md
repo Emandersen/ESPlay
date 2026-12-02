@@ -8,7 +8,7 @@ All firmware is written in **ESP-IDF (C/C++, FreeRTOS)** targeting the classic E
 
 ## Dual-ESP32 Modular Split (`2026-11-28`)
 
-Under the **2-Board Universal Radio-Modernisation Architecture** ([Baseboard and final PCB](../hardware/baseboard-pcb.md)), firmware responsibilities divide cleanly across two classic ESP32 microcontrollers connected over an inter-board `UART + I²C` header:
+Under the **2-Board Universal Radio-Modernisation Architecture** ([Baseboard and final PCB](../hardware/baseboard-pcb.md)), firmware responsibilities divide cleanly across two classic ESP32 microcontrollers connected over an inter-board `UART` link (a 2 × 3 Micro-Fit cable on the prototype, see [Prototype PCBs](../hardware/prototype-pcbs.md#board-to-board-cables)):
 
 1. **`ESP32 #1` — On Main board (Permanent Audio, Classic BT Audio, Mic & DSP/Amp Core):**
    - **Core 0:** **Dedicated exclusively to Classic Bluetooth Audio** (`Bluedroid`: `A2DP` stereo sink, `AVRCP` track metadata and transport controls, `HFP` hands-free call client). Wi-Fi and BLE remain **permanently disabled** on `ESP32 #1` so its 2.4 GHz radio and internal SRAM experience zero RF coexistence time-slicing or audio dropouts.
@@ -19,7 +19,7 @@ Under the **2-Board Universal Radio-Modernisation Architecture** ([Baseboard and
    - **Faceplate `J1` driver task (Core 1):** Drives the stock red segmented display and reads all faceplate controls (`125 kHz` I²C master to `0x70` `PCF8576` display on `J1-11/12`, 52 bytes/frame; `2.4 kHz` 6-byte I²C + `3.3 V` active-LOW `IRQ` to faceplate MCU `IC1` on `J1-9/10/13` for all 25 buttons and PWM backlight dimming; and hardware `PCNT` quadrature decoding + GPIO button input for the center rotary volume knob on `J1-6/7/8`).
    - **Car extremities task:** Samples the **steering-wheel control (`SWC`) resistor ladder (`Quadlock B6/B8`)** on `ADC1` (`GPIO 39`), controls the **`B2` (`SW A+`) switched +12 V antenna amplifier output** (the amplifier `/PDN` and sub remote sit on `ESP32 #1`), and monitors optional analog ignition/illumination sense inputs.
    - **MM-CAN task (feature-flagged ON/OFF in firmware):** When CAN mode is enabled, decodes `0x285` ignition and `0x287/0x289` illumination on `A9/A10` and runs Convers+ radio emulation (from Stage C onward); **when programmed OFF**, the system operates standalone in non-CAN vehicles.
-   - **Extension Module Bus task (`SPI + UART + I²C + ADC/GPIO`):** Communicates with optional expansion modules plugged into Faceplate board's extension header, such as auxiliary cabin sensors or a third ESP32 co-processor.
+   - **Extension Module Bus task (`I²C`):** Communicates with optional expansion modules plugged into the Faceplate board's 1 × 5 extension header (5 V, 3.3 V, ground and the display I²C bus), such as auxiliary cabin sensors or a small display.
 
 ## Task breakdown across Main board and Faceplate board
 
@@ -27,6 +27,8 @@ Under the **2-Board Universal Radio-Modernisation Architecture** ([Baseboard and
 |---|---|---|
 | Bluetooth Classic (`Bluedroid`) | `ESP32 #1` · Core 0 | `A2DP` audio sink, `AVRCP` metadata and transport control, `HFP` call client, optional `PBAP` |
 | Audio & DSP controller | `ESP32 #1` · Core 1 | `A2DP` PCM → `I2S0` out; `HFP` SCO ↔ `I2S1` mic/speaker; live `I²C` biquad EQ/crossover/subwoofer register updates to `TAS5830` (`0x60..0x63`) and `PCM5122` (`0x4C`) |
+| Power board and cooling | `ESP32 #1` | Sets the amplifier rail with the filtered PWM on `GPIO 27`, raises `BOOST_EN` (`GPIO 23`) and the sub-amp remote (`GPIO 2`) only after the `LM5069` power-good (`GPIO 39`), watches the rail (`GPIO 36`) and the amplifier fault line (`GPIO 34`), and runs the fan (PWM `GPIO 15`, tach `GPIO 14`, full power-off `GPIO 5`); lowers the volume on the `TAS5830` 106 °C warning ([Amplifier board](../hardware/amplifier-board.md)) |
+| DAB+ receiver link | `ESP32 #1` | Receives DAB+ audio on `I2S0` data-in (`GPIO 4`) on the same clocks as the amplifier output and controls the DAB+ board's MCU over the shared I²C bus at `0x30` ([DAB+ board](../hardware/dab-board.md)) |
 | Wi-Fi Web UI & BLE Nav | `ESP32 #2` · Core 0 | HTTP DSP tuning web server (`192.168.4.1`) and BLE GATT receiver for turn-by-turn navigation prompts ([Navigation prompts](navigation.md)) |
 | Faceplate `J1` & SWC UI | `ESP32 #2` · Core 1 | `125 kHz` LCD I²C (`0x70`), `2.4 kHz` `IC1` key/dimmer I²C (`0x80/0x81` + `J1-13 IRQ`), `PCNT` rotary volume encoder (`J1-6/7/8`), and `ADC1` SWC ladder (`B6/B8`) |
 | MM-CAN & Convers+ emulation | `ESP32 #2` · Core 1 | TWAI 125 kbps receive (`0x285` ignition, `0x287/0x289` dimming, `0x433` reverse) and staged Convers+ emulation transmit (from Stage C onward; [Safety](../safety.md#can-bus)) |
