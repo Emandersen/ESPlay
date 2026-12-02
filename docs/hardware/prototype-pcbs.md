@@ -13,6 +13,8 @@ The prototype is built as three PCBs plus an optional DAB+ board, designed to sc
 
 The dev boards plug into sockets on the prototype boards; the product board later uses soldered modules with the same pin assignment ([Pin plan](../firmware/pin-plan.md)).
 
+The full engineering notes behind these pages, including every calculation, the complete parts lists with order numbers and second sources, the layout coordinates, the decision logs and the part research with its sources, are in `design-notes/`: [Power board notes](design-notes/power-board-notes.md), [Amplifier board notes](design-notes/amplifier-board-notes.md), [Faceplate board notes](design-notes/faceplate-board-notes.md), [Cables and harnesses](design-notes/cables-and-harnesses.md) and [Design review](design-notes/design-review.md).
+
 ## Mechanical arrangement
 
 - Main board 1 bolts into the radio case on the three stock holes. Its heatsink covers the amplifier row in the middle, and the fan blows rearwards through the rear plate.
@@ -65,9 +67,9 @@ The netlists are KiCad export files (version E) that can be imported into a KiCa
 
 | File | Content |
 |---|---|
-| [`pcb/netlists/main-board-1.net`](../../pcb/netlists/main-board-1.net) | Main board 1, 190 parts, 143 nets |
+| [`pcb/netlists/main-board-1.net`](../../pcb/netlists/main-board-1.net) | Main board 1, 222 parts, 159 nets |
 | [`pcb/netlists/main-board-2.net`](../../pcb/netlists/main-board-2.net) | Main board 2, 163 parts, 86 nets |
-| [`pcb/netlists/faceplate-board.net`](../../pcb/netlists/faceplate-board.net) | Faceplate board, 78 parts, 55 nets (maintained by hand) |
+| [`pcb/netlists/faceplate-board.net`](../../pcb/netlists/faceplate-board.net) | Faceplate board, 79 parts, 55 nets (maintained by hand) |
 | [`pcb/tools/gen_mb1.sh`](../../pcb/tools/gen_mb1.sh), [`gen_mb2.sh`](../../pcb/tools/gen_mb2.sh) | Generators for the two main-board netlists |
 | [`pcb/tools/applymap.sh`](../../pcb/tools/applymap.sh) with [`devmap38.sed`](../../pcb/tools/devmap38.sed) / [`devmap.sed`](../../pcb/tools/devmap.sed) | Rename the ESP32 pins (`GPIO26` …) to socket pin numbers for the 38-pin and 30-pin sockets |
 | [`pcb/tools/checknet.sh`](../../pcb/tools/checknet.sh) | Structural check: balanced brackets, every part used, two-pin parts on exactly two nets, no pin on two nets |

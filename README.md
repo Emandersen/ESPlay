@@ -49,7 +49,7 @@ ESPlay/
 ├── docs/                        # Permanent engineering documentation (start at docs/INDEX.md)
 │   ├── INDEX.md                 # Master table of contents linking every specification & log
 │   ├── car/                     # Faceplate J1 protocol, Quadlock pinout, MM-CAN & OEM variants
-│   ├── hardware/                # Prototype PCB pages (power, amplifier, faceplate, DAB+), power, TAS5830 DSP, ESP32
+│   ├── hardware/                # Prototype PCB pages and full design notes (design-notes/), power, TAS5830 DSP, ESP32
 │   ├── firmware/                # Dual-ESP32 architecture, GPIO pin plan, Bluetooth & sniffer specs
 │   ├── emulation/               # Stage A/B/C Convers+ MM-CAN emulation & safety gating
 │   ├── steps/                   # Step-by-step bench & in-car procedures (Steps 00 through 06)

@@ -1,6 +1,6 @@
 # Faceplate board
 
-[Index](../INDEX.md) · [Prototype PCBs](prototype-pcbs.md) · [Faceplate and display](../car/faceplate-display.md) · [Pin plan](../firmware/pin-plan.md)
+[Index](../INDEX.md) · [Prototype PCBs](prototype-pcbs.md) · [Faceplate and display](../car/faceplate-display.md) · [Pin plan](../firmware/pin-plan.md) · Full notes: [Faceplate board notes](design-notes/faceplate-board-notes.md)
 
 The Faceplate board connects ESP32 #2 to the stock faceplate and to the car: the 14-pin `J1` faceplate interface, the MM-CAN transceiver, the steering-wheel control ladder, the optional ignition sense, the `B2` antenna feed and the faceplate backlight. It also decides when the whole system wakes and sleeps, by pulling the power board's `ENABLE` line. It is a 100 × 60 mm two-layer board mounted **on top of the DIN cage**, in the space the CD mechanism used to take. Values are calculated `[I]` from the cited part data `[S]` and have not been measured on a built board.
 
@@ -9,7 +9,7 @@ The Faceplate board connects ESP32 #2 to the stock faceplate and to the car: the
 | Block | Parts | Notes |
 |---|---|---|
 | ESP32 #2 | 30-pin socket, 2 × 15, 2.54 mm pitch, **22.86 mm row spacing** `[M]` | Takes the USB-C ZAVE board (`WROOM`); fed from `5V_DIG` through an `SS34` Schottky |
-| CAN transceiver | `TCAN1043H-Q1` (SOIC-14) | 60 V supply rating; `VSUP` from the always-on `V12_AON`, `VCC` from 5 V, `VIO` from the ESP32's 3.3 V. `ESD2CAN24-Q1` at the connector, 0 Ω series links, split termination footprints unfitted because the car bus is already terminated |
+| CAN transceiver | `TCAN1043H-Q1` (SOIC-14) | 60 V supply rating; `VSUP` from the always-on `V12_AON`, `VCC` from 5 V, `VIO` from the ESP32's 3.3 V. `ESD2CAN24-Q1` at the connector, 0 Ω series links with an unfitted common-mode choke footprint (L1) in parallel, split termination footprints unfitted because the car bus is already terminated |
 | Listen-only guarantee | `JP1` open, 10 kΩ pull-up on `TXD` | With the jumper open the transceiver can only send recessive bits. The jumper is fitted only from emulation stage C, and only toward MM-CAN (see [Safety](../safety.md)) |
 | Wake | `TCAN1043H-Q1` `INH` → 100 kΩ / 100 kΩ with a 12 V Zener → `Q1` 2N7002 | Bus activity wakes the transceiver, `INH` rises and `Q1` pulls `ENABLE` low, which switches the power board on. Ignition wake through the `WAKE` pin is optional: it needs at least `VSUP − 1.9 V`, so it uses a 22 kΩ series resistor (unfitted by default) and a 470 kΩ bias `[S, TCAN1043 section 6.7]` |
 | Stay-on | `Q2` 2N7002 from `GPIO 15` | ESP32 #2 holds `ENABLE` low while it finishes its shutdown, then lets go |
@@ -46,4 +46,4 @@ About 12–15 USD in parts plus about 5 USD for five bare two-layer boards `[U]`
 
 ## Netlist
 
-[`pcb/netlists/faceplate-board.net`](../../pcb/netlists/faceplate-board.net) (78 parts, 55 nets). This netlist is maintained by hand. See [Prototype PCBs](prototype-pcbs.md#netlists-and-tools).
+[`pcb/netlists/faceplate-board.net`](../../pcb/netlists/faceplate-board.net) (79 parts, 55 nets). This netlist is maintained by hand. See [Prototype PCBs](prototype-pcbs.md#netlists-and-tools).

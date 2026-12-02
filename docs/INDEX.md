@@ -60,6 +60,11 @@ The permanent source of truth for the Ford Mondeo Mk4 (2011/2012 Titanium, Denma
 | [Amplifier board](hardware/amplifier-board.md) | Main board 1: ESP32 #1 socket, four TAS5830, PCM5122, logic buffer, fan switch, connectors, heatsink, layout and bring-up |
 | [Faceplate board](hardware/faceplate-board.md) | ESP32 #2 socket, TCAN1043H listen-only CAN, wake and stay-on, faceplate J1, backlight and B2 switches, car connector, layout |
 | [DAB+ board](hardware/dab-board.md) | Separate shielded DAB+ receiver: what it needs, the J13 header, antenna choice and layout rules |
+| [Power board notes](hardware/design-notes/power-board-notes.md) | Full engineering notes for Main board 2: requirements, every calculation, net list, complete parts list with order numbers, layout detail, decision log, open points and part research with sources |
+| [Amplifier board notes](hardware/design-notes/amplifier-board-notes.md) | Full engineering notes for Main board 1: TAS5830, PCM5122, buffer, fan switch, DAB+ header, interference footprints, calculations, parts list, layout coordinates, register settings and part research |
+| [Faceplate board notes](hardware/design-notes/faceplate-board-notes.md) | Full engineering notes for the Faceplate board: TCAN1043H-Q1, wake, faceplate J1, B2 and backlight switches, calculations, parts list, layout and part research |
+| [Cables and harnesses](hardware/design-notes/cables-and-harnesses.md) | Every board-to-board cable and adapter harness pin by pin, Molex numbering, ground scheme, and the ESP32 dev-board header pinouts and socket maps |
+| [Design review](hardware/design-notes/design-review.md) | Netlist review findings, second sources for all three boards, DAB+ interface notes, and the open items with their final status |
 
 ## Firmware
 

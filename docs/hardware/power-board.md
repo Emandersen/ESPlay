@@ -1,6 +1,6 @@
 # Main board 2: power board
 
-[Index](../INDEX.md) · [Prototype PCBs](prototype-pcbs.md) · [Power](power.md)
+[Index](../INDEX.md) · [Prototype PCBs](prototype-pcbs.md) · [Power](power.md) · Full notes: [Power board notes](design-notes/power-board-notes.md)
 
 Main board 2 turns the battery feed into every rail the system needs: a protected 12 V, the adjustable 24–28 V amplifier rail, the 5 V logic rail and two small switched 12 V outputs. It is a 150 × 60 mm four-layer board that stacks above the front strip of Main board 1. The design reasons and the settled values are in [Power](power.md); this page describes the board itself. All values are calculated from the datasheet equations `[I]` using the cited part data `[S]`, and none has been measured on a built board yet.
 

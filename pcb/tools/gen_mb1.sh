@@ -33,10 +33,11 @@ for n_ in 1 2 3 4; do
   n 3V3_D $U 15 C${n_}10 1 C${n_}11 1 C${n_}12 1
   n AMP_PDN_BUF $U 4; n SCL $U 5; n SDA $U 6; n I2S_DOUT $U 7; n I2S_BCLK $U 8; n I2S_LRCK $U 9
   n WARN$n_ $U 10; n CLASSH$n_ $U 11; n FLT$n_ $U 12; n ADR$n_ $U 13 RA$n_ 1
-  n OUT${n_}AP $U 19 C${n_}14 2 L${n_}1 1; n BST${n_}AP $U 20 C${n_}14 1; n SPK${n_}AP L${n_}1 2 C${n_}13 1 $J 1
-  n OUT${n_}AM $U 23 C${n_}16 2 L${n_}2 1; n BST${n_}AM $U 24 C${n_}16 1; n SPK${n_}AM L${n_}2 2 C${n_}15 1 $J 2
-  n OUT${n_}BM $U 26 C${n_}17 2 L${n_}3 1; n BST${n_}BM $U 25 C${n_}17 1; n SPK${n_}BM L${n_}3 2 C${n_}18 1 $J 4
-  n OUT${n_}BP $U 30 C${n_}19 2 L${n_}4 1; n BST${n_}BP $U 29 C${n_}19 1; n SPK${n_}BP L${n_}4 2 C${n_}20 1 $J 3
+  n OUT${n_}AP $U 19 C${n_}14 2 L${n_}1 1; n BST${n_}AP $U 20 C${n_}14 1; n SPK${n_}AP L${n_}1 2 C${n_}13 1 FB${n_}1 1; n JSPK${n_}AP FB${n_}1 2 CE${n_}1 1 $J 1
+  n OUT${n_}AM $U 23 C${n_}16 2 L${n_}2 1; n BST${n_}AM $U 24 C${n_}16 1; n SPK${n_}AM L${n_}2 2 C${n_}15 1 FB${n_}2 1; n JSPK${n_}AM FB${n_}2 2 CE${n_}2 1 $J 2
+  n OUT${n_}BM $U 26 C${n_}17 2 L${n_}3 1; n BST${n_}BM $U 25 C${n_}17 1; n SPK${n_}BM L${n_}3 2 C${n_}18 1 FB${n_}3 1; n JSPK${n_}BM FB${n_}3 2 CE${n_}3 1 $J 4
+  n OUT${n_}BP $U 30 C${n_}19 2 L${n_}4 1; n BST${n_}BP $U 29 C${n_}19 1; n SPK${n_}BP L${n_}4 2 C${n_}20 1 FB${n_}4 1; n JSPK${n_}BP FB${n_}4 2 CE${n_}4 1 $J 3
+  for k in 1 2 3 4; do comp "FB${n_}$k" "0R (ferrite bead position)" "Inductor_SMD:L_0805_2012Metric"; comp "CE${n_}$k" "1n 100V C0G DNP" "$C0805"; n GND CE${n_}$k 2; done
 done
 # ---- DAC ----
 comp U5 "PCM5122PWR" "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm"
