@@ -48,14 +48,15 @@
 | SW A+ | `Quadlock B2`: switched `+12 V` output from the radio while powered on (`≤ 400 mA`), powering the rear window antenna amplifier |
 | SBC | Standard Bluetooth `A2DP` audio codec (`16-bit`) |
 | SCO | Synchronous Connection-Oriented Bluetooth voice link used by `HFP` calls (`~7.5 ms` timing window `[S]`) |
-| SN65HVD230 | `3.3 V` ISO 11898-2 CAN transceiver IC |
+| SN65HVD230 | `3.3 V` ISO 11898-2 CAN transceiver IC (the probing modules) |
 | SRS | Supplemental Restraint System (airbags); identified by yellow connectors and never touched or probed |
 | SWC | Steering-Wheel Controls (`Quadlock B6/B8` analogue resistor ladder on the Mondeo Mk4) |
 | TAS5825M | Texas Instruments stereo Class-D amplifier in a 5 × 5 mm VQFN, the part first planned for Main board and replaced by the `TAS5830`: `2 × 30 W` into `8 Ω` at `24 V`, about `31 W` per channel into `4 Ω` at `19 V` on TI's curves; its `53 W / 65 W` headline is for mono bridged (PBTL) mode only `[S]` |
 | TAS5830 | Texas Instruments digital-input (`I²S`) closed-loop Class-D stereo power amplifier IC chosen for Main board (`2026-11-30`): 32-pin pad-up HTSSOP, `2 × 65 W` into `4 Ω` at `26 V`, `1 %` THD+N, `PVDD` up to `30 V`, `15` biquads per channel, `0.015 %` THD+N at `1 W`, Class-H output for a tracking supply (not used in this design, which keeps a fixed rail), I²C address set by the `ADR` resistor (`0x60..0x65`) `[S]`; four of them drive the eight door speakers |
 | TAS5828M | Texas Instruments stereo Class-D amplifier in the same 32-pin pad-up HTSSOP (`2 × 50 W` into `4 Ω` at `23 V`, `1 %` THD+N, `12` biquads per channel `[S]`); evaluated and not chosen because `50 W` is already its clipping point |
+| TCAN1043H-Q1 | Automotive CAN transceiver on the Faceplate board (`60 V` supply rating); its `INH` output wakes the system on CAN activity, and an open `TXD` jumper keeps it listen-only ([Faceplate board](../hardware/faceplate-board.md)) |
 | TDM | Time-Division Multiplexed multi-channel digital audio (not supported on the classic ESP32 in ESP-IDF `[S]`) |
-| TVS | Transient Voltage Suppressor diode (`SMBJ33A` / `SM8S33A`) clamping load-dump and inductive spikes on the 12 V input |
+| TVS | Transient Voltage Suppressor diode (`SMBJ33CA` at the input, `SMBJ33A` or `SM8S33AHM3` before and after the inrush limiter) clamping load-dump and inductive spikes on the 12 V input |
 | TWAI | Espressif's Two-Wire Automotive Interface (CAN 2.0A/B controller) |
 | TXS0108E | 8-channel auto-direction level shifter; suitable when the ESP32 is the master driving 5 V lines, but **never** used to passively tap a live link |
 | VFD | Vacuum Fluorescent Display |

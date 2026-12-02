@@ -13,7 +13,7 @@ While Mondeo Mk4 CAN ID tables are public (Go4IT CAN-DB, MK4-Wiki, MicroHacker, 
 ## Hard safety rules
 
 - Transmit **only frames recorded directly from this car's stock radio**, at their recorded periods and payload layouts, on **MM-CAN (`125 kbps`, `A9/A10`) only**—never on 500 kbps HS-CAN, and never using borrowed IDs from other vehicles or forums.
-- Fit a hardware **kill-switch jumper** on the CAN transceiver's `TXD` (or enable) pin so pulling the jumper forces hardware listen-only mode immediately.
+- Fit a hardware **kill-switch jumper** on the CAN transceiver's `TXD` (or enable) pin so pulling the jumper forces hardware listen-only mode immediately (on the Faceplate board this is `JP1` between ESP32 #2 and the `TCAN1043H-Q1` `TXD`, which has a `10 kΩ` pull-up, see [Faceplate board](../hardware/faceplate-board.md)).
 - **Never transmit to a sleeping bus:** stop all CAN transmission within ~1 second after MM-CAN traffic ceases so `ESP32 #2` can never wake the IPC or BCM ([Power](../hardware/power.md#wake-and-sleep)).
 - Keep the stock radio and Quadlock harness unmodified so the factory head unit can be plugged back in within minutes.
 - Stop immediately on any new warning lamp, cluster message, or DTC, and log every frame transmitted.

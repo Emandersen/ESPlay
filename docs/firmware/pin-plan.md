@@ -2,9 +2,9 @@
 
 [Index](../INDEX.md) · See also: [ESP32](../hardware/esp32.md) · [CAN transceiver](../hardware/can-transceiver.md) · [Audio and DSP](../hardware/audio-dsp.md) · [Faceplate and display](../car/faceplate-display.md) · [Power](../hardware/power.md) · [Baseboard and final PCB](../hardware/baseboard-pcb.md)
 
-**Status: Updated 2026-11-28 following the `J1` faceplate protocol decode and the Universal 2-Board PCBA Architecture.** All ESP32 GPIOs operate at `3.3 V` logic and are not 5 V tolerant ([Level shifters](../hardware/level-shifters.md)). Under the 2-board architecture, GPIO duties divide cleanly across **`ESP32 #1` (Main board: Audio / Classic BT / Mic / DSP-Amp Core)** and **`ESP32 #2` (Faceplate board: Faceplate `J1` / Car Extremities / Wi-Fi+BLE Config Host / Extension Bus)**.
+**Status: updated 2026-12-01 with the prototype PCB assignment** (after the `J1` faceplate protocol decode of 2026-11-28). All ESP32 GPIOs operate at `3.3 V` logic and are not 5 V tolerant ([Level shifters](../hardware/level-shifters.md)). Under the 2-board architecture, GPIO duties divide cleanly across **`ESP32 #1` (Main board: Audio / Classic BT / Mic / DSP-Amp Core)** and **`ESP32 #2` (Faceplate board: Faceplate `J1` / Car Extremities / Wi-Fi+BLE Config Host / Extension Bus)**.
 
-> **Exploratory, not final.** The GPIO numbers below map how the two ESP32s, the amplifiers and the faceplate will talk to each other; they are proposals (`[I]`) to be fixed in the PCB design, not settled assignments. This includes the inter-board `UART` link (the Faceplate board end is not pinned yet), any per-amplifier power-down lines, and the bench layout. Datasheet facts such as the `TAS5830` `I²C` addresses are firm, but which chip gets which address is a layout choice.
+> **Prototype assignment, checked against the netlists.** The GPIO numbers below are the ones wired on the prototype PCBs ([Prototype PCBs](../hardware/prototype-pcbs.md)), including the inter-board `UART` on both ends and the shared amplifier power-down line. The product board keeps the same assignment unless the prototype shows a problem. Datasheet facts such as the `TAS5830` `I²C` addresses are firm; which chip gets which address is a layout choice.
 
 ## Restricted pins
 
@@ -28,7 +28,7 @@ Strapping pins (sampled at reset, ESP32 datasheet v5.3 §3) [S] [datasheet](http
 
 Hold time: strapping levels must be valid for ≥ 1 ms after CHIP_PU (EN) goes high [S] Table 3-2.
 
-Boot glitches: GPIO1, 3, 5, 14, 15 (and 6-11) change state or output PWM during boot [S, secondary: [randomnerdtutorials](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) pin reference, single source; not in the Espressif datasheet text]. Anything on 5/14/15 (faceplate CS, second DAC data, spare) must tolerate toggling for the first ~100 ms, or be gated (e.g. the amps muted, the faceplate held in reset) [I].
+Boot glitches: GPIO1, 3, 5, 14, 15 (and 6-11) change state or output PWM during boot [S, secondary: [randomnerdtutorials](https://randomnerdtutorials.com/esp32-pinout-reference-gpios/) pin reference, single source; not in the Espressif datasheet text]. Anything on 5/14/15 (on ESP32 #1: fan power, fan tach and fan PWM; on ESP32 #2: transceiver standby, UART TX and the stay-on line) must tolerate toggling for the first ~100 ms, or be gated (e.g. the amps muted, the faceplate held in reset) [I].
 
 GPIO36/39 errata: while SAR ADC1/ADC2 or the AMP is powered on, GPIO36 and GPIO39 inputs are pulled down for about 80 ns (affects rev v3.0/v3.1, no fix) [S] [ESP32 errata](https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32/) (GPIO-3.11). Fine for analog sensing; do not use 36/39 as edge-interrupt digital inputs.
 
@@ -68,7 +68,7 @@ The prototype PCB assignment below (2026-12-01) resolves the earlier clash betwe
 | `I²C` SDA / SCL (`TAS5830` `0x60..0x63`, `PCM5122` `0x4C`, DAB+ board `0x30`) | 21 / 22 | `2.2 kΩ` pull-ups to `3.3 V` |
 | Inter-board `UART2` RX ← / TX → `ESP32 #2` (Faceplate board) | 18 / 19 | Volume, DSP and button traffic one way; track info, call status and amp telemetry the other |
 | Amp `/PDN` (all `TAS5830`) and `PCM5122` `XSMT` | 12 | `10 kΩ` pull-down keeps amps muted/off at boot **and** satisfies the MTDI boot strap (`GPIO12 = 0`) `[S]` |
-| Amp fault (wired-OR of the `TAS5830` fault outputs) | 34 | Input only, `10 kΩ` pull-up |
+| Amp fault (the four `TAS5830` fault outputs joined through `BAT54A` diodes) | 34 | Input only, `10 kΩ` pull-up |
 | `REMOTE_EN` → power board (sub amplifier remote switch) | 2 | Boot strap must be low at reset; the power board's `100 kΩ` pull-down keeps it low |
 | `BOOST_EN` → power board | 23 | `100 kΩ` pull-down on the power board keeps the boost off at boot |
 | `VSET_PWM` → power board (filtered PWM that sets the `24–28 V` amplifier rail) | 27 | LEDC at `10 kHz` or more |
@@ -91,7 +91,7 @@ The prototype PCB assignment below (2026-12-01) resolves the earlier clash betwe
 | **TWAI CAN TX → transceiver, through the open listen-only jumper** | 27 | The jumper stays open and the TXD pull-up holds the transceiver recessive (see [Safety](../safety.md)) |
 | Transceiver `EN` / `nSTB` / `nFAULT` | 26 / 5 / 36 | `nFAULT` is polled |
 | **SWC ladder sense (`Quadlock B6`, ref `B8`, `ADC1`)** | 39 | RC filter and clamp; `ADC1` works with Wi-Fi on `[S]` |
-| Ignition sense (`ADC1`, optional) | 34 | Footprint only until the wake source is chosen |
+| Ignition sense (`ADC1`, optional) | 34 | `68 kΩ / 10 kΩ` divider with clamp; fitted only if the ignition tap is wired (CAN activity is the main wake source) |
 | **`B2` antenna-amp switch** | 12 | `10 kΩ` pull-down at reset (MTDI strap) |
 | Faceplate backlight enable (`J1-5`) | 2 | Drives a `TPS1H100-Q1` high-side switch directly (`1.5 A` current limit, sized generously on both the prototype and the product board); strap low at boot through a `10 kΩ` pull-down |
 | `PWR_HOLD` (the "stay on" line that holds the `5 V` `ENABLE` low) | 15 | A boot toggle is harmless because the system is already on |
@@ -111,7 +111,7 @@ Full vehicle-side wiring for the listen-only sniffer is detailed in [MM-CAN pass
 |---|---|
 | `3V3` | `3V3` |
 | `GND` | `GND` (and tied to vehicle chassis ground) |
-| **`GPIO33`** | `R / RXD (CRX)` — kept on the probe wiring that already exists; `GPIO4` is in fact broken out on both dev boards (corrected 2026-12-01) (`[ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)`). Final Faceplate board PCBA (`ESP32-WROOM-32E`) uses `GPIO4` |
+| **`GPIO33`** | `R / RXD (CRX)` — kept on the probe wiring that already exists; `GPIO4` is in fact broken out on both dev boards (corrected 2026-12-01) (`[ESP32](../hardware/esp32.md#identified-on-the-desk-2026-11-24)`). The Faceplate board PCB uses `GPIO35` |
 | *(unwired; `GPIO27` disconnected)* | `D / TXD` → **hard-wired to `3V3`** (`[CAN transceiver](../hardware/can-transceiver.md#listen-only-guarantee-two-layers)`) |
 | *(unwired)* | `Rs`: left at module default (`10 kΩ` slope-control pull-down to `GND`) |
 
