@@ -8,7 +8,7 @@ Main board 1 carries the audio: ESP32 #1, four `TI TAS5830` amplifiers for eight
 
 | Block | Parts | Notes |
 |---|---|---|
-| ESP32 #1 | 38-pin socket, 2 × 19, 2.54 mm pitch, **25.40 mm row spacing** `[M]` | Takes the micro-USB DevKitC-style board now and an `ESP32-DevKitC-VE` (`WROVER-E`, 8 MB PSRAM) later; `GPIO 16/17` are left unconnected for the PSRAM. Fed from `5V_DIG` through an `SS34` Schottky so USB cannot back-feed the rail |
+| ESP32 #1 | 38-pin socket, 2 × 19, 2.54 mm pitch, **25.40 mm row spacing** `[M]` | Takes the micro-USB DevKitC-style board (`WROOM`, no PSRAM), which is the plan for the prototype; an `ESP32-DevKitC-VE` (`WROVER-E`, 8 MB PSRAM) fits the same socket if PSRAM is ever needed before the product board; `GPIO 16/17` are left unconnected for the PSRAM. Fed from `5V_DIG` through an `SS34` Schottky so USB cannot back-feed the rail |
 | 3.3 V supply | `TLV76133` (SOT-223) from `5V_DIG`, ferrite bead to a separate `3V3_A` for the DAC | Powers the amplifier logic, the DAC, the buffer and the I²C pull-ups |
 | Logic buffer | `SN74LVC125A` on `BCLK`, `LRCK`, `DOUT` and `/PDN` | The `TAS5830` needs at least 0.9 × DVDD (2.97 V) for a guaranteed high, while the ESP32 only guarantees 0.8 × VDD (2.64 V) `[S, TAS5830 section 5.3; ESP32 datasheet table 5-3]`. The buffer is safe to drive while unpowered, which covers debugging from USB alone. 100 Ω before and 33 Ω after each gate |
 | Amplifiers | 4 × `TAS5830` (HTSSOP-32, pad on top), software mode | I²C addresses 0x60–0x63 set by 0 Ω, 1.00 kΩ, 4.70 kΩ and 15.0 kΩ from `ADR` to ground. Each chip: 2200 µF 50 V bulk, 4 × 10 µF and 2 × 100 nF on `PVDD`, 0.47 µF bootstrap capacitors, and an output filter of 10 µH (`TMPC1265HP-100MG-D`) with 0.68 µF to ground on every leg |

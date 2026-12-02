@@ -55,7 +55,7 @@ The prototype PCB assignment below (2026-12-01) resolves the earlier clash betwe
 
 ## Proposed assignment (Dual-ESP32 Split across Main board and Faceplate board)
 
-### Main board — `ESP32 #1` (Audio, Classic BT Audio, Mic & DSP/Amp Core; `WROVER-E`, 38-pin DevKitC socket on the prototype)
+### Main board — `ESP32 #1` (Audio, Classic BT Audio, Mic & DSP/Amp Core; `WROVER-E` on the product board, the WROOM micro-USB dev board in the 38-pin socket on the prototype)
 
 | Function | GPIO | Notes |
 |---|---|---|

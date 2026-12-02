@@ -7,7 +7,7 @@ The prototype is built as three PCBs plus an optional DAB+ board, designed to sc
 | Board | Page | Size, layers | ESP32 |
 |---|---|---|---|
 | Main board 2 (power) | [Power board](power-board.md) | 150 × 60 mm, 4 layers | none |
-| Main board 1 (amplifiers) | [Amplifier board](amplifier-board.md) | 179.1 × 144 mm (stock outline), 4 layers | ESP32 #1, 38-pin socket, `WROVER-E` later |
+| Main board 1 (amplifiers) | [Amplifier board](amplifier-board.md) | 179.1 × 144 mm (stock outline), 4 layers | ESP32 #1, 38-pin socket (WROOM dev board on the prototype; `WROVER-E` with PSRAM on the product board) |
 | Faceplate board | [Faceplate board](faceplate-board.md) | 100 × 60 mm, 2 layers | ESP32 #2, 30-pin socket |
 | DAB+ board (later) | [DAB+ board](dab-board.md) | not designed yet | own small MCU |
 
